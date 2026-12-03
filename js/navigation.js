@@ -2,64 +2,54 @@ function currentHash(){
   return (window.location.hash||"#home").split("?")[0]
 }
 
-function setHash(hash){
-  if(currentHash()!==hash)history.pushState({route:hash,from:currentHash()},"",hash)
-}
-
-function showPortal(push=true){
+function showPortal(){
   activateView("portalPage");
-  if(push)setHash("#home");
   document.title="KeeCharlotte — Life Portfolio"
 }
 
-function showAbility(push=true){
+function showAbility(){
   activateView("abilityPage");
-  if(push)setHash("#ability");
   document.title="Ability — KeeCharlotte"
 }
 
-function showAbout(push=true){
+function showAbout(){
   activateView("aboutPage");
-  if(push)setHash("#about");
   document.title="About me — KeeCharlotte"
 }
 
-function showCognition(push=true){
+function showCognition(){
   currentCategory="Cognition";
   currentCognitionTheme="";
   renderCognitionIndex();
   activateView("cognitionPage");
-  if(push)setHash("#ability/Cognition");
   document.title="Cognition — KeeCharlotte"
 }
 
-function openCognitionTheme(slug,push=true){
+function openCognitionTheme(slug){
   const theme=cognitionThemes[slug];
   if(!theme){
-    showCognition(push);
+    showCognition();
     return
   }
   currentCategory="Cognition";
   currentCognitionTheme=slug;
   renderCognitionTheme(theme);
   activateView("cognitionDetailPage");
-  if(push)setHash("#ability/Cognition/"+slug);
   document.title=theme.title+" — Cognition — KeeCharlotte"
 }
 
-function showFiction(push=true){
+function showFiction(){
   currentCategory="Fiction";
   currentFictionWork="";
   renderFictionIndex();
   activateView("fictionPage");
-  if(push)setHash("#ability/Fiction");
   document.title="Fiction — KeeCharlotte"
 }
 
-function openFictionWork(slug,push=true){
+function openFictionWork(slug){
   const work=fictionWorks[slug];
   if(!work){
-    showFiction(push);
+    showFiction();
     return
   }
   currentCategory="Fiction";
@@ -70,45 +60,42 @@ function openFictionWork(slug,push=true){
   document.getElementById("fictionDetailSubtitle").textContent=work.subtitle;
   renderFictionDetailBody(work);
   activateView("fictionDetailPage");
-  if(push)setHash("#ability/Fiction/"+slug);
   document.title=work.title+" — KeeCharlotte"
 }
 
-function showDiscipline(push=true){
+function showDiscipline(){
   currentCategory="Discipline";
   renderDisciplineIndex();
   activateView("disciplinePage");
-  if(push)setHash("#ability/Discipline");
   document.title="Discipline — KeeCharlotte"
 }
 
-function openDisciplinePeriod(slug="2022-08-2022-11",push=true){
+function openDisciplinePeriod(slug="2022-08-2022-11"){
   if(!renderDisciplinePeriod(slug)){
-    showDiscipline(push);
+    showDiscipline();
     return
   }
   currentCategory="Discipline";
   activateView("disciplinePeriodPage");
-  if(push)setHash("#ability/Discipline/2022-08-2022-11");
   document.title="High School · Second Year — KeeCharlotte"
 }
 
-function openCategory(category,push=true){
+function openCategory(category){
   currentCategory=category;
   if(category==="Fiction"){
-    showFiction(push);
+    showFiction();
     return
   }
   if(category==="Discipline"){
-    showDiscipline(push);
+    showDiscipline();
     return
   }
   if(category==="Cognition"){
-    showCognition(push);
+    showCognition();
     return
   }
   if(category==="Survival Skills"){
-    showSurvival(push);
+    showSurvival();
     return
   }
   activateView("categoryPage");
@@ -143,100 +130,51 @@ function openCategory(category,push=true){
     element.append(heading,description,start,makeText("span","fiction-status",project.status));
     list.appendChild(element)
   });
-  if(push)setHash("#ability/"+encodeURIComponent(category));
   document.title=category+" — KeeCharlotte"
-}
-
-function openProject(index){
-  const project=projects[currentCategory]?.[index];
-  if(!project){
-    openCategory(currentCategory);
-    return
-  }
-  renderProject(project);
-  setHash("#ability/"+encodeURIComponent(currentCategory)+"/"+index)
-}
-
-function backOrFallback(expectedFrom,fallback){
-  if(history.state?.from===expectedFrom){
-    history.back();
-    return
-  }
-  fallback()
-}
-
-function backToPortal(){
-  backOrFallback("#home",()=>showPortal())
-}
-
-function backToAbility(){
-  backOrFallback("#ability",()=>showAbility())
-}
-
-function backToFiction(){
-  backOrFallback("#ability/Fiction",()=>showFiction())
-}
-
-function backToCognition(){
-  backOrFallback("#ability/Cognition",()=>showCognition())
-}
-
-function backToDiscipline(){
-  backOrFallback("#ability/Discipline",()=>showDiscipline())
-}
-
-function backToCategory(){
-  const target=currentCategory?"#ability/"+encodeURIComponent(currentCategory):null;
-  if(target&&history.state?.from===target){
-    history.back();
-    return
-  }
-  if(currentCategory)openCategory(currentCategory);
-  else showAbility()
 }
 
 function routeFromHash(){
   const parts=currentHash().replace(/^#/,"").split("/");
   if(parts[0]==="ability"){
     if(!parts[1]){
-      showAbility(false);
+      showAbility();
       return
     }
     const category=decodeURIComponent(parts[1]);
     if(category==="Fiction"){
-      if(parts[2]&&fictionWorks[parts[2]])openFictionWork(parts[2],false);
-      else showFiction(false);
+      if(parts[2]&&fictionWorks[parts[2]])openFictionWork(parts[2]);
+      else showFiction();
       return
     }
     if(category==="Discipline"){
-      if(parts[2]==="2022-08-2022-11")openDisciplinePeriod("2022-08-2022-11",false);
-      else showDiscipline(false);
+      if(parts[2]==="2022-08-2022-11")openDisciplinePeriod("2022-08-2022-11");
+      else showDiscipline();
       return
     }
     if(category==="Cognition"){
-      if(parts[2]&&cognitionThemes[parts[2]])openCognitionTheme(parts[2],false);
-      else showCognition(false);
+      if(parts[2]&&cognitionThemes[parts[2]])openCognitionTheme(parts[2]);
+      else showCognition();
       return
     }
     if(category==="Survival Skills"){
       if(!parts[2]){
-        showSurvival(false);
+        showSurvival();
         return
       }
       if(parts[2]==="situation-assessment"){
-        if(parts[3]&&survivalAssessmentNodes[parts[3]])openSurvivalDetail(parts[3],false);
-        else openSurvivalCategory("situation-assessment",false);
+        if(parts[3]&&survivalAssessmentNodes[parts[3]])openSurvivalDetail(parts[3]);
+        else openSurvivalCategory("situation-assessment");
         return
       }
-      showSurvival(false);
+      showSurvival();
       return
     }
     if(!Object.prototype.hasOwnProperty.call(projects,category)){
-      showAbility(false);
+      showAbility();
       return
     }
     currentCategory=category;
-    openCategory(category,false);
+    openCategory(category);
     if(parts[2]!==undefined){
       const index=Number(parts[2]);
       if(Number.isInteger(index)&&projects[category][index]){
@@ -248,46 +186,35 @@ function routeFromHash(){
     return
   }
   if(parts[0]==="about"){
-    showAbout(false);
+    showAbout();
     return
   }
-  showPortal(false)
+  showPortal()
 }
 
-function showSurvival(push=true){
+function showSurvival(){
   currentCategory="Survival Skills";
   renderSurvivalIndex();
   activateView("survivalPage");
-  if(push)setHash("#ability/Survival%20Skills");
   document.title="Survival Skills — KeeCharlotte"
 }
 
-function openSurvivalCategory(slug="situation-assessment",push=true){
+function openSurvivalCategory(slug="situation-assessment"){
   if(slug!=="situation-assessment"||!renderSurvivalCategory(slug)){
-    showSurvival(push);
+    showSurvival();
     return
   }
   currentCategory="Survival Skills";
   activateView("survivalCategoryPage");
-  if(push)setHash("#ability/Survival%20Skills/situation-assessment");
   document.title="Situation Assessment — Survival Skills — KeeCharlotte"
 }
 
-function openSurvivalDetail(slug,push=true){
+function openSurvivalDetail(slug){
   if(!renderSurvivalDetail(slug)){
-    openSurvivalCategory("situation-assessment",push);
+    openSurvivalCategory("situation-assessment");
     return
   }
   currentCategory="Survival Skills";
   activateView("survivalDetailPage");
-  if(push)setHash("#ability/Survival%20Skills/situation-assessment/"+slug);
   document.title=survivalAssessmentNodes[slug].titleEn+" — Survival Skills — KeeCharlotte"
-}
-
-function backToSurvival(){
-  backOrFallback("#ability/Survival%20Skills",()=>showSurvival())
-}
-
-function backToSurvivalCategory(){
-  backOrFallback("#ability/Survival%20Skills/situation-assessment",()=>openSurvivalCategory("situation-assessment"))
 }

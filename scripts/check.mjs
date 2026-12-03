@@ -39,6 +39,13 @@ for (const path of jsFiles) {
 }
 check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join("; "));
 
+const navigationSource = readText("js/navigation.js");
+check(
+  "Route rendering does not mutate browser history",
+  !/\bhistory\./.test(navigationSource) && !/\bsetHash\s*\(/.test(navigationSource)
+);
+
+
 const accessibilityCss = readText("css/site.css") + readText("css/experience.css");
 check(
   "Keyboard focus has a visible indicator",
