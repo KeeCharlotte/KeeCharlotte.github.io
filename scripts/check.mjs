@@ -41,8 +41,8 @@ check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join
 
 check(
   "Navigation uses data attributes instead of inline click handlers",
-  !/\bonclick\s*=/.test(html) &&
-    jsFiles.every((path) => !/\.onclick\s*=|getAttribute\(\s*["']onclick["']\s*\)/.test(readText(path))),
+  !/\\bonclick\\s*=/.test(html) &&
+    jsFiles.every((path) => !/\\.onclick\\s*=|getAttribute\\(\\s*["']onclick["']\\s*\\)/.test(readText(path))),
   "Remove inline handlers and direct onclick assignments"
 );
 
