@@ -1,4 +1,4 @@
-/* Navigation and reading layout only. Original visual styles stay in index.html. */
+/* Navigation and reading layout only. Core visual styles live in site.css. */
 :root {
   --reading-width: 752px;
   --navigation-height: 64px;
