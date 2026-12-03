@@ -39,6 +39,13 @@ for (const path of jsFiles) {
 }
 check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join("; "));
 
+check(
+  "Navigation uses data attributes instead of inline click handlers",
+  !/\\bonclick\\s*=/.test(html) &&
+    jsFiles.every((path) => !/\\.onclick\\s*=|getAttribute\\(\\s*["']onclick["']\\s*\\)/.test(readText(path))),
+  "Remove inline handlers and direct onclick assignments"
+);
+
 const scriptSources = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)]
   .map((match) => match[1].split(/[?#]/, 1)[0]);
 const loadedDataFiles = scriptSources.filter((path) => path.startsWith("data/"));

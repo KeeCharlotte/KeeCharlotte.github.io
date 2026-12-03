@@ -115,7 +115,7 @@ function renderCognitionIndex(){
     const card=document.createElement("button");
     card.type="button";
     card.className="cognition-theme-card"+(isTheory?" developing":"");
-    card.onclick=()=>openCognitionTheme(slug);
+    card.dataset.slug = slug;
     const top=document.createElement("div");
     top.className="cognition-card-top";
     top.append(makeText("span","cognition-card-type",isTheory?"Developing theory":"Reflection theme"),makeText("span","cognition-card-count",isTheory?"Ongoing":String(theme.reflections.length).padStart(2,"0")+" reflections"));
@@ -239,7 +239,7 @@ function renderFictionIndex() {
 
     }).join("");
     return '<button class="fiction-work' + (completed ? " completed" : "") +
-      '" type="button" onclick="openFictionWork(\'' + escapeHtml(work.slug) +
+      '" type="button" data-slug=\"' +
       '\')" aria-label="' + escapeHtml(work.ariaLabel) + '">' +
       '<span class="fiction-title"><span class="fiction-work-title">' +
       escapeHtml(work.title) + '</span><span class="fiction-title-en">' +
@@ -262,7 +262,7 @@ function renderDisciplineIndex() {
   byId("disciplineIntroZh").textContent = data.introZh;
   byId("practicePeriodsTitle").textContent = data.periodsTitle;
   byId("disciplinePeriodList").innerHTML = data.periods.map(function (item) {
-    return '<button class="period-item" type="button" onclick="openDisciplinePeriod(\'' +
+    return '<button class="period-item" type="button" data-slug=\"' +
       escapeHtml(item.slug) + '\')"><span class="period-date">' +
       escapeHtml(item.date) + '</span><span class="period-context">' +
       escapeHtml(item.context) + '</span><span class="period-arrow" aria-hidden="true">→</span></button>';
@@ -326,7 +326,7 @@ function renderSurvivalIndex() {
   byId("survivalMajorTitle").textContent = data.treeTitle;
   byId("survivalMajorSubtitle").textContent = data.treeSubtitle;
   byId("survivalMajorTree").innerHTML = data.majorCategories.map(function (node) {
-    return '<button class="survival-major-node" type="button" onclick="openSurvivalCategory(\'' +
+    return '<button class="survival-major-node" type="button" data-slug=\"' +
       escapeHtml(node.slug) + '\')"><span class="survival-major-index">' +
       escapeHtml(node.num) + '</span><span><span class="survival-major-title">' +
       escapeHtml(node.titleEn) + '</span><span class="survival-major-zh">' +
@@ -363,7 +363,7 @@ function renderSurvivalCategory(slug) {
     escapeHtml(root.titleZh) + '</span></div>';
   const branchHtml = normal.map(function (entry) {
     const key = entry[0], node = entry[1];
-    return '<button class="survival-subnode" type="button" onclick="openSurvivalDetail(\'' +
+    return '<button class="survival-subnode" type="button" data-slug=\"' +
       escapeHtml(key) + '\')"><span class="survival-node-num">' +
       escapeHtml(node.num) + '</span><span class="survival-node-en">' +
       escapeHtml(node.titleEn) + '</span><span class="survival-node-zh">' +
@@ -371,7 +371,7 @@ function renderSurvivalCategory(slug) {
 
   }).join("");
   const priorityHtml = priority
-    ? '<button class="survival-priority-node" type="button" onclick="openSurvivalDetail(\'' +
+    ? '<button class="survival-priority-node" type="button" data-slug=\"' +
       escapeHtml(priority[0]) + '\')"><span class="survival-node-num">' +
       escapeHtml(priority[1].num) + '</span><span class="survival-node-en">' +
       escapeHtml(priority[1].titleEn) + '</span><span class="survival-node-zh">' +

@@ -278,8 +278,6 @@
     card.append(list);
   }
   function prepareLinks(view, info) {
-    const fixed = { showPortal: '#home', showAbility: '#ability', showAbout: '#about' };
-    const cognitionCards = [...view.querySelectorAll('.cognition-theme-card')];
     const projectCards = [...view.querySelectorAll('.project-work')];
     projectCards.forEach((card, index) => {
       const project = projects[info.category]?.[index];
@@ -296,18 +294,17 @@
     view.querySelectorAll('button').forEach(button => {
       let route = '';
       let up = false;
-      const action = button.getAttribute('onclick') || '';
-      const argument = action.match(/\('([^']+)'\)/)?.[1];
-      if (button.matches('.brand')) route = '#home';
+      const slug = button.dataset.slug;
+      if (button.dataset.route) route = button.dataset.route;
+      else if (button.matches('.brand')) route = '#home';
       else if (button.matches('.back-link') && info.parent) { route = info.parent.route; up = true; }
       else if (button.matches('.category')) route = '#ability/' + encodeURIComponent(button.querySelector('.category-title').textContent);
-      else if (button.matches('.project-work')) route = info.route + '/' + projectCards.indexOf(button);
-      else if (button.matches('.fiction-work') && argument) route = '#ability/Fiction/' + argument;
-      else if (button.matches('.cognition-theme-card')) route = '#ability/Cognition/' + cognitionThemeOrder[cognitionCards.indexOf(button)];
-      else if (button.matches('.period-item')) route = '#ability/Discipline/2022-08-2022-11';
-      else if (button.matches('.survival-major-node')) route = '#ability/Survival%20Skills/situation-assessment';
-      else if (button.matches('.survival-subnode, .survival-priority-node') && argument) route = '#ability/Survival%20Skills/situation-assessment/' + argument;
-      else { const name = action.match(/^(\w+)\(/)?.[1]; if (fixed[name]) route = fixed[name]; }
+      else if (button.matches('.project-work')) route = info.route + '/' + button.dataset.index;
+      else if (button.matches('.fiction-work') && slug) route = '#ability/Fiction/' + slug;
+      else if (button.matches('.cognition-theme-card') && slug) route = '#ability/Cognition/' + slug;
+      else if (button.matches('.period-item') && slug) route = '#ability/Discipline/' + slug;
+      else if (button.matches('.survival-major-node') && slug) route = '#ability/Survival%20Skills/' + slug;
+      else if (button.matches('.survival-subnode, .survival-priority-node') && slug) route = '#ability/Survival%20Skills/situation-assessment/' + slug;
       if (route) toLink(button, route, up);
     });
     // A shared project view gets a new parent even after its button became a link.

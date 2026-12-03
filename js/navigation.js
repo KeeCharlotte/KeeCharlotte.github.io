@@ -129,7 +129,7 @@ function openCategory(category,push=true){
     const element=document.createElement("button");
     element.className="fiction-work project-work"+(project.status==="Completed"?" completed":"");
     element.type="button";
-    element.onclick=()=>openProject(index);
+    element.dataset.index = String(index);
     const heading=document.createElement("span");
     heading.className="project-work-heading";
     heading.appendChild(makeText("span","project-work-title",project.name));
