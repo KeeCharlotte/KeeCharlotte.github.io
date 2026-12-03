@@ -113,7 +113,7 @@
         subtitle:"Unreachable Sincerity",
         period:"Mar 2022 — Jun 2022",
         detail:{
-          cover:"assets/unreachable-sincerity-cover.png",
+          cover:"images/unreachable-sincerity-cover.png",
           wordCount:"109,218",
           genres:["內心衝突","心理描寫","校園","友情","戀愛"],
           thesisZh:"有些事情，用說的就能輕易理解。\n但更多的是，就算通過言語也無法完全表達的情感。",
