@@ -239,7 +239,7 @@ function renderFictionIndex() {
 
     }).join("");
     return '<button class="fiction-work' + (completed ? " completed" : "") +
-      '" type="button" data-slug=\"' +
+      '" type="button" data-slug=\"' + escapeHtml(work.slug) +
       '\" aria-label="' + escapeHtml(work.ariaLabel) + '">' +
       '<span class="fiction-title"><span class="fiction-work-title">' +
       escapeHtml(work.title) + '</span><span class="fiction-title-en">' +
