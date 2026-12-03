@@ -50,3 +50,81 @@ Object.assign(fictionWorks, {
     "period": "—"
   }
 });
+
+const fictionPageData = {
+  "eyebrow": "Ability · Fiction",
+  "title": "Fiction",
+  "introEn": "A record of my fiction writing, documenting both completed stories and works in progress.",
+  "introZh": "這裡紀錄獨自撰寫的小說，包含已完成及尚未完成。",
+  "worksTitle": "Works",
+  "works": [
+    {
+      "slug": "unreachable-sincerity",
+      "ariaLabel": "無法觸及的真心, completed",
+      "title": "無法觸及的真心",
+      "titleEn": "Unreachable Sincerity",
+      "meta": [
+        {
+          "label": "Start",
+          "value": "Mar 2022"
+        },
+        {
+          "label": "Completion",
+          "value": "Jun 2022"
+        },
+        {
+          "label": "Writing Time",
+          "value": "4 Months"
+        }
+      ],
+      "status": "Completed"
+    },
+    {
+      "slug": "interference-of-fate-and-time",
+      "ariaLabel": "時空干涉, unfinished",
+      "title": "時空干涉",
+      "titleEn": "Interference of Fate and Time",
+      "meta": [
+        {
+          "label": "Start",
+          "value": "Jun 2022"
+        },
+        {
+          "label": "Completion",
+          "value": "—"
+        },
+        {
+          "label": "Writing Time",
+          "value": "—"
+        }
+      ],
+      "status": "Unfinished"
+    },
+    {
+      "slug": "universe-no-99",
+      "ariaLabel": "九十九號宇宙, unfinished",
+      "title": "九十九號宇宙",
+      "titleEn": "Universe No. 99",
+      "meta": [
+        {
+          "label": "Start",
+          "value": "—"
+        },
+        {
+          "label": "Completion",
+          "value": "—"
+        },
+        {
+          "label": "Writing Time",
+          "value": "—"
+        }
+      ],
+      "status": "Unfinished"
+    }
+  ],
+  "summary": {
+    "count": "3 works",
+    "updated": "Last updated · Aug 2026"
+  },
+  "detailPurpose": "Purpose: Just for fun."
+};

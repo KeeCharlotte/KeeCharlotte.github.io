@@ -137,3 +137,11 @@ Object.assign(cognitionThemes, {
     ]
   }
 });
+
+const cognitionPageData = {
+  "eyebrow": "Ability · Cognition",
+  "title": "Cognition",
+  "introEn": "A record of how I reason about the world, emotion, meaning, human nature, and the patterns behind choice.",
+  "introZh": "這裡紀錄對世界、情緒、意義、人性與選擇模式的思考。",
+  "archiveTitle": "Reflection archive"
+};

@@ -182,3 +182,70 @@ Object.assign(survivalAssessmentNodes, {
     "principle": "沒有固定的『永遠先火、再水、再食物』順序。合理的第一步取決於當下哪一個問題最可能造成近期生命或能力損失，以及你能採取什麼代價最低且有效的行動。"
   }
 });
+
+const survivalPageData = {
+  "eyebrow": "Ability · Survival Skills",
+  "title": "Survival Skills",
+  "introEn": "A record of the wilderness survival knowledge I am currently learning.",
+  "introZh": "這裡紀錄目前學習到的荒野求生知識。",
+  "treeTitle": "Knowledge Tree",
+  "treeSubtitle": "Major categories",
+  "majorCategories": [
+    {
+      "slug": "situation-assessment",
+      "num": "01",
+      "titleEn": "Situation Assessment",
+      "titleZh": "情境評估"
+    }
+  ],
+  "category": {
+    "slug": "situation-assessment",
+    "kicker": "Survival Skills · 01",
+    "titleEn": "Situation Assessment",
+    "titleZh": "情境評估",
+    "intro": "Assess the situation before deciding what to do next.",
+    "subtopicTitle": "Subtopic Tree",
+    "subtopicSubtitle": "Select a topic to study",
+    "rootNode": {
+      "slug": "situation-assessment",
+      "num": "01",
+      "titleEn": "Situation Assessment",
+      "titleZh": "情境評估"
+    },
+    "priorityNodeSlug": "priority",
+    "referencesTitle": "References",
+    "references": [
+      {
+        "url": "https://www.redcross.org/take-a-class/first-aid/performing-first-aid/first-aid-steps",
+        "id": "R1",
+        "title": "American Red Cross · First Aid Steps",
+        "meta": "現場安全、反應狀態、呼吸與危及生命的出血評估。"
+      },
+      {
+        "url": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN12086_ATP%203-50x21%20FINAL%20WEB%202.pdf",
+        "id": "R2",
+        "title": "U.S. Department of the Army · ATP 3-50.21 Survival",
+        "meta": "生存心理、生存醫療、水、食物、庇護、火、工具與導航等基礎生存技能。"
+      },
+      {
+        "url": "https://www.nps.gov/articles/10essentials.htm",
+        "id": "R3",
+        "title": "U.S. National Park Service · Ten Essentials",
+        "meta": "導航、急救、水分、緊急庇護與天候暴露等野外基本風險。"
+      },
+      {
+        "url": "https://www.wms.org/WMS/Research/WEM/Clinical-Practice-Guidelines.aspx",
+        "id": "R4",
+        "title": "Wilderness Medical Society · Clinical Practice Guidelines",
+        "meta": "WMS 現行官方 CPG 索引，集中列出各主題的現行與歷年更新指引。"
+      },
+      {
+        "url": "https://wms.org/magazine/Core-Columns/WMS%20CPG%20Summaries.aspx",
+        "id": "R5",
+        "title": "Wilderness Medical Society · Accidental Hypothermia",
+        "meta": "WMS 現行 CPG 摘要入口收錄失溫評估與處置；官方 CPG 索引目前仍將 Hypothermia 列為 2019 guideline。"
+      }
+    ],
+    "disclaimer": "本區為學習紀錄，不取代合格急救或野外醫學訓練；涉及醫療與生存安全的內容會隨較新的高品質證據更新。"
+  }
+};
