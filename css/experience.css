@@ -327,3 +327,9 @@ main[tabindex='-1']:focus, h1[tabindex='-1']:focus, [data-chapter]:focus { outli
   #projectPage .project-control-list li { padding: 0; }
   #projectPage .project-control-list li + li { padding-left: 0; border-left: 0; }
 }
+
+/* Always expose keyboard focus; pointer hover remains visually unchanged. */
+:focus-visible {
+  outline: 2px solid var(--rose) !important;
+  outline-offset: 4px;
+}

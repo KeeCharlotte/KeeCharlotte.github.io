@@ -39,6 +39,21 @@ for (const path of jsFiles) {
 }
 check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join("; "));
 
+const accessibilityCss = readText("css/site.css") + readText("css/experience.css");
+check(
+  "Keyboard focus has a visible indicator",
+  /:focus-visible\\s*\\{/.test(accessibilityCss) &&
+    /outline:\\s*2px\\s+solid\\s+var\\(--rose\\)\\s*!important/.test(accessibilityCss)
+);
+check(
+  "Reduced-motion preferences are respected",
+  /prefers-reduced-motion\\s*:\\s*reduce/.test(accessibilityCss)
+);
+check(
+  "Portfolio section navigation has a semantic landmark",
+  /<nav class="portal-grid" aria-label="Portfolio sections">/.test(html)
+);
+
 check(
   "Navigation uses data attributes instead of inline click handlers",
   !/\bonclick\s*=/.test(html) &&
