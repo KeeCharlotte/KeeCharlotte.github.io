@@ -1,0 +1,185 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { createContext, runInContext, Script } from "node:vm";
+
+const root = process.cwd();
+const failures = [];
+
+function check(label, condition, detail = "") {
+  if (condition) {
+    console.log("[PASS] " + label);
+  } else {
+    const message = detail ? label + ": " + detail : label;
+    failures.push(message);
+    console.error("[FAIL] " + message);
+  }
+}
+
+function readText(path) {
+  return readFileSync(resolve(root, path), "utf8");
+}
+
+function walkFiles(directory) {
+  return readdirSync(resolve(root, directory), { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name).replaceAll("\\", "/");
+    return entry.isDirectory() ? walkFiles(path) : [path];
+  });
+}
+
+const html = readText("index.html");
+const jsFiles = [...walkFiles("js"), ...walkFiles("data")].filter((path) => path.endsWith(".js"));
+const syntaxErrors = [];
+
+for (const path of jsFiles) {
+  try {
+    new Script(readText(path), { filename: path });
+  } catch (error) {
+    syntaxErrors.push(path + " — " + error.message);
+  }
+}
+check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join("; "));
+
+const scriptSources = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)]
+  .map((match) => match[1].split(/[?#]/, 1)[0]);
+const loadedDataFiles = scriptSources.filter((path) => path.startsWith("data/"));
+const actualDataFiles = walkFiles("data").filter((path) => path.endsWith(".js")).sort();
+
+check(
+  "Every data file is loaded exactly once",
+  loadedDataFiles.length === actualDataFiles.length &&
+    new Set(loadedDataFiles).size === loadedDataFiles.length &&
+    [...loadedDataFiles].sort().join("|") === actualDataFiles.join("|"),
+  "Loaded: " + loadedDataFiles.join(", ")
+);
+check("The data registry loads before category data", loadedDataFiles[0] === "data/registry.js");
+
+const localResources = [...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)]
+  .map((match) => match[1])
+  .filter((value) => !/^(?:https?:|\/\/|#|mailto:|tel:|data:|javascript:)/i.test(value))
+  .map((value) => decodeURIComponent(value.split(/[?#]/, 1)[0]))
+  .filter(Boolean);
+const missingResources = localResources.filter((path) => !existsSync(resolve(root, path.replace(/^\/+/, ""))));
+check("All local HTML resources exist", missingResources.length === 0, missingResources.join(", "));
+
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+const idSet = new Set(ids);
+const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+check("HTML IDs are unique", duplicateIds.length === 0, [...new Set(duplicateIds)].join(", "));
+
+const generatedIds = new Set();
+const domReferences = new Set();
+for (const path of jsFiles) {
+  const source = readText(path);
+  for (const match of source.matchAll(/(?:byId|getElementById)\(\s*(['"])([^'"]+)\1\s*\)/g)) {
+    domReferences.add(match[2]);
+  }
+  for (const match of source.matchAll(/\.id\s*=\s*(['"])([^'"]+)\1/g)) {
+    generatedIds.add(match[2]);
+  }
+  for (const match of source.matchAll(/setAttribute\(\s*["']id["']\s*,\s*["']([^"']+)["']/g)) {
+    generatedIds.add(match[1]);
+  }
+}
+const missingDomReferences = [...domReferences].filter((id) => !idSet.has(id) && !generatedIds.has(id));
+check(
+  "Literal JavaScript DOM references resolve",
+  missingDomReferences.length === 0,
+  missingDomReferences.sort().join(", ")
+);
+
+const imageReferences = new Set();
+for (const path of [...jsFiles, "index.html", "css/site.css", "css/experience.css"]) {
+  const source = readText(path);
+  for (const match of source.matchAll(/\bimages\/[A-Za-z0-9._/-]+/g)) {
+    imageReferences.add(match[0]);
+  }
+}
+const missingImages = [...imageReferences].filter((path) => !existsSync(resolve(root, path)));
+check("Referenced local images exist", missingImages.length === 0, missingImages.join(", "));
+
+let dataContext;
+let dataLoadError = "";
+try {
+  dataContext = createContext({});
+  for (const path of loadedDataFiles) {
+    runInContext(readText(path), dataContext, { filename: path });
+  }
+} catch (error) {
+  dataLoadError = error.message;
+}
+check("Category data scripts execute in page order", !dataLoadError, dataLoadError);
+
+if (!dataLoadError && dataContext) {
+  const data = runInContext(
+    "(() => ({ " +
+      "categories: Object.keys(projects), " +
+      "categoryValuesAreArrays: Object.values(projects).every(Array.isArray), " +
+      "fictionPageSlugs: fictionPageData.works.map((work) => work.slug), " +
+      "fictionKeys: Object.keys(fictionWorks), " +
+      "cognitionOrder: [...cognitionThemeOrder], " +
+      "cognitionKeys: Object.keys(cognitionThemes), " +
+      "survivalPriority: survivalPageData.category.priorityNodeSlug, " +
+      "survivalNodeKeys: Object.keys(survivalAssessmentNodes), " +
+      "survivalReferences: survivalPageData.category.references.map((reference) => reference.url), " +
+      "disciplinePeriods: disciplinePageData.periods, " +
+      "disciplineRoutine: disciplinePageData.detail.routine, " +
+      "disciplineTransformations: disciplinePageData.detail.transformations, " +
+      "projects: Object.values(projects).flat().map((project) => ({ name: project.name, status: project.status, github: project.github })) " +
+    "}))()",
+    dataContext
+  );
+
+  const expectedCategories = [
+    "Achievements", "Art", "Civilizational Mastery", "Cognition", "Discipline",
+    "Fiction", "Games", "Music", "Software", "Survival Skills",
+  ];
+  check(
+    "All ten portfolio categories are registered",
+    data.categories.sort().join("|") === expectedCategories.join("|")
+  );
+  check("Every category has an array data source", data.categoryValuesAreArrays);
+  check(
+    "Fiction index entries map to detail records",
+    data.fictionPageSlugs.length > 0 &&
+      new Set(data.fictionPageSlugs).size === data.fictionPageSlugs.length &&
+      data.fictionPageSlugs.slice().sort().join("|") === data.fictionKeys.slice().sort().join("|")
+  );
+  check(
+    "Cognition index entries map to theme records",
+    data.cognitionOrder.length > 0 &&
+      new Set(data.cognitionOrder).size === data.cognitionOrder.length &&
+      data.cognitionOrder.slice().sort().join("|") === data.cognitionKeys.slice().sort().join("|")
+  );
+  check(
+    "Survival priority node exists",
+    Boolean(data.survivalPriority) && data.survivalNodeKeys.includes(data.survivalPriority)
+  );
+  check(
+    "Survival reference links are HTTPS",
+    data.survivalReferences.length > 0 &&
+      data.survivalReferences.every((url) => typeof url === "string" && url.startsWith("https://"))
+  );
+  check(
+    "Discipline periods have matching detail data",
+    data.disciplinePeriods.length > 0 &&
+      data.disciplinePeriods.every((period) => typeof period.slug === "string" && period.slug.length > 0) &&
+      data.disciplineRoutine.length > 0 &&
+      data.disciplineTransformations.length > 0
+  );
+  check(
+    "Project records have basic identifying fields and source links",
+    data.projects.length > 0 &&
+      data.projects.every((project) =>
+        typeof project.name === "string" && project.name.length > 0 &&
+        typeof project.status === "string" && project.status.length > 0 &&
+        typeof project.github === "string" && project.github.startsWith("https://")
+      )
+  );
+}
+
+if (failures.length) {
+  console.error("\n" + failures.length + " quality check(s) failed.");
+  process.exitCode = 1;
+} else {
+  console.log("\nAll quality checks passed.");
+}

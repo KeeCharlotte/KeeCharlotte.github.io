@@ -1,6 +1,62 @@
-const byId = id => document.getElementById(id);
-function inferredTextLang(value){const text=String(value??"");const cjk=(text.match(/[\u3400-\u9fff]/g)||[]).length;const latin=(text.match(/[A-Za-z]/g)||[]).length;return cjk>latin?"zh-Hant":""}function applyLanguageTags(root){if(!root)return;root.querySelectorAll("*").forEach(element=>{const direct=[...element.childNodes].filter(node=>node.nodeType===3).map(node=>node.nodeValue||"").join("").trim();const lang=inferredTextLang(direct);if(lang)element.lang=lang})}function activateView(id){views.forEach(viewId=>document.getElementById(viewId).classList.toggle("active",viewId===id));queueMicrotask(()=>applyLanguageTags(document.getElementById(id)));window.scrollTo({top:0,behavior:"auto"})}function makeText(tag,className,text){const element=document.createElement(tag);if(className)element.className=className;element.textContent=text;const lang=inferredTextLang(text);if(lang)element.lang=lang;return element}function normalizeCognitionBreaks(text){const value=String(text??"");return value.split(String.fromCharCode(92)+"n").join(String.fromCharCode(10))}function makeCognitionMultiline(tag,className,text){const element=document.createElement(tag);if(className)element.className=className;const lines=normalizeCognitionBreaks(text).replace(/\r\n?/g,"\n").split("\n");lines.forEach((line,index)=>{if(index)element.appendChild(document.createElement("br"));element.appendChild(document.createTextNode(line))});return element}
-function escapeHtml(value){
+const byId = (id) => document.getElementById(id);
+
+function inferredTextLang(value) {
+  const text = String(value ?? "");
+  const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  return cjk > latin ? "zh-Hant" : "";
+}
+
+function applyLanguageTags(root) {
+  if (!root) return;
+
+  root.querySelectorAll("*").forEach((element) => {
+    const direct = [...element.childNodes]
+      .filter((node) => node.nodeType === 3)
+      .map((node) => node.nodeValue || "")
+      .join("")
+      .trim();
+    const lang = inferredTextLang(direct);
+    if (lang) element.lang = lang;
+  });
+}
+
+function activateView(id) {
+  views.forEach((viewId) => {
+    document.getElementById(viewId).classList.toggle("active", viewId === id);
+  });
+  queueMicrotask(() => applyLanguageTags(document.getElementById(id)));
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+function makeText(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = text;
+
+  const lang = inferredTextLang(text);
+  if (lang) element.lang = lang;
+  return element;
+}
+
+function normalizeCognitionBreaks(text) {
+  const value = String(text ?? "");
+  return value.split(String.fromCharCode(92) + "n").join(String.fromCharCode(10));
+}
+
+function makeCognitionMultiline(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+
+  const lines = normalizeCognitionBreaks(text).replace(/\r\n?/g, "\n").split("\n");
+  lines.forEach((line, index) => {
+    if (index) element.appendChild(document.createElement("br"));
+    element.appendChild(document.createTextNode(line));
+  });
+  return element;
+}
+
+function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, function (char) {
     switch (char) {
       case "&": return "&amp;";
