@@ -297,11 +297,12 @@ check(
     cosmicAtmosphereScript.includes("surface.style.setProperty(\"--cosmic-card-x\"")
 );
 check(
-  "Page navigation receives a short spatial arrival transition",
-  cosmicAtmosphereStyles.includes(".view.cosmic-enter .shell") &&
-    cosmicAtmosphereStyles.includes("@keyframes cosmic-content-arrive") &&
+  "Page switching keeps its original immediate behavior",
+  !cosmicAtmosphereStyles.includes(".view.cosmic-enter") &&
+    !cosmicAtmosphereStyles.includes("@keyframes cosmic-content-arrive") &&
+    !cosmicAtmosphereScript.includes("function animateView(") &&
     cosmicAtmosphereScript.includes("new MutationObserver") &&
-    cosmicAtmosphereScript.includes('shell.addEventListener("animationend"')
+    cosmicAtmosphereScript.includes("resetParallax(nextView)")
 );
 check(
   "Cosmic atmosphere respects reduced-motion and touch input",
