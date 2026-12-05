@@ -226,26 +226,24 @@ check(
     cosmicEffectStyles.includes(".view > .shell")
 );
 check(
-  "Cursor interaction attracts only nearby particles toward the pointer",
-  cosmicEffectScript.includes("function applyPointerField(") &&
+  "Cursor interaction preserves the original localized orbital particle field",
+  cosmicEffectScript.includes("function applyHaloField(") &&
     cosmicEffectScript.includes("const influenceRadius = pointer.overInteractive ? 154 : 142") &&
-    cosmicEffectScript.includes("distanceSquared >= radius * radius") &&
-    cosmicEffectScript.includes("const attraction = 0.018 + Math.min(pointerSpeed * 0.001, 0.018)") &&
-    cosmicEffectScript.includes("directionX * attraction") &&
-    !cosmicEffectScript.includes("function applyHaloField(") &&
-    !cosmicEffectScript.includes("function addWake(")
+    cosmicEffectScript.includes("const targetRadius = particle.haloRadius + radialVariation") &&
+    cosmicEffectScript.includes("const radialForce = clamp(radialError * 0.0085, -0.48, 0.48)") &&
+    cosmicEffectScript.includes("const orbitForce = 0.026 + Math.min(pointerSpeed * 0.003, 0.045)") &&
+    cosmicEffectScript.includes("const follow = 0.38 + Math.min(pointer.speed * 0.018, 0.3)")
 );
 check(
-  "Cursor halo and annular orbit visuals are fully removed",
+  "Only the cursor halo atmosphere is removed; particle aggregation visuals remain",
   !cosmicEffectScript.includes("drawHaloAtmosphere") &&
-    !cosmicEffectScript.includes("haloRadius") &&
-    !cosmicEffectScript.includes("ringFocus") &&
-    !cosmicEffectScript.includes("applyHaloField")
+    cosmicEffectScript.includes("const ringFocus = 1 - smooth(Math.abs(distance - particle.haloRadius) / 17)") &&
+    cosmicEffectScript.includes("particle.orbitDirection")
 );
 check(
-  "Pointer movement remains responsive without a visual halo",
+  "Pointer movement retains the original response",
   cosmicEffectScript.includes("pointer.velocityX = clamp(dx / elapsed * 16.67, -18, 18)") &&
-    cosmicEffectScript.includes("velocityX * 0.008") &&
+    cosmicEffectScript.includes("velocityX * 0.018") &&
     cosmicEffectScript.includes("const maxSpeed = 3.8 + particle.layer * 0.95")
 );
 check(
