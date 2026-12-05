@@ -1,0 +1,37 @@
+/*
+ * Home-page ambient background.
+ * Kept separate from the core site styles so the effect can be tuned or removed
+ * without changing portfolio layout, navigation, or content components.
+ */
+#portalPage {
+  position: relative;
+  isolation: isolate;
+}
+
+#portalPage > .cosmic-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.76;
+}
+
+#portalPage > .shell {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  #portalPage > .cosmic-particles {
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #portalPage > .cosmic-particles {
+    opacity: 0.42;
+  }
+}
