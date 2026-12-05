@@ -20,8 +20,7 @@
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-  function resetParallax() {
-    const view = document.querySelector(".view.active");
+  function resetParallax(view = document.querySelector(".view.active")) {
     if (!view) return;
     view.style.setProperty("--cosmic-parallax-x", "0px");
     view.style.setProperty("--cosmic-parallax-y", "0px");
@@ -52,27 +51,12 @@
     surface.style.setProperty("--cosmic-card-y", (y * 100).toFixed(1) + "%");
   }
 
-  function animateView(view) {
-    if (!view || reducedMotion.matches) return;
-    const shell = view.querySelector(".shell");
-    if (!shell) return;
-    view.classList.remove("cosmic-enter");
-    // Force a style boundary so revisiting a page replays the short arrival sequence.
-    void view.offsetWidth;
-    view.classList.add("cosmic-enter");
-    shell.addEventListener("animationend", (event) => {
-      if (event.animationName === "cosmic-content-arrive") {
-        view.classList.remove("cosmic-enter");
-      }
-    }, { once: true });
-  }
-
   const viewObserver = new MutationObserver(() => {
     const nextView = document.querySelector(".view.active");
     if (!nextView || nextView === activeView) return;
+    if (activeView) resetParallax(activeView);
     activeView = nextView;
-    resetParallax();
-    animateView(nextView);
+    resetParallax(nextView);
   });
 
   viewObserver.observe(document.body, {
