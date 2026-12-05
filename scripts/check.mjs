@@ -310,6 +310,34 @@ check(
     cosmicAtmosphereScript.includes('matchMedia("(hover: hover) and (pointer: fine)")')
 );
 
+
+const constellationRoutes = [
+  "#ability/Fiction",
+  "#ability/Survival%20Skills",
+  "#ability/Discipline",
+  "#ability/Cognition",
+  "#ability/Civilizational%20Mastery",
+  "#ability/Achievements",
+  "#ability/Games",
+  "#ability/Software",
+  "#ability/Music",
+  "#ability/Art"
+];
+const constellationNodeCount = (html.match(/class="constellation-node"/g) || []).length;
+check(
+  "Archive constellation contains all ten existing ability destinations",
+  constellationNodeCount === constellationRoutes.length &&
+    constellationRoutes.every((route) => html.includes('href="' + route + '"')) &&
+    html.includes('aria-label="Ability archive constellation"')
+);
+check(
+  "Archive constellation remains responsive and keyboard navigable",
+  cosmicAtmosphereStyles.includes(".constellation-map") &&
+    cosmicAtmosphereStyles.includes("@media (max-width: 900px)") &&
+    cosmicAtmosphereStyles.includes("@media (max-width: 640px)") &&
+    cosmicAtmosphereStyles.includes(".constellation-node:focus-visible")
+);
+
 if (failures.length) {
   console.error("\n" + failures.length + " quality check(s) failed.");
   process.exitCode = 1;
