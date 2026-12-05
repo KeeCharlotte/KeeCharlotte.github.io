@@ -209,19 +209,61 @@ if (!dataLoadError && dataContext) {
 
 const cosmicEffectScript = readText("js/effects/cosmic-particles.js");
 const cosmicEffectStyles = readText("css/effects/cosmic-particles.css");
-check(
-  "Cosmic particles are isolated to the home view and loaded as dedicated assets",
-  html.includes('<canvas id="cosmicParticles" class="cosmic-particles" aria-hidden="true"></canvas>') &&
-    html.includes('href="css/effects/cosmic-particles.css?v=') &&
-    html.includes('src="js/effects/cosmic-particles.js?v=')
-);
-check(
-  "Cosmic particles respect reduced motion and never intercept pointer input",
-  cosmicEffectScript.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
-    cosmicEffectStyles.includes("pointer-events: none;") &&
-    cosmicEffectScript.includes("document.hidden")
-);
+const portfolioViews = [...html.matchAll(/<div id="[^"]+" class="view[^"]*">/g)];
+const everyViewHasShell = portfolioViews.every((match, index) => {
+  const nextView = portfolioViews[index + 1];
+  const end = nextView ? nextView.index : html.length;
+  return html.slice(match.index, end).includes('<div class="shell">');
+});
 
+check(
+  "One shared particle canvas follows every active portfolio view",
+  (html.match(/id="cosmicParticles"/g) || []).length === 1 &&
+    portfolioViews.length >= 10 &&
+    everyViewHasShell &&
+    cosmicEffectScript.includes('document.querySelector(".view.active")') &&
+    cosmicEffectScript.includes("host.insertBefore(canvas, host.firstChild)") &&
+    cosmicEffectStyles.includes(".view > .shell")
+);
+check(
+  "Cursor interaction forms a localized particle halo",
+  cosmicEffectScript.includes("function applyHaloField(") &&
+    cosmicEffectScript.includes("const influenceRadius = pointer.overInteractive ? 154 : 142") &&
+    cosmicEffectScript.includes("distanceSquared >= radius * radius") &&
+    cosmicEffectScript.includes("const targetRadius = particle.haloRadius + radialVariation") &&
+    cosmicEffectScript.includes("const radialError = distance - targetRadius") &&
+    !cosmicEffectScript.includes("function applyAttractor(") &&
+    !cosmicEffectScript.includes("function addWake(")
+);
+check(
+  "Halo is compact, brighter, and tracks the pointer responsively",
+  cosmicEffectScript.includes("function drawHaloAtmosphere(") &&
+    cosmicEffectScript.includes("const radius = 76") &&
+    cosmicEffectScript.includes("haloRadius: random(38, 52)") &&
+    cosmicEffectScript.includes("Math.abs(distance - particle.haloRadius) / 17") &&
+    cosmicEffectScript.includes("const follow = 0.38 + Math.min(pointer.speed * 0.018, 0.3)") &&
+    cosmicEffectScript.includes("pointer.velocityX = clamp(dx / elapsed * 16.67, -18, 18)") &&
+    cosmicEffectScript.includes("const radialForce = clamp(radialError * 0.0085, -0.48, 0.48)") &&
+    cosmicEffectScript.includes("velocityX * 0.018")
+);
+check(
+  "Click resonance and orbital drift remain available",
+  cosmicEffectScript.includes("function addGravityPulse(") &&
+    cosmicEffectScript.includes("A click sends an inward-moving gravitational ripple") &&
+    cosmicEffectScript.includes("particle.orbitDirection")
+);
+check(
+  "Particles render as single points without horizontal or vertical line artifacts",
+  !cosmicEffectScript.includes("context.lineTo(") &&
+    !cosmicEffectScript.includes("context.stroke(") &&
+    !cosmicEffectScript.includes("context.rect(")
+);
+check(
+  "Particle rendering respects reduced motion, hidden tabs, and pointer transparency",
+  cosmicEffectScript.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
+    cosmicEffectScript.includes("document.hidden") &&
+    cosmicEffectStyles.includes("pointer-events: none;")
+);
 
 if (failures.length) {
   console.error("\n" + failures.length + " quality check(s) failed.");
