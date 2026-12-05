@@ -54,11 +54,13 @@
 
   function animateView(view) {
     if (!view || reducedMotion.matches) return;
+    const shell = view.querySelector(".shell");
+    if (!shell) return;
     view.classList.remove("cosmic-enter");
     // Force a style boundary so revisiting a page replays the short arrival sequence.
     void view.offsetWidth;
     view.classList.add("cosmic-enter");
-    view.addEventListener("animationend", (event) => {
+    shell.addEventListener("animationend", (event) => {
       if (event.animationName === "cosmic-content-arrive") {
         view.classList.remove("cosmic-enter");
       }
