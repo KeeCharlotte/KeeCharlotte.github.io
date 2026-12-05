@@ -300,7 +300,8 @@ check(
   "Page navigation receives a short spatial arrival transition",
   cosmicAtmosphereStyles.includes(".view.cosmic-enter .shell") &&
     cosmicAtmosphereStyles.includes("@keyframes cosmic-content-arrive") &&
-    cosmicAtmosphereScript.includes("new MutationObserver")
+    cosmicAtmosphereScript.includes("new MutationObserver") &&
+    cosmicAtmosphereScript.includes('shell.addEventListener("animationend"')
 );
 check(
   "Cosmic atmosphere respects reduced-motion and touch input",
