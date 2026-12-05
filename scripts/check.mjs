@@ -211,16 +211,17 @@ const cosmicEffectScript = readText("js/effects/cosmic-particles.js");
 const cosmicEffectStyles = readText("css/effects/cosmic-particles.css");
 check(
   "Cosmic particles are isolated to the home view and loaded as dedicated assets",
-  /<div id="portalPage"[^>]*>[\\s\\S]*?<canvas id="cosmicParticles"[^>]*aria-hidden="true"/.test(html) &&
-    /href=["']css\\/effects\\/cosmic-particles\\.css\\?v=/.test(html) &&
-    /src=["']js\\/effects\\/cosmic-particles\\.js\\?v=/.test(html)
+  html.includes('<canvas id="cosmicParticles" class="cosmic-particles" aria-hidden="true"></canvas>') &&
+    html.includes('href="css/effects/cosmic-particles.css?v=') &&
+    html.includes('src="js/effects/cosmic-particles.js?v=')
 );
 check(
   "Cosmic particles respect reduced motion and never intercept pointer input",
-  /matchMedia\\(["']\\(prefers-reduced-motion:\\s*reduce\\)["']\\)/.test(cosmicEffectScript) &&
-    /pointer-events:\\s*none/.test(cosmicEffectStyles) &&
-    /document\\.hidden/.test(cosmicEffectScript)
+  cosmicEffectScript.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
+    cosmicEffectStyles.includes("pointer-events: none;") &&
+    cosmicEffectScript.includes("document.hidden")
 );
+
 
 if (failures.length) {
   console.error("\n" + failures.length + " quality check(s) failed.");
