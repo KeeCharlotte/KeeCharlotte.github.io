@@ -27,7 +27,6 @@
     inside: false,
     overInteractive: false
   };
-  const halo = { x: -1000, y: -1000, ready: false };
   const gravityPulses = [];
   const buckets = Array.from({ length: 3 }, () =>
     Array.from({ length: palette.length }, () => [])
@@ -72,8 +71,6 @@
       phase: random(0, Math.PI * 2),
       pulseRate: random(0.45, 1.35),
       flowSeed: random(0, Math.PI * 2),
-      orbitDirection: Math.random() < 0.5 ? -1 : 1,
-      haloRadius: random(38, 52),
       colorIndex: Math.floor(Math.random() * palette.length)
     };
 
@@ -96,7 +93,6 @@
     }
 
     gravityPulses.length = 0;
-    halo.ready = false;
     pointer.inside = false;
     pointer.overInteractive = false;
     pointer.velocityX = 0;
@@ -135,34 +131,6 @@
       height > 0;
   }
 
-  function drawHaloAtmosphere(timestamp, animated) {
-    if (!pointer.inside || !halo.ready) return;
-
-    const pulse = animated
-      ? 0.9 + Math.sin(timestamp * 0.00075) * 0.1
-      : 0.92;
-    const radius = 76;
-    const gradient = context.createRadialGradient(
-      halo.x, halo.y, 4,
-      halo.x, halo.y, radius
-    );
-    gradient.addColorStop(0, "rgba(157, 128, 255, 0)");
-    gradient.addColorStop(0.38, "rgba(157, 128, 255, 0)");
-    gradient.addColorStop(0.56, "rgba(173, 148, 255, 0.07)");
-    gradient.addColorStop(0.7, "rgba(196, 173, 255, 0.22)");
-    gradient.addColorStop(0.84, "rgba(220, 204, 255, 0.18)");
-    gradient.addColorStop(1, "rgba(157, 128, 255, 0)");
-
-    context.save();
-    context.globalCompositeOperation = "screen";
-    context.globalAlpha = pulse * (pointer.overInteractive ? 0.96 : 0.82);
-    context.fillStyle = gradient;
-    context.beginPath();
-    context.arc(halo.x, halo.y, radius, 0, Math.PI * 2);
-    context.fill();
-    context.restore();
-  }
-
   function drawParticles(timestamp, animated) {
     if (!width || !height) return;
 
@@ -178,7 +146,6 @@
     }
 
     context.globalCompositeOperation = "screen";
-    drawHaloAtmosphere(timestamp, animated);
 
     for (let layer = 0; layer < buckets.length; layer += 1) {
       const depthPulse = animated
@@ -194,19 +161,10 @@
         context.globalAlpha = layerAlpha[layer] * depthPulse;
 
         for (const particle of group) {
-          let haloBand = 0;
-          if (pointer.inside && halo.ready) {
-            const dx = particle.x - halo.x;
-            const dy = particle.y - halo.y;
-            const distance = Math.hypot(dx, dy);
-            const ringFocus = 1 - smooth(Math.abs(distance - particle.haloRadius) / 17);
-            haloBand = ringFocus * (1 - smooth(distance / 112));
-          }
-
           const twinkle = animated
             ? 0.91 + Math.sin(timestamp * 0.0011 * particle.pulseRate + particle.phase) * 0.09
             : 0.96;
-          const size = particle.size * twinkle * (1 + haloBand * 1.35);
+          const size = particle.size * twinkle;
           context.moveTo(particle.x + size, particle.y);
           context.arc(particle.x, particle.y, size, 0, Math.PI * 2);
         }
@@ -222,8 +180,7 @@
   function updatePointer(event) {
     if (!host || reducedMotion.matches) {
       pointer.inside = false;
-      halo.ready = false;
-      return;
+        return;
     }
 
     const bounds = canvas.getBoundingClientRect();
@@ -232,20 +189,13 @@
 
     pointer.inside = x >= 0 && y >= 0 && x <= width && y <= height;
     if (!pointer.inside) {
-      halo.ready = false;
-      return;
+        return;
     }
 
     const now = performance.now();
     const elapsed = Math.max(8, now - (pointer.movedAt || now));
     const dx = x - pointer.x;
     const dy = y - pointer.y;
-
-    if (!halo.ready) {
-      halo.x = x;
-      halo.y = y;
-      halo.ready = true;
-    }
 
     pointer.x = x;
     pointer.y = y;
@@ -275,49 +225,31 @@
     if (gravityPulses.length > 3) gravityPulses.shift();
   }
 
-  function applyHaloField(particle, targetX, targetY, radius, pointerSpeed, velocityX, velocityY, delta) {
-    const dx = particle.x - targetX;
-    const dy = particle.y - targetY;
+  function applyPointerField(particle, targetX, targetY, radius, pointerSpeed, velocityX, velocityY, delta) {
+    const dx = targetX - particle.x;
+    const dy = targetY - particle.y;
     const distanceSquared = dx * dx + dy * dy;
     if (distanceSquared < 0.01 || distanceSquared >= radius * radius) return;
 
     const distance = Math.sqrt(distanceSquared);
     const directionX = dx / distance;
     const directionY = dy / distance;
-    const angle = Math.atan2(directionY, directionX);
     const edgeWeight = smooth(1 - distance / radius);
+    const attraction = 0.018 + Math.min(pointerSpeed * 0.001, 0.018);
 
-    // A slightly irregular target band keeps the halo organic rather than geometric.
-    const radialVariation =
-      Math.sin(angle * 3 + particle.flowSeed * 0.55) * 4.2 +
-      Math.sin(angle * 7 + particle.phase) * 1.6;
-    const targetRadius = particle.haloRadius + radialVariation;
-    const radialError = distance - targetRadius;
-    const radialForce = clamp(radialError * 0.0085, -0.48, 0.48);
-    const tangentX = -directionY * particle.orbitDirection;
-    const tangentY = directionX * particle.orbitDirection;
-    const orbitForce = 0.026 + Math.min(pointerSpeed * 0.003, 0.045);
-
+    // Nearby particles move toward the pointer itself; no orbit, ring, or cursor glow is drawn.
     particle.vx += (
-      -directionX * radialForce +
-      tangentX * orbitForce +
-      velocityX * 0.018
+      directionX * attraction +
+      velocityX * 0.008
     ) * edgeWeight * delta;
 
     particle.vy += (
-      -directionY * radialForce +
-      tangentY * orbitForce +
-      velocityY * 0.018
+      directionY * attraction +
+      velocityY * 0.008
     ) * edgeWeight * delta;
   }
 
   function updateParticles(timestamp, delta) {
-    if (pointer.inside && halo.ready) {
-      const follow = 0.38 + Math.min(pointer.speed * 0.018, 0.3);
-      halo.x += (pointer.x - halo.x) * follow;
-      halo.y += (pointer.y - halo.y) * follow;
-    }
-
     // A compact influence radius prevents distant particles from following the cursor.
     const influenceRadius = pointer.overInteractive ? 154 : 142;
 
@@ -330,12 +262,12 @@
       particle.vx += Math.cos(flowAngle) * 0.012 * layerSpeed[particle.layer] * delta;
       particle.vy += Math.sin(flowAngle) * 0.012 * layerSpeed[particle.layer] * delta;
 
-      // Only nearby particles are pulled toward an irregular annular band, not the cursor center.
-      if (pointer.inside && halo.ready) {
-        applyHaloField(
+      // Only nearby particles are attracted to the pointer position.
+      if (pointer.inside) {
+        applyPointerField(
           particle,
-          halo.x,
-          halo.y,
+          pointer.x,
+          pointer.y,
           influenceRadius,
           pointer.speed,
           pointer.velocityX,
@@ -464,7 +396,6 @@
   function onPointerLeave() {
     pointer.inside = false;
     pointer.overInteractive = false;
-    halo.ready = false;
   }
 
   window.addEventListener("pointermove", updatePointer, { passive: true });
