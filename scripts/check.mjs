@@ -264,6 +264,81 @@ check(
     cosmicEffectStyles.includes("pointer-events: none;")
 );
 
+
+const cosmicAtmosphereScript = readText("js/effects/cosmic-atmosphere.js");
+const cosmicAtmosphereStyles = readText("css/effects/cosmic-atmosphere.css");
+
+check(
+  "Cosmic atmosphere assets are loaded by the portfolio",
+  html.includes("css/effects/cosmic-atmosphere.css?v=20261206-living-universe-1") &&
+    html.includes("js/effects/cosmic-atmosphere.js?v=20261206-living-universe-1")
+);
+check(
+  "Layered nebula depth and restrained star field are present",
+  cosmicAtmosphereStyles.includes(".view::before") &&
+    cosmicAtmosphereStyles.includes(".view::after") &&
+    cosmicAtmosphereStyles.includes("@keyframes cosmic-nebula-drift") &&
+    cosmicAtmosphereStyles.includes("radial-gradient(ellipse")
+);
+check(
+  "Pointer parallax is isolated from the particle simulation",
+  cosmicAtmosphereScript.includes("--cosmic-parallax-x") &&
+    cosmicAtmosphereScript.includes("--cosmic-parallax-y") &&
+    !cosmicAtmosphereScript.includes("cosmicParticles") &&
+    !cosmicAtmosphereScript.includes("particle.vx") &&
+    !cosmicAtmosphereScript.includes("particle.vy") &&
+    !cosmicAtmosphereScript.includes("gravityPulses")
+);
+check(
+  "Existing interactive surfaces receive localized ambient lighting",
+  cosmicAtmosphereStyles.includes("--cosmic-card-x") &&
+    cosmicAtmosphereStyles.includes("--cosmic-card-y") &&
+    cosmicAtmosphereStyles.includes(".portal-card:hover::before") &&
+    cosmicAtmosphereScript.includes("surface.style.setProperty(\"--cosmic-card-x\"")
+);
+check(
+  "Page navigation receives a short spatial arrival transition",
+  cosmicAtmosphereStyles.includes(".view.cosmic-enter .shell") &&
+    cosmicAtmosphereStyles.includes("@keyframes cosmic-content-arrive") &&
+    cosmicAtmosphereScript.includes("new MutationObserver") &&
+    cosmicAtmosphereScript.includes('shell.addEventListener("animationend"')
+);
+check(
+  "Cosmic atmosphere respects reduced-motion and touch input",
+  cosmicAtmosphereStyles.includes("@media (prefers-reduced-motion: reduce)") &&
+    cosmicAtmosphereStyles.includes("@media (hover: none), (pointer: coarse)") &&
+    cosmicAtmosphereScript.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
+    cosmicAtmosphereScript.includes('matchMedia("(hover: hover) and (pointer: fine)")')
+);
+
+
+const constellationRoutes = [
+  "#ability/Fiction",
+  "#ability/Survival%20Skills",
+  "#ability/Discipline",
+  "#ability/Cognition",
+  "#ability/Civilizational%20Mastery",
+  "#ability/Achievements",
+  "#ability/Games",
+  "#ability/Software",
+  "#ability/Music",
+  "#ability/Art"
+];
+const constellationNodeCount = (html.match(/class="constellation-node"/g) || []).length;
+check(
+  "Archive constellation contains all ten existing ability destinations",
+  constellationNodeCount === constellationRoutes.length &&
+    constellationRoutes.every((route) => html.includes('href="' + route + '"')) &&
+    html.includes('aria-label="Ability archive constellation"')
+);
+check(
+  "Archive constellation remains responsive and keyboard navigable",
+  cosmicAtmosphereStyles.includes(".constellation-map") &&
+    cosmicAtmosphereStyles.includes("@media (max-width: 900px)") &&
+    cosmicAtmosphereStyles.includes("@media (max-width: 640px)") &&
+    cosmicAtmosphereStyles.includes(".constellation-node:focus-visible")
+);
+
 if (failures.length) {
   console.error("\n" + failures.length + " quality check(s) failed.");
   process.exitCode = 1;
