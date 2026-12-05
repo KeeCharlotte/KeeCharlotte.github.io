@@ -226,31 +226,32 @@ check(
     cosmicEffectStyles.includes(".view > .shell")
 );
 check(
-  "Cursor interaction forms a localized particle halo",
-  cosmicEffectScript.includes("function applyHaloField(") &&
+  "Cursor interaction attracts only nearby particles toward the pointer",
+  cosmicEffectScript.includes("function applyPointerField(") &&
     cosmicEffectScript.includes("const influenceRadius = pointer.overInteractive ? 154 : 142") &&
     cosmicEffectScript.includes("distanceSquared >= radius * radius") &&
-    cosmicEffectScript.includes("const targetRadius = particle.haloRadius + radialVariation") &&
-    cosmicEffectScript.includes("const radialError = distance - targetRadius") &&
-    !cosmicEffectScript.includes("function applyAttractor(") &&
+    cosmicEffectScript.includes("const attraction = 0.018 + Math.min(pointerSpeed * 0.001, 0.018)") &&
+    cosmicEffectScript.includes("directionX * attraction") &&
+    !cosmicEffectScript.includes("function applyHaloField(") &&
     !cosmicEffectScript.includes("function addWake(")
 );
 check(
-  "Halo is compact, brighter, and tracks the pointer responsively",
-  cosmicEffectScript.includes("function drawHaloAtmosphere(") &&
-    cosmicEffectScript.includes("const radius = 76") &&
-    cosmicEffectScript.includes("haloRadius: random(38, 52)") &&
-    cosmicEffectScript.includes("Math.abs(distance - particle.haloRadius) / 17") &&
-    cosmicEffectScript.includes("const follow = 0.38 + Math.min(pointer.speed * 0.018, 0.3)") &&
-    cosmicEffectScript.includes("pointer.velocityX = clamp(dx / elapsed * 16.67, -18, 18)") &&
-    cosmicEffectScript.includes("const radialForce = clamp(radialError * 0.0085, -0.48, 0.48)") &&
-    cosmicEffectScript.includes("velocityX * 0.018")
+  "Cursor halo and annular orbit visuals are fully removed",
+  !cosmicEffectScript.includes("drawHaloAtmosphere") &&
+    !cosmicEffectScript.includes("haloRadius") &&
+    !cosmicEffectScript.includes("ringFocus") &&
+    !cosmicEffectScript.includes("applyHaloField")
 );
 check(
-  "Click resonance and orbital drift remain available",
+  "Pointer movement remains responsive without a visual halo",
+  cosmicEffectScript.includes("pointer.velocityX = clamp(dx / elapsed * 16.67, -18, 18)") &&
+    cosmicEffectScript.includes("velocityX * 0.008") &&
+    cosmicEffectScript.includes("const maxSpeed = 3.8 + particle.layer * 0.95")
+);
+check(
+  "Click resonance remains available",
   cosmicEffectScript.includes("function addGravityPulse(") &&
-    cosmicEffectScript.includes("A click sends an inward-moving gravitational ripple") &&
-    cosmicEffectScript.includes("particle.orbitDirection")
+    cosmicEffectScript.includes("A click sends an inward-moving gravitational ripple")
 );
 check(
   "Particles render as single points without horizontal or vertical line artifacts",
