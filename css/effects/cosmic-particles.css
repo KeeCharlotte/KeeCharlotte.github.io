@@ -1,37 +1,38 @@
 /*
- * Home-page ambient background.
- * Kept separate from the core site styles so the effect can be tuned or removed
- * without changing portfolio layout, navigation, or content components.
+ * Shared ambient particle layer for every portfolio view.
+ * The canvas is moved into whichever .view is active; page content remains
+ * above it and all interaction stays in the dedicated effects module.
  */
-#portalPage {
+.view {
   position: relative;
   isolation: isolate;
 }
 
-#portalPage > .cosmic-particles {
+.view > .cosmic-particles {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   pointer-events: none;
-  opacity: 0.76;
+  opacity: 0.92;
 }
 
-#portalPage > .shell {
+.view > .shell {
   position: relative;
   z-index: 1;
 }
 
 @media (max-width: 640px) {
-  #portalPage > .cosmic-particles {
-    opacity: 0.62;
+  .view > .cosmic-particles {
+    opacity: 0.84;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #portalPage > .cosmic-particles {
-    opacity: 0.42;
+  .view > .cosmic-particles {
+    opacity: 0.56;
   }
 }

@@ -2,117 +2,112 @@
   "use strict";
 
   const canvas = document.getElementById("cosmicParticles");
-  const host = document.getElementById("portalPage");
+  if (!canvas) return;
 
-  if (!canvas || !host) return;
-
-  const context = canvas.getContext("2d", { alpha: true });
+  const context = canvas.getContext("2d", { alpha: true, desynchronized: true });
   if (!context) return;
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const palette = [
-    "190, 168, 255",
-    "151, 137, 217",
-    "222, 214, 255",
-    "137, 164, 223"
+    "rgba(213, 198, 255, 0.92)",
+    "rgba(174, 154, 244, 0.84)",
+    "rgba(239, 226, 255, 0.94)",
+    "rgba(144, 169, 241, 0.82)",
+    "rgba(225, 165, 226, 0.78)"
   ];
-  const pointer = { x: 0, y: 0, movedAt: 0, inside: false };
+  const layerAlpha = [0.38, 0.66, 0.92];
+  const layerSpeed = [0.42, 0.76, 1.18];
+  const pointer = {
+    x: -1000,
+    y: -1000,
+    velocityX: 0,
+    velocityY: 0,
+    speed: 0,
+    movedAt: 0,
+    inside: false,
+    overInteractive: false
+  };
+  const halo = { x: -1000, y: -1000, ready: false };
+  const gravityPulses = [];
+  const buckets = Array.from({ length: 3 }, () =>
+    Array.from({ length: palette.length }, () => [])
+  );
 
+  let host = null;
   let width = 0;
   let height = 0;
   let pixelRatio = 1;
   let particles = [];
   let animationFrame = 0;
   let previousFrame = 0;
+  let lastTimestamp = 0;
+  let resizeObserver = null;
 
   const random = (min, max) => Math.random() * (max - min) + min;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const smooth = (value) => {
+    const t = clamp(value, 0, 1);
+    return t * t * (3 - 2 * t);
+  };
 
   function createParticle() {
-    const radius = random(0.45, 1.45);
-    return {
-      x: random(0, width),
-      y: random(0, height),
-      vx: random(-0.035, 0.035),
-      vy: random(-0.045, 0.025),
-      radius,
-      alpha: random(0.24, 0.68),
+    const layerRoll = Math.random();
+    const layer = layerRoll < 0.46 ? 0 : layerRoll < 0.84 ? 1 : 2;
+    const x = random(0, width);
+    const y = random(0, height);
+    const size = layer === 0
+      ? random(0.34, 0.76)
+      : layer === 1
+        ? random(0.48, 1.02)
+        : random(0.7, 1.38);
+
+    const particle = {
+      x,
+      y,
+      vx: random(-0.12, 0.12) * layerSpeed[layer],
+      vy: random(-0.11, 0.11) * layerSpeed[layer],
+      size,
+      layer,
+      alpha: random(0.72, 1.08),
       phase: random(0, Math.PI * 2),
-      twinkle: random(0.65, 1.35),
-      color: palette[Math.floor(Math.random() * palette.length)],
-      sparkle: Math.random() < 0.12
+      pulseRate: random(0.45, 1.35),
+      flowSeed: random(0, Math.PI * 2),
+      orbitDirection: Math.random() < 0.5 ? -1 : 1,
+      haloRadius: random(38, 52),
+      colorIndex: Math.floor(Math.random() * palette.length)
     };
+
+    buckets[layer][particle.colorIndex].push(particle);
+    return particle;
   }
 
-  function draw(timestamp, delta = 1, animate = true) {
-    if (!width || !height) return;
+  function resetField() {
+    particles = [];
+    buckets.forEach((layer) => layer.forEach((group) => group.length = 0));
 
-    context.clearRect(0, 0, width, height);
+    const area = width * height;
+    const isMobile = window.matchMedia("(max-width: 640px)").matches;
+    const targetCount = isMobile
+      ? clamp(Math.round(area / 1120), 320, 680)
+      : clamp(Math.round(area / 610), 1550, 2900);
 
-    const pointerAge = timestamp - pointer.movedAt;
-    const pointerStrength = pointer.inside && !reducedMotion.matches
-      ? clamp(1 - pointerAge / 850, 0, 1)
-      : 0;
-    const pointerRadius = 128;
-
-    for (const particle of particles) {
-      if (animate) {
-        particle.x += particle.vx * delta;
-        particle.y += particle.vy * delta;
-
-        if (pointerStrength > 0) {
-          const dx = particle.x - pointer.x;
-          const dy = particle.y - pointer.y;
-          const distance = Math.hypot(dx, dy);
-
-          if (distance > 0 && distance < pointerRadius) {
-            const influence = (1 - distance / pointerRadius) * 0.42 * pointerStrength * delta;
-            particle.x += (dx / distance) * influence;
-            particle.y += (dy / distance) * influence;
-          }
-        }
-
-        if (particle.x < -8) particle.x = width + 8;
-        else if (particle.x > width + 8) particle.x = -8;
-        if (particle.y < -8) particle.y = height + 8;
-        else if (particle.y > height + 8) particle.y = -8;
-      }
-
-      const pulse = animate
-        ? 0.78 + Math.sin(timestamp * 0.00075 * particle.twinkle + particle.phase) * 0.22
-        : 0.9;
-      const alpha = particle.alpha * pulse;
-
-      context.beginPath();
-      context.fillStyle = `rgba(${particle.color}, ${alpha * 0.16})`;
-      context.arc(particle.x, particle.y, particle.radius * 3.2, 0, Math.PI * 2);
-      context.fill();
-
-      context.beginPath();
-      context.fillStyle = `rgba(${particle.color}, ${alpha})`;
-      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-      context.fill();
-
-      if (particle.sparkle && alpha > 0.42) {
-        const arm = particle.radius * 2.2;
-        context.strokeStyle = `rgba(${particle.color}, ${alpha * 0.38})`;
-        context.lineWidth = 0.55;
-        context.beginPath();
-        context.moveTo(particle.x - arm, particle.y);
-        context.lineTo(particle.x + arm, particle.y);
-        context.moveTo(particle.x, particle.y - arm);
-        context.lineTo(particle.x, particle.y + arm);
-        context.stroke();
-      }
+    for (let index = 0; index < targetCount; index += 1) {
+      particles.push(createParticle());
     }
+
+    gravityPulses.length = 0;
+    halo.ready = false;
+    pointer.inside = false;
+    pointer.overInteractive = false;
+    pointer.velocityX = 0;
+    pointer.velocityY = 0;
+    pointer.speed = 0;
   }
 
-  function shouldAnimate() {
-    return host.classList.contains("active") &&
-      !document.hidden &&
-      !reducedMotion.matches &&
-      width > 0 &&
-      height > 0;
+  function positionCanvas() {
+    if (!host) return;
+    const viewTop = host.getBoundingClientRect().top;
+    canvas.style.top = Math.max(0, 20 - viewTop) + "px";
   }
 
   function stopAnimation() {
@@ -123,19 +118,295 @@
     previousFrame = 0;
   }
 
+  function renderStatic() {
+    if (!host || !host.classList.contains("active")) {
+      context.clearRect(0, 0, width, height);
+      return;
+    }
+    drawParticles(lastTimestamp, false);
+  }
+
+  function shouldAnimate() {
+    return Boolean(host) &&
+      host.classList.contains("active") &&
+      !document.hidden &&
+      !reducedMotion.matches &&
+      width > 0 &&
+      height > 0;
+  }
+
+  function drawHaloAtmosphere(timestamp, animated) {
+    if (!pointer.inside || !halo.ready) return;
+
+    const pulse = animated
+      ? 0.9 + Math.sin(timestamp * 0.00075) * 0.1
+      : 0.92;
+    const radius = 76;
+    const gradient = context.createRadialGradient(
+      halo.x, halo.y, 4,
+      halo.x, halo.y, radius
+    );
+    gradient.addColorStop(0, "rgba(157, 128, 255, 0)");
+    gradient.addColorStop(0.38, "rgba(157, 128, 255, 0)");
+    gradient.addColorStop(0.56, "rgba(173, 148, 255, 0.07)");
+    gradient.addColorStop(0.7, "rgba(196, 173, 255, 0.22)");
+    gradient.addColorStop(0.84, "rgba(220, 204, 255, 0.18)");
+    gradient.addColorStop(1, "rgba(157, 128, 255, 0)");
+
+    context.save();
+    context.globalCompositeOperation = "screen";
+    context.globalAlpha = pulse * (pointer.overInteractive ? 0.96 : 0.82);
+    context.fillStyle = gradient;
+    context.beginPath();
+    context.arc(halo.x, halo.y, radius, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
+  function drawParticles(timestamp, animated) {
+    if (!width || !height) return;
+
+    if (animated) {
+      // Fade previous dot positions only. No stroke paths or line segments are drawn.
+      context.globalCompositeOperation = "destination-out";
+      context.globalAlpha = 0.12;
+      context.fillStyle = "#000";
+      context.fillRect(0, 0, width, height);
+      context.globalAlpha = 1;
+    } else {
+      context.clearRect(0, 0, width, height);
+    }
+
+    context.globalCompositeOperation = "screen";
+    drawHaloAtmosphere(timestamp, animated);
+
+    for (let layer = 0; layer < buckets.length; layer += 1) {
+      const depthPulse = animated
+        ? 0.92 + Math.sin(timestamp * 0.00042 + layer * 1.7) * 0.045
+        : 0.96;
+
+      for (let colorIndex = 0; colorIndex < palette.length; colorIndex += 1) {
+        const group = buckets[layer][colorIndex];
+        if (!group.length) continue;
+
+        context.beginPath();
+        context.fillStyle = palette[colorIndex];
+        context.globalAlpha = layerAlpha[layer] * depthPulse;
+
+        for (const particle of group) {
+          let haloBand = 0;
+          if (pointer.inside && halo.ready) {
+            const dx = particle.x - halo.x;
+            const dy = particle.y - halo.y;
+            const distance = Math.hypot(dx, dy);
+            const ringFocus = 1 - smooth(Math.abs(distance - particle.haloRadius) / 17);
+            haloBand = ringFocus * (1 - smooth(distance / 112));
+          }
+
+          const twinkle = animated
+            ? 0.91 + Math.sin(timestamp * 0.0011 * particle.pulseRate + particle.phase) * 0.09
+            : 0.96;
+          const size = particle.size * twinkle * (1 + haloBand * 1.35);
+          context.moveTo(particle.x + size, particle.y);
+          context.arc(particle.x, particle.y, size, 0, Math.PI * 2);
+        }
+
+        context.fill();
+      }
+    }
+
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = "source-over";
+  }
+
+  function updatePointer(event) {
+    if (!host || reducedMotion.matches) {
+      pointer.inside = false;
+      halo.ready = false;
+      return;
+    }
+
+    const bounds = canvas.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+
+    pointer.inside = x >= 0 && y >= 0 && x <= width && y <= height;
+    if (!pointer.inside) {
+      halo.ready = false;
+      return;
+    }
+
+    const now = performance.now();
+    const elapsed = Math.max(8, now - (pointer.movedAt || now));
+    const dx = x - pointer.x;
+    const dy = y - pointer.y;
+
+    if (!halo.ready) {
+      halo.x = x;
+      halo.y = y;
+      halo.ready = true;
+    }
+
+    pointer.x = x;
+    pointer.y = y;
+    pointer.velocityX = clamp(dx / elapsed * 16.67, -18, 18);
+    pointer.velocityY = clamp(dy / elapsed * 16.67, -18, 18);
+    pointer.speed = Math.hypot(pointer.velocityX, pointer.velocityY);
+    pointer.movedAt = now;
+    pointer.overInteractive = Boolean(
+      event.target && event.target.closest && event.target.closest("a, button")
+    );
+
+  }
+
+  function addGravityPulse(event) {
+    if (!host || reducedMotion.matches || (event.button !== undefined && event.button !== 0)) return;
+    updatePointer(event);
+    if (!pointer.inside) return;
+
+    gravityPulses.push({
+      x: pointer.x,
+      y: pointer.y,
+      radius: 0,
+      strength: event.pointerType === "touch" ? 2.5 : 2.1,
+      life: 1
+    });
+
+    if (gravityPulses.length > 3) gravityPulses.shift();
+  }
+
+  function applyHaloField(particle, targetX, targetY, radius, pointerSpeed, velocityX, velocityY, delta) {
+    const dx = particle.x - targetX;
+    const dy = particle.y - targetY;
+    const distanceSquared = dx * dx + dy * dy;
+    if (distanceSquared < 0.01 || distanceSquared >= radius * radius) return;
+
+    const distance = Math.sqrt(distanceSquared);
+    const directionX = dx / distance;
+    const directionY = dy / distance;
+    const angle = Math.atan2(directionY, directionX);
+    const edgeWeight = smooth(1 - distance / radius);
+
+    // A slightly irregular target band keeps the halo organic rather than geometric.
+    const radialVariation =
+      Math.sin(angle * 3 + particle.flowSeed * 0.55) * 4.2 +
+      Math.sin(angle * 7 + particle.phase) * 1.6;
+    const targetRadius = particle.haloRadius + radialVariation;
+    const radialError = distance - targetRadius;
+    const radialForce = clamp(radialError * 0.0085, -0.48, 0.48);
+    const tangentX = -directionY * particle.orbitDirection;
+    const tangentY = directionX * particle.orbitDirection;
+    const orbitForce = 0.026 + Math.min(pointerSpeed * 0.003, 0.045);
+
+    particle.vx += (
+      -directionX * radialForce +
+      tangentX * orbitForce +
+      velocityX * 0.018
+    ) * edgeWeight * delta;
+
+    particle.vy += (
+      -directionY * radialForce +
+      tangentY * orbitForce +
+      velocityY * 0.018
+    ) * edgeWeight * delta;
+  }
+
+  function updateParticles(timestamp, delta) {
+    if (pointer.inside && halo.ready) {
+      const follow = 0.38 + Math.min(pointer.speed * 0.018, 0.3);
+      halo.x += (pointer.x - halo.x) * follow;
+      halo.y += (pointer.y - halo.y) * follow;
+    }
+
+    // A compact influence radius prevents distant particles from following the cursor.
+    const influenceRadius = pointer.overInteractive ? 154 : 142;
+
+    for (const particle of particles) {
+      const flowTime = timestamp * 0.00015;
+      const flowAngle =
+        Math.sin(particle.y * 0.0018 + particle.flowSeed + flowTime) * 1.25 +
+        Math.cos(particle.x * 0.00135 - particle.flowSeed * 0.7 - flowTime) * 0.8;
+
+      particle.vx += Math.cos(flowAngle) * 0.012 * layerSpeed[particle.layer] * delta;
+      particle.vy += Math.sin(flowAngle) * 0.012 * layerSpeed[particle.layer] * delta;
+
+      // Only nearby particles are pulled toward an irregular annular band, not the cursor center.
+      if (pointer.inside && halo.ready) {
+        applyHaloField(
+          particle,
+          halo.x,
+          halo.y,
+          influenceRadius,
+          pointer.speed,
+          pointer.velocityX,
+          pointer.velocityY,
+          delta
+        );
+      }
+
+      // A click sends an inward-moving gravitational ripple through the point field.
+      for (const pulse of gravityPulses) {
+        const dx = pulse.x - particle.x;
+        const dy = pulse.y - particle.y;
+        const distance = Math.hypot(dx, dy);
+        const frontDistance = Math.abs(distance - pulse.radius);
+
+        if (frontDistance < 24 && distance > 0.01) {
+          const influence = (1 - frontDistance / 24) * pulse.strength * pulse.life * 0.11;
+          particle.vx += (dx / distance) * influence * delta;
+          particle.vy += (dy / distance) * influence * delta;
+        }
+      }
+
+      const damping = particle.layer === 0 ? 0.962 : particle.layer === 1 ? 0.954 : 0.946;
+      particle.vx *= Math.pow(damping, delta);
+      particle.vy *= Math.pow(damping, delta);
+
+      const maxSpeed = 3.8 + particle.layer * 0.95;
+      const speed = Math.hypot(particle.vx, particle.vy);
+      if (speed > maxSpeed) {
+        const scale = maxSpeed / speed;
+        particle.vx *= scale;
+        particle.vy *= scale;
+      }
+
+      particle.x += particle.vx * delta;
+      particle.y += particle.vy * delta;
+
+      if (particle.x < -6) particle.x = width + 5;
+      else if (particle.x > width + 6) particle.x = -5;
+      if (particle.y < -6) particle.y = height + 5;
+      else if (particle.y > height + 6) particle.y = -5;
+    }
+
+    for (const pulse of gravityPulses) {
+      pulse.radius += 12 * delta;
+      pulse.life -= 0.022 * delta;
+    }
+    for (let index = gravityPulses.length - 1; index >= 0; index -= 1) {
+      if (gravityPulses[index].life <= 0) gravityPulses.splice(index, 1);
+    }
+
+    pointer.velocityX *= Math.pow(0.84, delta);
+    pointer.velocityY *= Math.pow(0.84, delta);
+    pointer.speed = Math.hypot(pointer.velocityX, pointer.velocityY);
+  }
+
   function tick(timestamp) {
     animationFrame = 0;
-
     if (!shouldAnimate()) {
-      draw(0, 0, false);
+      renderStatic();
       return;
     }
 
     const delta = previousFrame
       ? clamp((timestamp - previousFrame) / 16.67, 0.5, 2)
       : 1;
+
     previousFrame = timestamp;
-    draw(timestamp, delta, true);
+    lastTimestamp = timestamp;
+    updateParticles(timestamp, delta);
+    drawParticles(timestamp, true);
     animationFrame = requestAnimationFrame(tick);
   }
 
@@ -146,73 +417,81 @@
     }
 
     stopAnimation();
-    draw(0, 0, false);
+    renderStatic();
   }
 
-  function resize() {
-    const bounds = host.getBoundingClientRect();
-    const nextWidth = Math.round(bounds.width);
-    const nextHeight = Math.round(bounds.height);
+  function resizeCanvas() {
+    if (!host) return;
 
-    if (!nextWidth || !nextHeight) {
-      width = 0;
-      height = 0;
-      particles = [];
-      canvas.width = 1;
-      canvas.height = 1;
-      stopAnimation();
-      return;
-    }
+    width = Math.max(1, Math.round(host.clientWidth));
+    height = Math.max(1, Math.round(window.innerHeight - 40));
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.35);
 
-    width = nextWidth;
-    height = nextHeight;
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.6);
+    canvas.style.height = height + "px";
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    const targetCount = width < 640
-      ? clamp(Math.round((width * height) / 15500), 22, 44)
-      : clamp(Math.round((width * height) / 15500), 48, 104);
-
-    particles = Array.from({ length: targetCount }, createParticle);
-    draw(0, 0, false);
+    resetField();
+    positionCanvas();
+    renderStatic();
     syncAnimation();
   }
 
-  function updatePointer(event) {
-    if (event.pointerType === "touch" || reducedMotion.matches) {
-      pointer.inside = false;
+  function attachToActiveView() {
+    const nextHost = document.querySelector(".view.active");
+    if (!nextHost || nextHost === host) {
+      positionCanvas();
       return;
     }
 
-    const bounds = canvas.getBoundingClientRect();
-    const x = event.clientX - bounds.left;
-    const y = event.clientY - bounds.top;
+    stopAnimation();
+    host = nextHost;
+    host.insertBefore(canvas, host.firstChild);
 
-    pointer.inside = x >= 0 && y >= 0 && x <= width && y <= height;
-    if (pointer.inside) {
-      pointer.x = x;
-      pointer.y = y;
-      pointer.movedAt = performance.now();
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver.observe(host);
     }
+
+    resizeCanvas();
+  }
+
+  function onScroll() {
+    positionCanvas();
+  }
+
+  function onPointerLeave() {
+    pointer.inside = false;
+    pointer.overInteractive = false;
+    halo.ready = false;
   }
 
   window.addEventListener("pointermove", updatePointer, { passive: true });
-  window.addEventListener("blur", () => {
-    pointer.inside = false;
-  });
+  window.addEventListener("pointerdown", addGravityPulse, { passive: true });
+  window.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "touch") onPointerLeave();
+  }, { passive: true });
+  window.addEventListener("pointercancel", onPointerLeave, { passive: true });
+  window.addEventListener("blur", onPointerLeave);
+  window.addEventListener("resize", resizeCanvas, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("visibilitychange", syncAnimation);
-  window.addEventListener("resize", resize, { passive: true });
 
   if (typeof ResizeObserver !== "undefined") {
-    new ResizeObserver(resize).observe(host);
+    resizeObserver = new ResizeObserver(() => {
+      if (host) resizeCanvas();
+    });
   }
 
-  new MutationObserver(() => {
-    if (host.classList.contains("active")) resize();
-    else syncAnimation();
-  }).observe(host, { attributes: true, attributeFilter: ["class"] });
+  const viewObserver = new MutationObserver(() => {
+    attachToActiveView();
+  });
+  viewObserver.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"]
+  });
 
   if (typeof reducedMotion.addEventListener === "function") {
     reducedMotion.addEventListener("change", syncAnimation);
@@ -220,5 +499,5 @@
     reducedMotion.addListener(syncAnimation);
   }
 
-  resize();
+  attachToActiveView();
 })();
