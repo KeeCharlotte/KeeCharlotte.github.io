@@ -286,6 +286,21 @@ check(
     cosmicEffectScript.includes("positionCanvas();\n      syncAnimation();\n      return;") &&
     cosmicEffectScript.includes("resetPointerState()")
 );
+check(
+  "Particle simulation yields during page entry and resumes afterward",
+  cosmicEffectScript.includes("const viewTransitionPauseMs = 460;") &&
+    cosmicEffectScript.includes("function pauseForViewTransition()") &&
+    cosmicEffectScript.includes("viewTransitioning = true;") &&
+    cosmicEffectScript.includes("viewTransitioning = false;") &&
+    cosmicEffectScript.includes("!viewTransitioning &&") &&
+    cosmicEffectScript.includes("if (!viewTransitioning) renderStatic();") &&
+    cosmicEffectScript.includes("if (nextHost && nextHost !== host) pauseForViewTransition();")
+);
+check(
+  "Particle transition pause remains aligned with the original view animation",
+  /\.view\.active\{display:block;animation:viewIn \.42s/.test(readText("css/site.css")) &&
+    cosmicEffectScript.includes("viewTransitionPauseMs = 460")
+);
 
 const experienceSource = readText("js/experience.js");
 check(
@@ -303,7 +318,7 @@ check(
     html.includes("js/effects/cosmic-atmosphere.js?v=20261206-performance-2") &&
     html.includes("js/dom.js?v=20261206-navigation-perf-3") &&
     html.includes("js/experience.js?v=20261206-navigation-perf-3") &&
-    html.includes("js/effects/cosmic-particles.js?v=20261206-navigation-perf-3")
+    html.includes("js/effects/cosmic-particles.js?v=20261206-transition-perf-4")
 );
 const nebulaDriftStart = cosmicAtmosphereStyles.indexOf("@keyframes cosmic-nebula-drift");
 const nebulaDriftEnd = cosmicAtmosphereStyles.indexOf("/* Keep the depth layers", nebulaDriftStart);
