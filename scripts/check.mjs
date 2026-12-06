@@ -265,25 +265,43 @@ check(
 );
 
 
+check(
+  "Particle canvas skips full field resets when its dimensions are unchanged",
+  cosmicEffectScript.includes("const sizeChanged =") &&
+    cosmicEffectScript.includes("if (!sizeChanged)") &&
+    cosmicEffectScript.includes("resetPointerState()")
+);
+
 const cosmicAtmosphereScript = readText("js/effects/cosmic-atmosphere.js");
 const cosmicAtmosphereStyles = readText("css/effects/cosmic-atmosphere.css");
 
 check(
   "Cosmic atmosphere assets are loaded by the portfolio",
-  html.includes("css/effects/cosmic-atmosphere.css?v=20261206-living-universe-1") &&
-    html.includes("js/effects/cosmic-atmosphere.js?v=20261206-living-universe-1")
+  html.includes("css/effects/cosmic-atmosphere.css?v=20261206-performance-2") &&
+    html.includes("js/effects/cosmic-atmosphere.js?v=20261206-performance-2")
 );
+const nebulaDriftStart = cosmicAtmosphereStyles.indexOf("@keyframes cosmic-nebula-drift");
+const nebulaDriftEnd = cosmicAtmosphereStyles.indexOf("/* Keep the depth layers", nebulaDriftStart);
+const nebulaDriftFrames = nebulaDriftStart >= 0 && nebulaDriftEnd > nebulaDriftStart
+  ? cosmicAtmosphereStyles.slice(nebulaDriftStart, nebulaDriftEnd)
+  : "";
 check(
   "Layered nebula depth and restrained star field are present",
   cosmicAtmosphereStyles.includes(".view::before") &&
     cosmicAtmosphereStyles.includes(".view::after") &&
-    cosmicAtmosphereStyles.includes("@keyframes cosmic-nebula-drift") &&
     cosmicAtmosphereStyles.includes("radial-gradient(ellipse")
+);
+check(
+  "Nebula drift animates transforms instead of repainting gradient positions",
+  nebulaDriftFrames.includes("transform:") &&
+    !nebulaDriftFrames.includes("background-position:") &&
+    cosmicAtmosphereStyles.includes("will-change: transform")
 );
 check(
   "Pointer parallax is isolated from the particle simulation",
   cosmicAtmosphereScript.includes("--cosmic-parallax-x") &&
     cosmicAtmosphereScript.includes("--cosmic-parallax-y") &&
+    cosmicAtmosphereScript.includes("requestAnimationFrame(updateAtmosphere)") &&
     !cosmicAtmosphereScript.includes("cosmicParticles") &&
     !cosmicAtmosphereScript.includes("particle.vx") &&
     !cosmicAtmosphereScript.includes("particle.vy") &&
