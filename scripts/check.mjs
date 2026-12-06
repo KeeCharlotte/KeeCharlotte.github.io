@@ -40,9 +40,23 @@ for (const path of jsFiles) {
 check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join("; "));
 
 const navigationSource = readText("js/navigation.js");
+const domSource = readText("js/dom.js");
+const activateViewSource = domSource.match(/function activateView\(id\)\s*\{[\s\S]*?\n\}/)?.[0] || "";
 check(
   "Route rendering does not mutate browser history",
   !/\bhistory\./.test(navigationSource) && !/\bsetHash\s*\(/.test(navigationSource)
+);
+check(
+  "Page activation updates only the outgoing and incoming views",
+  activateViewSource.includes('currentView?.classList.remove("active")') &&
+    activateViewSource.includes('nextView.classList.add("active")') &&
+    !activateViewSource.includes("views.forEach")
+);
+check(
+  "Page activation avoids duplicate language scans and scroll resets",
+  !activateViewSource.includes("queueMicrotask") &&
+    !activateViewSource.includes("applyLanguageTags") &&
+    !activateViewSource.includes("window.scrollTo")
 );
 
 
@@ -269,7 +283,15 @@ check(
   "Particle canvas skips full field resets when its dimensions are unchanged",
   cosmicEffectScript.includes("const sizeChanged =") &&
     cosmicEffectScript.includes("if (!sizeChanged)") &&
+    cosmicEffectScript.includes("positionCanvas();\n      syncAnimation();\n      return;") &&
     cosmicEffectScript.includes("resetPointerState()")
+);
+
+const experienceSource = readText("js/experience.js");
+check(
+  "Settled web fonts do not trigger a second page restoration on every route",
+  experienceSource.includes("document.fonts?.status === 'loading'") &&
+    experienceSource.includes("document.fonts.ready.then")
 );
 
 const cosmicAtmosphereScript = readText("js/effects/cosmic-atmosphere.js");
@@ -278,7 +300,10 @@ const cosmicAtmosphereStyles = readText("css/effects/cosmic-atmosphere.css");
 check(
   "Cosmic atmosphere assets are loaded by the portfolio",
   html.includes("css/effects/cosmic-atmosphere.css?v=20261206-performance-2") &&
-    html.includes("js/effects/cosmic-atmosphere.js?v=20261206-performance-2")
+    html.includes("js/effects/cosmic-atmosphere.js?v=20261206-performance-2") &&
+    html.includes("js/dom.js?v=20261206-navigation-perf-3") &&
+    html.includes("js/experience.js?v=20261206-navigation-perf-3") &&
+    html.includes("js/effects/cosmic-particles.js?v=20261206-navigation-perf-3")
 );
 const nebulaDriftStart = cosmicAtmosphereStyles.indexOf("@keyframes cosmic-nebula-drift");
 const nebulaDriftEnd = cosmicAtmosphereStyles.indexOf("/* Keep the depth layers", nebulaDriftStart);
