@@ -457,8 +457,10 @@
       remember(); updateChapterPosition();
     };
     requestAnimationFrame(restore);
-    // Font loading can change line breaks; never yank the page after user input.
-    document.fonts?.ready.then(() => requestAnimationFrame(restore));
+    // Only schedule another layout/scroll restoration when web fonts are still loading.
+    if (document.fonts?.status === 'loading') {
+      document.fonts.ready.then(() => requestAnimationFrame(restore));
+    }
   }
   function navigate(hash, up = false, source = null) {
     const info = describe(hash);
