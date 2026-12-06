@@ -1,0 +1,100 @@
+/* Lightweight pointer-local card lighting.
+   Kept separate from page atmosphere and navigation effects. */
+
+.portal-card,
+.category,
+.project-card,
+.fiction-work,
+.period-item,
+.cognition-theme-card,
+.survival-major-node,
+.survival-reference,
+.github-button {
+  position: relative;
+  isolation: isolate;
+}
+
+.portal-card::after,
+.category::after,
+.project-card::after,
+.fiction-work::after,
+.period-item::after,
+.cognition-theme-card::after,
+.survival-major-node::after,
+.survival-reference::after,
+.github-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--cursor-light-x, 50%) var(--cursor-light-y, 50%),
+    rgba(177, 151, 235, 0.15),
+    rgba(140, 115, 198, 0.055) 34%,
+    transparent 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.portal-card > *,
+.category > *,
+.project-card > *,
+.fiction-work > *,
+.period-item > *,
+.cognition-theme-card > *,
+.survival-major-node > *,
+.survival-reference > *,
+.github-button > * {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-card.cursor-light-active::after,
+.category.cursor-light-active::after,
+.project-card.cursor-light-active::after,
+.fiction-work.cursor-light-active::after,
+.period-item.cursor-light-active::after,
+.cognition-theme-card.cursor-light-active::after,
+.survival-major-node.cursor-light-active::after,
+.survival-reference.cursor-light-active::after,
+.github-button.cursor-light-active::after {
+  opacity: 1;
+}
+
+.view:not(.active) .cursor-light-active::after {
+  opacity: 0;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .portal-card::after,
+  .category::after,
+  .project-card::after,
+  .fiction-work::after,
+  .period-item::after,
+  .cognition-theme-card::after,
+  .survival-major-node::after,
+  .survival-reference::after,
+  .github-button::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-card::after,
+  .category::after,
+  .project-card::after,
+  .fiction-work::after,
+  .period-item::after,
+  .cognition-theme-card::after,
+  .survival-major-node::after,
+  .survival-reference::after,
+  .github-button::after {
+    transition: none;
+  }
+}
+
+/* Survival subnodes use both pseudo-elements for their tree connector lines.
+   They are intentionally excluded so the original diagram geometry is untouched. */
