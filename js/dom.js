@@ -22,11 +22,14 @@ function applyLanguageTags(root) {
 }
 
 function activateView(id) {
-  views.forEach((viewId) => {
-    document.getElementById(viewId).classList.toggle("active", viewId === id);
-  });
-  queueMicrotask(() => applyLanguageTags(document.getElementById(id)));
-  window.scrollTo({ top: 0, behavior: "auto" });
+  const nextView = byId(id);
+  if (!nextView) return;
+
+  const currentView = document.querySelector(".view.active");
+  if (currentView !== nextView) {
+    currentView?.classList.remove("active");
+    nextView.classList.add("active");
+  }
 }
 
 function makeText(tag, className, text) {
