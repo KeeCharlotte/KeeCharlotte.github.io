@@ -301,6 +301,8 @@ check(
 );
 
 const archiveConstellationStyles = readText("css/archive-constellation.css");
+const cardCursorLightStyles = readText("css/effects/card-cursor-light.css");
+const cardCursorLightScript = readText("js/effects/card-cursor-light.js");
 check(
   "Added cosmic atmosphere runtime and animated background are not loaded",
   !html.includes("cosmic-atmosphere") &&
@@ -318,6 +320,27 @@ check(
     archiveConstellationStyles.includes(".constellation-map") &&
     !archiveConstellationStyles.includes("transition:") &&
     !archiveConstellationStyles.includes("@keyframes")
+);
+check(
+  "Original card cursor lighting remains as an isolated lightweight effect",
+  html.includes("css/effects/card-cursor-light.css?v=20261206-static-2") &&
+    html.includes("js/effects/card-cursor-light.js?v=20261206-static-2") &&
+    cardCursorLightStyles.includes("radial-gradient(") &&
+    cardCursorLightScript.includes("requestAnimationFrame(updateCardLight)") &&
+    cardCursorLightScript.includes("--cursor-light-x") &&
+    cardCursorLightScript.includes("--cursor-light-y")
+);
+check(
+  "Card lighting does not override survival subnode connector pseudo-elements",
+  !cardCursorLightStyles.includes(".survival-subnode::before") &&
+    !cardCursorLightStyles.includes(".survival-subnode::after") &&
+    !cardCursorLightScript.includes(".survival-subnode")
+);
+check(
+  "Card lighting is the only retained pointer-local atmosphere effect",
+  !html.includes("cosmic-atmosphere") &&
+    !cardCursorLightStyles.includes("@keyframes") &&
+    !cardCursorLightScript.includes("cosmic-parallax")
 );
 
 const constellationRoutes = [
