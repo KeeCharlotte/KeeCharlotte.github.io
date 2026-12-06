@@ -287,19 +287,10 @@ check(
     cosmicEffectScript.includes("resetPointerState()")
 );
 check(
-  "Particle simulation yields during page entry and resumes afterward",
-  cosmicEffectScript.includes("const viewTransitionPauseMs = 460;") &&
-    cosmicEffectScript.includes("function pauseForViewTransition()") &&
-    cosmicEffectScript.includes("viewTransitioning = true;") &&
-    cosmicEffectScript.includes("viewTransitioning = false;") &&
-    cosmicEffectScript.includes("!viewTransitioning &&") &&
-    cosmicEffectScript.includes("if (!viewTransitioning) renderStatic();") &&
-    cosmicEffectScript.includes("if (nextHost && nextHost !== host) pauseForViewTransition();")
-);
-check(
-  "Particle transition pause remains aligned with the original view animation",
-  /\.view\.active\{display:block;animation:viewIn \.42s/.test(readText("css/site.css")) &&
-    cosmicEffectScript.includes("viewTransitionPauseMs = 460")
+  "Particle simulation has no added route-transition pause",
+  !cosmicEffectScript.includes("pauseForViewTransition") &&
+    !cosmicEffectScript.includes("viewTransitioning") &&
+    !cosmicEffectScript.includes("viewTransitionPauseMs")
 );
 
 const experienceSource = readText("js/experience.js");
@@ -309,67 +300,25 @@ check(
     experienceSource.includes("document.fonts.ready.then")
 );
 
-const cosmicAtmosphereScript = readText("js/effects/cosmic-atmosphere.js");
-const cosmicAtmosphereStyles = readText("css/effects/cosmic-atmosphere.css");
-
+const archiveConstellationStyles = readText("css/archive-constellation.css");
 check(
-  "Cosmic atmosphere assets are loaded by the portfolio",
-  html.includes("css/effects/cosmic-atmosphere.css?v=20261206-performance-2") &&
-    html.includes("js/effects/cosmic-atmosphere.js?v=20261206-performance-2") &&
-    html.includes("js/dom.js?v=20261206-navigation-perf-3") &&
-    html.includes("js/experience.js?v=20261206-navigation-perf-3") &&
-    html.includes("js/effects/cosmic-particles.js?v=20261206-transition-perf-4")
-);
-const nebulaDriftStart = cosmicAtmosphereStyles.indexOf("@keyframes cosmic-nebula-drift");
-const nebulaDriftEnd = cosmicAtmosphereStyles.indexOf("/* Keep the depth layers", nebulaDriftStart);
-const nebulaDriftFrames = nebulaDriftStart >= 0 && nebulaDriftEnd > nebulaDriftStart
-  ? cosmicAtmosphereStyles.slice(nebulaDriftStart, nebulaDriftEnd)
-  : "";
-check(
-  "Layered nebula depth and restrained star field are present",
-  cosmicAtmosphereStyles.includes(".view::before") &&
-    cosmicAtmosphereStyles.includes(".view::after") &&
-    cosmicAtmosphereStyles.includes("radial-gradient(ellipse")
+  "Added cosmic atmosphere runtime and animated background are not loaded",
+  !html.includes("cosmic-atmosphere") &&
+    !html.includes("cosmic-nebula-drift") &&
+    !html.includes("cosmic-content-arrive")
 );
 check(
-  "Nebula drift animates transforms instead of repainting gradient positions",
-  nebulaDriftFrames.includes("transform:") &&
-    !nebulaDriftFrames.includes("background-position:") &&
-    cosmicAtmosphereStyles.includes("will-change: transform")
+  "Original page switching behavior is retained",
+  readText("css/site.css").includes(".view.active{display:block;animation:viewIn .42s") &&
+    !html.includes("cosmic-atmosphere")
 );
 check(
-  "Pointer parallax is isolated from the particle simulation",
-  cosmicAtmosphereScript.includes("--cosmic-parallax-x") &&
-    cosmicAtmosphereScript.includes("--cosmic-parallax-y") &&
-    cosmicAtmosphereScript.includes("requestAnimationFrame(updateAtmosphere)") &&
-    !cosmicAtmosphereScript.includes("cosmicParticles") &&
-    !cosmicAtmosphereScript.includes("particle.vx") &&
-    !cosmicAtmosphereScript.includes("particle.vy") &&
-    !cosmicAtmosphereScript.includes("gravityPulses")
+  "Archive constellation uses static styling without extra transitions",
+  html.includes("css/archive-constellation.css?v=20261206-static-1") &&
+    archiveConstellationStyles.includes(".constellation-map") &&
+    !archiveConstellationStyles.includes("transition:") &&
+    !archiveConstellationStyles.includes("@keyframes")
 );
-check(
-  "Existing interactive surfaces receive localized ambient lighting",
-  cosmicAtmosphereStyles.includes("--cosmic-card-x") &&
-    cosmicAtmosphereStyles.includes("--cosmic-card-y") &&
-    cosmicAtmosphereStyles.includes(".portal-card:hover::before") &&
-    cosmicAtmosphereScript.includes("surface.style.setProperty(\"--cosmic-card-x\"")
-);
-check(
-  "Page switching keeps its original immediate behavior",
-  !cosmicAtmosphereStyles.includes(".view.cosmic-enter") &&
-    !cosmicAtmosphereStyles.includes("@keyframes cosmic-content-arrive") &&
-    !cosmicAtmosphereScript.includes("function animateView(") &&
-    cosmicAtmosphereScript.includes("new MutationObserver") &&
-    cosmicAtmosphereScript.includes("resetParallax(nextView)")
-);
-check(
-  "Cosmic atmosphere respects reduced-motion and touch input",
-  cosmicAtmosphereStyles.includes("@media (prefers-reduced-motion: reduce)") &&
-    cosmicAtmosphereStyles.includes("@media (hover: none), (pointer: coarse)") &&
-    cosmicAtmosphereScript.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
-    cosmicAtmosphereScript.includes('matchMedia("(hover: hover) and (pointer: fine)")')
-);
-
 
 const constellationRoutes = [
   "#ability/Fiction",
@@ -392,10 +341,10 @@ check(
 );
 check(
   "Archive constellation remains responsive and keyboard navigable",
-  cosmicAtmosphereStyles.includes(".constellation-map") &&
-    cosmicAtmosphereStyles.includes("@media (max-width: 900px)") &&
-    cosmicAtmosphereStyles.includes("@media (max-width: 640px)") &&
-    cosmicAtmosphereStyles.includes(".constellation-node:focus-visible")
+  archiveConstellationStyles.includes(".constellation-map") &&
+    archiveConstellationStyles.includes("@media (max-width: 900px)") &&
+    archiveConstellationStyles.includes("@media (max-width: 640px)") &&
+    archiveConstellationStyles.includes(".constellation-node:focus-visible")
 );
 
 if (failures.length) {
