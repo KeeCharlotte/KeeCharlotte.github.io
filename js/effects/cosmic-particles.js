@@ -407,8 +407,9 @@
       nextPixelRatio !== pixelRatio;
 
     if (!sizeChanged) {
+      // The bitmap and particle coordinates remain valid when the canvas moves between views.
+      // Resume rendering without clearing and redrawing the entire particle field.
       positionCanvas();
-      renderStatic();
       syncAnimation();
       return;
     }
