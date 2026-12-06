@@ -81,6 +81,16 @@
     return particle;
   }
 
+  function resetPointerState() {
+    gravityPulses.length = 0;
+    halo.ready = false;
+    pointer.inside = false;
+    pointer.overInteractive = false;
+    pointer.velocityX = 0;
+    pointer.velocityY = 0;
+    pointer.speed = 0;
+  }
+
   function resetField() {
     particles = [];
     buckets.forEach((layer) => layer.forEach((group) => group.length = 0));
@@ -95,13 +105,7 @@
       particles.push(createParticle());
     }
 
-    gravityPulses.length = 0;
-    halo.ready = false;
-    pointer.inside = false;
-    pointer.overInteractive = false;
-    pointer.velocityX = 0;
-    pointer.velocityY = 0;
-    pointer.speed = 0;
+    resetPointerState();
   }
 
   function positionCanvas() {
@@ -395,9 +399,23 @@
   function resizeCanvas() {
     if (!host) return;
 
-    width = Math.max(1, Math.round(host.clientWidth));
-    height = Math.max(1, Math.round(window.innerHeight - 40));
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.35);
+    const nextWidth = Math.max(1, Math.round(host.clientWidth));
+    const nextHeight = Math.max(1, Math.round(window.innerHeight - 40));
+    const nextPixelRatio = Math.min(window.devicePixelRatio || 1, 1.35);
+    const sizeChanged = nextWidth !== width ||
+      nextHeight !== height ||
+      nextPixelRatio !== pixelRatio;
+
+    if (!sizeChanged) {
+      positionCanvas();
+      renderStatic();
+      syncAnimation();
+      return;
+    }
+
+    width = nextWidth;
+    height = nextHeight;
+    pixelRatio = nextPixelRatio;
 
     canvas.style.height = height + "px";
     canvas.width = Math.round(width * pixelRatio);
@@ -418,6 +436,7 @@
     }
 
     stopAnimation();
+    resetPointerState();
     host = nextHost;
     host.insertBefore(canvas, host.firstChild);
 
