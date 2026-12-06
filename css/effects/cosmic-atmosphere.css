@@ -35,12 +35,12 @@
   filter: blur(24px);
   opacity: 0.88;
   transform: translate3d(
-    calc(var(--cosmic-parallax-x) * 0.52),
-    calc(var(--cosmic-parallax-y) * 0.52),
+    calc(var(--cosmic-parallax-x) * 0.52 - 14px),
+    calc(var(--cosmic-parallax-y) * 0.52 - 10px),
     0
   ) scale(1.08);
   animation: cosmic-nebula-drift 72s ease-in-out infinite alternate;
-  will-change: background-position;
+  will-change: transform;
 }
 
 .view::after {
@@ -64,13 +64,25 @@
 
 @keyframes cosmic-nebula-drift {
   0% {
-    background-position: 0% 0%, 100% 100%, 48% 50%, 0% 100%;
+    transform: translate3d(
+      calc(var(--cosmic-parallax-x) * 0.52 - 14px),
+      calc(var(--cosmic-parallax-y) * 0.52 - 10px),
+      0
+    ) scale(1.08);
   }
   50% {
-    background-position: 12% 8%, 88% 92%, 54% 46%, 8% 92%;
+    transform: translate3d(
+      calc(var(--cosmic-parallax-x) * 0.52),
+      calc(var(--cosmic-parallax-y) * 0.52),
+      0
+    ) scale(1.08);
   }
   100% {
-    background-position: 20% 14%, 78% 84%, 44% 58%, 15% 84%;
+    transform: translate3d(
+      calc(var(--cosmic-parallax-x) * 0.52 + 14px),
+      calc(var(--cosmic-parallax-y) * 0.52 + 10px),
+      0
+    ) scale(1.08);
   }
 }
 
@@ -223,7 +235,9 @@
     inset: -6%;
     filter: blur(18px);
     opacity: 0.72;
+    animation: none;
     transform: none;
+    will-change: auto;
   }
 
   .view::after {
