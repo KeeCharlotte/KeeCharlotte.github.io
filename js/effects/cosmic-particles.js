@@ -42,6 +42,11 @@
   let previousFrame = 0;
   let lastTimestamp = 0;
   let resizeObserver = null;
+  let viewTransitionTimer = 0;
+  let viewTransitioning = false;
+
+  // The existing viewIn animation lasts 420ms; leave a small compositor handoff margin.
+  const viewTransitionPauseMs = 460;
 
   const random = (min, max) => Math.random() * (max - min) + min;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -130,11 +135,26 @@
     drawParticles(lastTimestamp, false);
   }
 
+  function pauseForViewTransition() {
+    if (reducedMotion.matches) return;
+
+    viewTransitioning = true;
+    if (viewTransitionTimer) window.clearTimeout(viewTransitionTimer);
+    stopAnimation();
+
+    viewTransitionTimer = window.setTimeout(() => {
+      viewTransitionTimer = 0;
+      viewTransitioning = false;
+      syncAnimation();
+    }, viewTransitionPauseMs);
+  }
+
   function shouldAnimate() {
     return Boolean(host) &&
       host.classList.contains("active") &&
       !document.hidden &&
       !reducedMotion.matches &&
+      !viewTransitioning &&
       width > 0 &&
       height > 0;
   }
@@ -393,7 +413,8 @@
     }
 
     stopAnimation();
-    renderStatic();
+    // Keep the last particle bitmap intact during the short page-entry animation.
+    if (!viewTransitioning) renderStatic();
   }
 
   function resizeCanvas() {
@@ -477,6 +498,8 @@
   }
 
   const viewObserver = new MutationObserver(() => {
+    const nextHost = document.querySelector(".view.active");
+    if (nextHost && nextHost !== host) pauseForViewTransition();
     attachToActiveView();
   });
   viewObserver.observe(document.body, {
