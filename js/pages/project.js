@@ -2,7 +2,6 @@ import "../../data/games.js";
 import "../../data/software.js";
 import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
 import { PageRegistry } from "../page-registry.js";
-import { AppState } from "../state.js";
 import { activateView, byId, makeText, el } from "../dom.js";
 
 /* Project page rendering. This module owns project-specific DOM and presentation. */
@@ -190,8 +189,6 @@ PageRegistry.register("project-detail", (route) => {
   const project = category && ContentCatalog.getEntry(category.slug, route.entrySlug);
   if (!category) return PageRegistry.render({ type: "ability" });
   if (!project) return PageRegistry.render({ type: "category", categorySlug: category.slug });
-
-  AppState.currentCategory = category.title;
   renderProjectPage(project, category.title);
   activateView("projectPage");
   document.title = project.name + " — KeeCharlotte";
