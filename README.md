@@ -1,9 +1,9 @@
 # KeeCharlotte
 
-Personal Portfolio Website · [Visit](https://keecharlotte.github.io/#home)
+個人網站：[瀏覽網站](https://keecharlotte.github.io/#home)
 
-GPT(Codex) Profile · [Visit](https://chatgpt.com/u/keecharlotte)
+GPT（Codex）個人檔案：[瀏覽個人檔案](https://chatgpt.com/u/keecharlotte)
 
-Technical architecture and module ownership: [ARCHITECTURE.md](ARCHITECTURE.md)
+技術架構與模組責任：[ARCHITECTURE.md](ARCHITECTURE.md)
 
-CSS ownership and cascade: [css/README.md](css/README.md)
+CSS 所有權與載入順序：[css/README.md](css/README.md)
