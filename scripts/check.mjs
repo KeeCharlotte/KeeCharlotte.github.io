@@ -375,8 +375,8 @@ check(
 );
 check(
   "Original page transitions and reduced-motion styles remain available",
-  /\\.view\\.active\\s*\\{\\s*display:\\s*block/.test(readText("css/base.css")) &&
-    cssFiles.some((path) => /prefers-reduced-motion\\s*:\\s*reduce/.test(readText(path)))
+  /\.view\.active\s*\{\s*display:\s*block/.test(readText("css/base.css")) &&
+    cssFiles.some((path) => /prefers-reduced-motion\s*:\s*reduce/.test(readText(path)))
 );
 const aboutPage = readText("features/about/index.html");
 check(
