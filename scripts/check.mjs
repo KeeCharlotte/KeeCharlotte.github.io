@@ -869,7 +869,7 @@ check(
 check(
   "Original page switching behavior is retained",
   readText("css/site.css").includes(".view.active{display:block;animation:viewIn .42s") &&
-    !html.includes("cosmic-atmosphere")
+    !allMarkup.includes("cosmic-atmosphere")
 );
 check(
   "Original card cursor lighting remains as an isolated lightweight effect",
@@ -889,7 +889,7 @@ check(
 );
 check(
   "Card lighting is the only retained pointer-local atmosphere effect",
-  !html.includes("cosmic-atmosphere") &&
+  !allMarkup.includes("cosmic-atmosphere") &&
     !cardCursorLightStyles.includes("@keyframes") &&
     !cardCursorLightScript.includes("cosmic-parallax")
 );
