@@ -1,0 +1,78 @@
+/* Design tokens shared across every page. */
+
+/* small-text-scale:+2px */
+
+:root{--frame:#151515;--bg:#14101a;--card:#1a1420;--card-hover:#1e1725;--text:#ede4d8;--muted:#9c8f86;--muted-dark:#887b73;--muted-readable:#8A7D75;--rose:#8D7BB2;--rose-soft:#716493;--line:#39324A;--line-strong:#716493;--serif:"Fraunces","Noto Serif TC",Georgia,"Times New Roman",serif;--sans:"Geist","Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"Geist Mono","Noto Sans TC","SFMono-Regular",Consolas,monospace;--radius-outer:28px;--radius-card:12px;--ease:cubic-bezier(.2,.72,.2,1)}
+
+:root {
+  --reading-width: 752px;
+  --navigation-height: 64px;
+}
+
+/* Browser reset, document defaults and page canvas. */
+
+*{box-sizing:border-box}
+
+[hidden]{display:none!important}
+
+html{scroll-behavior:smooth;background:var(--frame)}
+
+body{margin:0;min-height:100vh;padding:20px;overflow-x:hidden;background:var(--frame);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+button,a{font:inherit}
+
+button{color:inherit}
+
+a{color:inherit;text-decoration:none}
+
+::selection{background:rgba(141,123,178,.32)}
+
+.view{display:none;min-height:calc(100vh - 40px);overflow:hidden;border-radius:var(--radius-outer);background:var(--bg)}
+
+.view.active{display:block;animation:viewIn .42s var(--ease) both}
+
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+footer{padding:28px 0 34px;color:var(--muted-readable);font-family:var(--mono);font-size:13px;letter-spacing:.05em}
+
+body, .view { overflow: visible; }
+
+img { max-width: 100%; }
+
+/* Reusable site shell and cross-feature components. */
+
+.shell{width:min(1352px,calc(100% - 80px));margin:0 auto}
+
+.eyebrow{margin:0 0 10px}
+
+.card-copy .card-title{display:block;margin:0;font-family:var(--serif);font-size:clamp(32px,3vw,44px);font-weight:700;letter-spacing:-.015em}
+
+.card-copy p{margin:10px 0 0;color:var(--muted);font-size:16px;line-height:1.55}
+
+.subpage{padding-bottom:52px}
+
+.subpage-hero{padding:46px 0 34px}
+
+.subpage-title{margin:0;font-size:clamp(52px,7vw,82px);line-height:1;letter-spacing:-.02em}
+
+.subpage-intro{max-width:680px;margin:12px 0 0;color:var(--muted);font-family:var(--mono);font-size:16px;line-height:1.7;letter-spacing:.05em}
+
+.detail-wrap{padding:34px 0 88px}
+
+.detail-title{margin:10px 0 38px;font-size:clamp(50px,6vw,78px);line-height:1;letter-spacing:-.02em}
+
+/* Navigation and reading layout only. Core visual styles live in site.css. */
+
+main, main > *, .card-copy, .fiction-title, .project-work-heading { min-width: 0; }
+
+.subpage-hero { padding: 40px 0 28px; }
+
+.subpage-title { font-size: clamp(44px, 5.8vw, 68px); }
+
+.subpage-intro { font-family: var(--sans); letter-spacing: 0; font-size: 17px; line-height: 1.7; }
+
+.detail-title { font-size: clamp(40px, 5.6vw, 68px); line-height: 1.12; }
+
+.fiction-title .fiction-work-title, .project-work-heading .project-work-title { font-size: clamp(26px, 2.7vw, 32px); line-height: 1.2; }
+
+.reading-copy { min-width: 0; max-width: var(--reading-width); }

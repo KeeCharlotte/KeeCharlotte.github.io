@@ -60,9 +60,44 @@ function localImports(source) {
 
 const html = readText("index.html");
 const templateFiles = walkFiles("features").filter((path) => path.endsWith(".html")).sort();
+const cssFiles = walkFiles("css").filter((path) => path.endsWith(".css")).sort();
 const templateMarkup = templateFiles.map(readText).join("\n");
 const allMarkup = html + "\n" + templateMarkup;
 const appJsFiles = [...walkFiles("js"), ...walkFiles("data")].filter((path) => path.endsWith(".js")).sort();
+
+const stylesheetPaths = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
+  .map((match) => match[1].split("?")[0]);
+const expectedStylesheets = [
+  "css/base.css",
+  "css/features/home.css",
+  "css/features/about.css",
+  "css/features/ability.css",
+  "css/features/projects.css",
+  "css/features/discipline.css",
+  "css/features/fiction.css",
+  "css/features/cognition.css",
+  "css/features/survival-skills.css",
+  "css/experience/navigation.css",
+  "css/experience/reading.css",
+  "css/experience/responsive.css",
+  "css/effects/cosmic-particles.css",
+  "css/effects/card-cursor-light.css"
+];
+check(
+  "Stylesheets follow the documented base → feature → experience → effects order",
+  JSON.stringify(stylesheetPaths) === JSON.stringify(expectedStylesheets),
+  stylesheetPaths.join(" → ")
+);
+const missingStylesheets = stylesheetPaths.filter((path) => !existsSync(resolve(root,path)));
+check("Every stylesheet declared by index.html exists", missingStylesheets.length === 0, missingStylesheets.join(", "));
+check(
+  "Feature styles are owned by their page modules rather than the old monoliths",
+  !cssFiles.includes("css/site.css") && !cssFiles.includes("css/experience.css") &&
+    readText("css/features/fiction.css").includes("#fictionPage .fiction-work") &&
+    !readText("css/features/projects.css").includes("#fictionPage") &&
+    readText("css/features/projects.css").includes("#projectPage .project-overview") &&
+    !readText("css/features/fiction.css").includes("#projectPage")
+);
 
 check(
   "index.html has one ES module entry point and no classic script dependency chain",
@@ -307,7 +342,7 @@ check("Literal JavaScript DOM references resolve to a template or generated ID",
   missingDomReferences.length === 0,missingDomReferences.sort().join(", "));
 
 const imageReferences = new Set();
-for (const path of [...appJsFiles,"index.html",...templateFiles,"css/site.css","css/experience.css"]) {
+for (const path of [...appJsFiles,"index.html",...templateFiles,...cssFiles]) {
   const source = readText(path);
   for (const match of source.matchAll(/\bimages\/[A-Za-z0-9._/-]+/g)) imageReferences.add(match[0]);
 }
@@ -340,10 +375,8 @@ check(
 );
 check(
   "Original page transitions and reduced-motion styles remain available",
-  /\.view\.active\s*\{\s*display:\s*block/.test(readText("css/site.css")) &&
-    /prefers-reduced-motion\s*:\s*reduce/.test(
-      readText("css/site.css") + readText("css/experience.css")
-    )
+  /\\.view\\.active\\s*\\{\\s*display:\\s*block/.test(readText("css/base.css")) &&
+    cssFiles.some((path) => /prefers-reduced-motion\\s*:\\s*reduce/.test(readText(path)))
 );
 const aboutPage = readText("features/about/index.html");
 check(

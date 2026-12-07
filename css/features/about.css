@@ -1,0 +1,15 @@
+/* About page. */
+
+.project-card,.empty-card,.info-card,.about-panel{border:2px solid var(--line);border-radius:var(--radius-card);background:var(--card)}
+
+.project-card p,.empty-card p,.project-description,.about-panel p{color:var(--muted);line-height:1.7}
+
+.about-stage{min-height:calc(100vh - 140px);display:grid;align-content:center;padding:54px 0 86px}
+
+.about-panel{padding:clamp(34px,5vw,64px)}
+
+.about-panel h1{margin:0;font-size:clamp(56px,8vw,94px);line-height:.98;letter-spacing:-.02em}
+
+.about-panel p{max-width:650px;margin:20px 0 0;font-size:17px}
+
+.coming-soon{display:inline-flex;margin-top:28px;color:var(--rose);font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:none}
