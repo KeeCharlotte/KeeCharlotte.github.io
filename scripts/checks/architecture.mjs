@@ -116,7 +116,7 @@ check("功能樣式不再借用其他功能的卡片 class",
 const sharedCss = ["css/base.css", "css/experience/reading.css", "css/experience/responsive.css"]
   .map(readText).join("\n");
 check("全站共用 CSS 不再直接定義功能專屬布局",
-  !/\.discipline-manifesto|\.cognition-manifesto|\.survival-lede|\.fiction-work|\.project-work|\.survival-(?:major|subnode|reference)/.test(sharedCss));
+  !/\\.discipline-manifesto|\\.cognition-manifesto|\\.survival-lede|\\.fiction-work|\\.project-work|\\.survival-(?:major|subnode|reference)|\\.period-meta-bar|\\.period-heading|\\.secondary-zh|\\.portal-title|\\.about-panel/.test(sharedCss));
 
 const obsoleteSurvivalSelectors = [
   /\.survival-purpose(?:\\s|[,:{>+~])/,

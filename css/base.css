@@ -80,7 +80,7 @@ main, main > *, .card-copy { min-width: 0; }
 h1, h2, h3, p, a { overflow-wrap: break-word; }
 .entry-arrow { flex: 0 0 auto; color: var(--rose); font: 22px/1 var(--sans); }
 
-/* 共用標題字體與導覽箭頭。 */
-.portal-title, .subpage-title, .detail-title, .about-panel h1 {
+/* 共用頁面標題與導覽箭頭。 */
+.subpage-title, .detail-title {
   font-family: var(--serif); font-weight: 700; color: var(--text);
 }

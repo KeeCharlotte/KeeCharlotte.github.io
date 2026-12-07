@@ -3,7 +3,7 @@
 .portal-main{min-height:calc(100vh - 160px);display:grid;align-content:center;padding:56px 0 86px}
 
 
-.portal-title{margin:0;font-size:clamp(58px,8vw,106px);line-height:.95;letter-spacing:-.025em}
+.portal-title{margin:0;font-size:clamp(58px,8vw,106px);line-height:.95;letter-spacing:-.025em;font-family:var(--serif);font-weight:700;color:var(--text)}
 
 .portal-lede{max-width:670px;margin:16px 0 0;color:var(--muted);font-family:var(--mono);font-size:clamp(14px,1.5vw,18px);line-height:1.7;letter-spacing:.06em}
 
