@@ -135,3 +135,7 @@ PageRegistry.register("survival-detail", (route) => {
   activateView("survivalDetailPage");
   document.title = entry.titleEn + " — " + category.title + " — KeeCharlotte";
 });
+
+PageRegistry.registerTemplate("survival-index", "features/survival-skills/index.html");
+PageRegistry.registerTemplate("survival-category", "features/survival-skills/category.html");
+PageRegistry.registerTemplate("survival-detail", "features/survival-skills/detail.html");
