@@ -1,4 +1,4 @@
-const CategoryRegistry = (() => {
+export const CategoryRegistry = (() => {
   const definitions = [
     { slug: "fiction", title: "Fiction", legacyNames: ["Fiction"], group: "left", available: true, kind: "content", routes: { mode: "flat", index: "fiction-index", detail: "fiction-detail" } },
     { slug: "survival-skills", title: "Survival Skills", legacyNames: ["Survival Skills"], group: "left", available: true, kind: "tree", routes: { mode: "tree", index: "survival-index", section: "survival-category", detail: "survival-detail" } },
@@ -23,7 +23,7 @@ const CategoryRegistry = (() => {
   });
 })();
 
-const ContentCatalog = (() => {
+export const ContentCatalog = (() => {
   const stores = new Map(CategoryRegistry.list().map(({ slug }) => [slug, { meta: {}, entries: {}, order: [], sections: {}, registered: false }]));
   function normalizeEntries(entries, order, label) {
     const source = Array.isArray(entries) ? entries.reduce((result, entry) => {

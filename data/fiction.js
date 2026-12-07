@@ -1,6 +1,8 @@
+import { ContentCatalog } from "./registry.js";
+
 /* Fiction category data. */
 
-const fictionEntries = {
+export const fictionEntries = {
   "unreachable-sincerity": {
     "title": "無法觸及的真心",
     "titleEn": "Unreachable Sincerity", "status": "Completed", "start": "Mar 2022", "completion": "Jun 2022", "writingTime": "4 Months", "ariaLabel": "無法觸及的真心, completed",
@@ -52,7 +54,7 @@ const fictionEntries = {
   }
 };
 
-const fictionPageData = {
+export const fictionPageData = {
   "eyebrow": "Ability · Fiction",
   "title": "Fiction",
   "introEn": "A record of my fiction writing, documenting both completed stories and works in progress.",

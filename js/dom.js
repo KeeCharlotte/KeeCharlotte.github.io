@@ -1,13 +1,13 @@
-const byId = (id) => document.getElementById(id);
+export const byId = (id) => document.getElementById(id);
 
-function inferredTextLang(value) {
+export function inferredTextLang(value) {
   const text = String(value ?? "");
   const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length;
   const latin = (text.match(/[A-Za-z]/g) || []).length;
   return cjk > latin ? "zh-Hant" : "";
 }
 
-function applyLanguageTags(root) {
+export function applyLanguageTags(root) {
   if (!root) return;
 
   root.querySelectorAll("*").forEach((element) => {
@@ -21,7 +21,7 @@ function applyLanguageTags(root) {
   });
 }
 
-function activateView(id) {
+export function activateView(id) {
   const nextView = byId(id);
   if (!nextView) return;
 
@@ -32,7 +32,7 @@ function activateView(id) {
   }
 }
 
-function makeText(tag, className, text) {
+export function makeText(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
   element.textContent = text;
@@ -47,7 +47,7 @@ function normalizeCognitionBreaks(text) {
   return value.split(String.fromCharCode(92) + "n").join(String.fromCharCode(10));
 }
 
-function makeCognitionMultiline(tag, className, text) {
+export function makeCognitionMultiline(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
 
@@ -59,7 +59,7 @@ function makeCognitionMultiline(tag, className, text) {
   return element;
 }
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, function (char) {
     switch (char) {
       case "&": return "&amp;";
@@ -70,4 +70,12 @@ function escapeHtml(value) {
       default: return char;
     }
   });
+}
+
+/* Shared element factory used by feature renderers. */
+export function el(tag, className = "", text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
 }

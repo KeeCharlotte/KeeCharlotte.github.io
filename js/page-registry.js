@@ -1,5 +1,5 @@
 /* Route-type registry. Feature page modules register their own renderers. */
-const PageRegistry = (() => {
+export const PageRegistry = (() => {
   "use strict";
 
   const renderers = new Map();

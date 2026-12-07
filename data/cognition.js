@@ -1,6 +1,8 @@
+import { ContentCatalog } from "./registry.js";
+
 /* Cognition category data. */
 
-const cognitionThemeOrder = [
+export const cognitionThemeOrder = [
   "personality-destiny",
   "worldview",
   "emotion-reason",
@@ -9,7 +11,7 @@ const cognitionThemeOrder = [
   "human-ethics"
 ];
 
-const cognitionThemes = {
+export const cognitionThemes = {
   "personality-destiny": {
     "title": "個性即命運",
     "subtitle": "Personality as Destiny",
@@ -136,7 +138,7 @@ const cognitionThemes = {
   }
 };
 
-const cognitionPageData = {
+export const cognitionPageData = {
   "eyebrow": "Ability · Cognition",
   "title": "Cognition",
   "introEn": "A record of how I reason about the world, emotion, meaning, human nature, and the patterns behind choice.",
