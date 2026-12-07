@@ -6,8 +6,8 @@ const CategoryRegistry = (() => {
     { slug: "cognition", title: "Cognition", legacyNames: ["Cognition"], group: "left", available: true, kind: "content", routes: { mode: "flat", index: "cognition-index", detail: "cognition-detail" } },
     { slug: "civilizational-mastery", title: "Civilizational Mastery", legacyNames: ["Civilizational Mastery"], group: "left", available: false, kind: "projects", routes: { mode: "flat", index: "category", detail: "project-detail" } },
     { slug: "achievements", title: "Achievements", legacyNames: ["Achievements"], group: "right", available: false, kind: "projects", routes: { mode: "flat", index: "category", detail: "project-detail" } },
-    { slug: "games", title: "Games", legacyNames: ["Games"], group: "right", available: true, kind: "projects", routes: { mode: "flat", index: "category", detail: "project-detail" } },
-    { slug: "software", title: "Software", legacyNames: ["Software"], group: "right", available: true, kind: "projects", routes: { mode: "flat", index: "category", detail: "project-detail" } },
+    { slug: "games", title: "Games", legacyNames: ["Games"], legacyIndexes: { "0": "civilization-rebuilt" }, group: "right", available: true, kind: "projects", routes: { mode: "flat", index: "category", detail: "project-detail" } },
+    { slug: "software", title: "Software", legacyNames: ["Software"], legacyIndexes: { "0": "ledgertrail" }, group: "right", available: true, kind: "projects", routes: { mode: "flat", index: "category", detail: "project-detail" } },
     { slug: "music", title: "Music", legacyNames: ["Music"], group: "right", available: false, kind: "projects", routes: { mode: "flat", index: "category", detail: "project-detail" } },
     { slug: "art", title: "Art", legacyNames: ["Art"], group: "right", available: false, kind: "projects", routes: { mode: "flat", index: "category", detail: "project-detail" } }
   ];

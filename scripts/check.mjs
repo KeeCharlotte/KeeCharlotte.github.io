@@ -91,7 +91,7 @@ const fixtureCategories = [
   { slug: "discipline", title: "Discipline", legacyNames: ["Discipline"], routes: { mode: "flat", index: "discipline-index", detail: "discipline-detail" } },
   { slug: "cognition", title: "Cognition", legacyNames: ["Cognition"], routes: { mode: "flat", index: "cognition-index", detail: "cognition-detail" } },
   { slug: "survival-skills", title: "Survival Skills", legacyNames: ["Survival Skills"], routes: { mode: "tree", index: "survival-index", section: "survival-category", detail: "survival-detail" } },
-  { slug: "games", title: "Games", legacyNames: ["Games"], routes: { mode: "flat", index: "category", detail: "project-detail" } }
+  { slug: "games", title: "Games", legacyNames: ["Games"], legacyIndexes: { "0": "civilization-rebuilt" }, routes: { mode: "flat", index: "category", detail: "project-detail" } }
 ];
 const fixtureAliases = new Map(fixtureCategories.flatMap((category) =>
   [category.slug, category.title, ...category.legacyNames].map((name) => [name.toLowerCase(), category.slug])
@@ -528,12 +528,13 @@ if (!dataLoadError && dataContext) {
       "const gameLegacy = RouteResolver.resolve('#ability/Games/0');" +
       "const gameStable = RouteResolver.resolve('#ability/games/civilization-rebuilt');" +
       "const software = RouteResolver.resolve('#ability/software/ledgertrail');" +
+      "const softwareLegacy = RouteResolver.resolve('#ability/Software/0');" +
       "const empty = RouteResolver.resolve('#ability/art');" +
       "return {" +
         "allValid: fiction.type === 'fiction-detail' && cognition.type === 'cognition-detail' &&" +
           "discipline.type === 'discipline-detail' && survival.type === 'survival-detail' &&" +
           "gameLegacy.route === '#ability/games/civilization-rebuilt' && gameStable.type === 'project-detail' &&" +
-          "software.type === 'project-detail' && empty.type === 'category'," +
+          "software.type === 'project-detail' && softwareLegacy.route === '#ability/software/ledgertrail' && empty.type === 'category'," +
         "allCanonical: [fiction, cognition, discipline, survival, gameLegacy, software].every((route) => route.route.startsWith('#ability/'))" +
       "};" +
     "})()",

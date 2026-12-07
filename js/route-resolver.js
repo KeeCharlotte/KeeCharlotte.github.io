@@ -89,8 +89,8 @@ const RouteResolver = (() => {
           } else {
             let entrySlug = requestedEntry;
             if (/^\d+$/.test(requestedEntry)) {
-              const legacyEntry = ContentCatalog.listEntries(category.slug)[Number(requestedEntry)];
-              entrySlug = legacyEntry?.slug || "";
+              // Only explicitly registered legacy indices are accepted; new URLs never depend on array order.
+              entrySlug = category.legacyIndexes?.[requestedEntry] || "";
             }
             const entry = entrySlug ? ContentCatalog.getEntry(category.slug, entrySlug) : null;
             if (!entry || parts.length > 3) {
