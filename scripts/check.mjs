@@ -335,7 +335,7 @@ check(
     !cardCursorLightScript.includes("cosmic-parallax")
 );
 
-const aboutPage = html.match(/<div id="aboutPage"[\\s\\S]*?(?=<div id="fictionPage")/)?.[0] || "";
+const aboutPage = html.match(/<div id="aboutPage"[\s\S]*?(?=<div id="fictionPage")/)?.[0] || "";
 check(
   "About Me keeps its original panel and excludes Archive Constellation",
   aboutPage.includes('<section class="about-panel">') &&
