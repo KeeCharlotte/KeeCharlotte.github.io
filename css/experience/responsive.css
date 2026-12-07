@@ -1,0 +1,59 @@
+/* Cross-feature responsive adaptations. */
+
+@media(max-width:760px){.survival-purpose{grid-template-columns:1fr}.survival-section-head{align-items:flex-start;flex-direction:column;gap:7px}.survival-branches{grid-template-columns:1fr;gap:10px;padding-top:0}.survival-branches::before,.survival-node::before{display:none}.survival-node{min-height:0}.survival-detail-head{grid-template-columns:1fr;gap:6px}.survival-detail-grid{grid-template-columns:1fr}.survival-next-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.survival-reference{grid-template-columns:38px minmax(0,1fr) auto}.cognition-theme-grid{grid-template-columns:1fr}.cognition-theme-card.developing{grid-column:auto}.cognition-theme-card:last-child:not(.developing){grid-column:auto;width:100%;justify-self:stretch}.cognition-index-heading{align-items:flex-start;flex-direction:column;gap:7px}.cognition-detail-meta{align-items:flex-start;flex-direction:column;gap:7px}.cognition-reflection{grid-template-columns:34px minmax(0,1fr);gap:14px;padding:27px 0}.cognition-chain{grid-template-columns:1fr}.cognition-chain-step{min-height:68px}.cognition-chain-step:not(:last-child)::after{content:"↓";right:auto;left:50%;bottom:-13px;top:auto;transform:translateX(-50%)}.cognition-theory-intro{padding:22px}.cognition-card-summary{margin-right:28px}body{padding:10px}.view{min-height:calc(100vh - 20px);border-radius:20px}.shell{width:min(100% - 32px,1352px)}.topbar{min-height:64px}.topbar-note{display:none}.portal-main{min-height:calc(100vh - 128px);padding:42px 0 58px}.portal-lede{font-size:15px;letter-spacing:.03em}.portal-grid{grid-template-columns:1fr;gap:16px;margin-top:38px}.portal-card{min-height:140px;padding:26px}.subpage-hero{padding:38px 0 28px}.ability-groups{grid-template-columns:1fr;gap:38px}.category-grid{gap:12px}.category{min-height:92px;padding:22px 24px}.info-grid{grid-template-columns:1fr}.discipline-main,.period-detail{padding-top:28px}.discipline-hero{padding-bottom:38px}.period-item{grid-template-columns:1fr auto;gap:8px 18px;padding:20px 0}.period-context{grid-column:1/2}.period-arrow{grid-column:2;grid-row:1/span 2}.fiction-work{grid-template-columns:minmax(0,1fr) auto;gap:16px 20px;padding:22px}.fiction-title{grid-column:1;grid-row:1}.fiction-status{grid-column:2;grid-row:1;align-self:center;justify-self:end}.fiction-meta{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:0;padding-top:16px;border-top:1px solid var(--line)}.fiction-meta-item{text-align:center;padding:0 4px}.period-meta-bar{flex-direction:column;align-items:flex-start;gap:10px}.period-heading{padding:34px 0 40px}.routine-row{grid-template-columns:58px 18px minmax(0,1fr);gap:10px}.period-outcome{flex-direction:column;gap:8px}.period-outcome span:not(:last-child)::after{content:"";margin:0}.fiction-hero-grid{grid-template-columns:1fr;align-items:start}.fiction-cover-wrap{max-width:300px;margin:30px auto 0}.fiction-overview{min-height:0}.fiction-profile-head{align-items:flex-start;flex-direction:column;gap:6px}.fiction-profile-period{text-align:left}.fiction-thesis{margin-top:16px}.fiction-character-voice{grid-template-columns:34px minmax(0,1fr);gap:14px;padding:25px 0}.fiction-character-head{align-items:flex-start;flex-direction:column;gap:5px}.fiction-section-head{align-items:flex-start;flex-direction:column;gap:4px}.fiction-synopsis{font-size:17px;line-height:1.9}.fiction-full-link{align-items:flex-start;flex-direction:column}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+@media (max-width: 1080px) {
+  #fictionPage .fiction-work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) 112px 18px;
+    column-gap: 16px; padding: 24px;
+  }
+  #fictionPage .fiction-meta { gap: 4px; }
+  .reading-main.has-toc { display: block; max-width: var(--reading-width); }
+  .toc-rail { display: none; }
+  .toc-mobile { display: block; }
+  .project-work { grid-template-columns: minmax(0, 1fr) 24px; grid-template-areas: 'heading arrow' 'description description' 'metadata metadata'; }
+}
+
+@media (max-width: 760px) {
+  :root { --navigation-height: 60px; }
+  #portalPage .topbar { min-height: 64px; }
+  .topbar { gap: 12px; }
+  .back-link { max-width: 56%; font-size: 14px; }
+  .breadcrumbs { padding-top: 12px; }
+  .breadcrumbs li { display: none; }
+  .breadcrumbs li:nth-last-child(3), .breadcrumbs li:nth-last-child(2) { display: inline-flex; }
+  .breadcrumbs li:nth-last-child(3)::before { content: none; }
+  .breadcrumbs li:nth-last-child(2):first-child::before { content: none; }
+  .subpage-hero { padding-top: 32px; }
+  .subpage-intro { font-size: 16px; }
+  .ability-groups { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .discipline-main, .cognition-main, .survival-main, .survival-category-main { padding-top: 26px; }
+  .fiction-work { padding: 22px; gap: 18px; }
+  .fiction-meta { gap: 12px 22px; }
+  .cognition-theme-card { padding: 22px; }
+  .cognition-theme-card.developing { grid-column: auto; }
+  .reading-main { padding: 22px 0 40px; }
+  .reading-main .period-heading, .reading-main .cognition-detail-heading { padding: 26px 0 30px; }
+  .reading-main :is(.project-description, .cognition-thought, .fiction-synopsis, .fiction-character-text, .transformation-item .primary-en, .transformation-item .secondary-zh, .survival-content-section p, .survival-content-section li, .cognition-theory-copy, .cognition-theory-step p, .cognition-theory-change p) { font-size: 16px; line-height: 1.85; }
+  .fiction-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .fiction-cover-wrap { width: min(210px, 100%); margin: 0 auto; }
+  .fiction-character-voice, .cognition-reflection { grid-template-columns: 24px minmax(0, 1fr); gap: 12px; }
+  .cognition-chain { grid-template-columns: minmax(0, 1fr); }
+  .survival-subnode { padding: 18px 20px; }
+  .survival-major-node { grid-template-columns: 26px minmax(0, 1fr) 18px; padding: 20px; gap: 12px; }
+  .survival-major-title { font-size: 28px; }
+  .page-return { margin-top: 36px; }
+}
+
+/* Global focus and reduced-motion overrides. */
+
+main[tabindex='-1']:focus, h1[tabindex='-1']:focus, [data-chapter]:focus { outline: none; }
+
+/* Always expose keyboard focus; pointer hover remains visually unchanged. */
+
+:focus-visible {
+  outline: 2px solid var(--rose) !important;
+  outline-offset: 4px;
+}
