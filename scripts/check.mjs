@@ -541,6 +541,111 @@ if (!dataLoadError && dataContext) {
     dataContext
   );
   check("Real category data resolves through the generic Route Resolver", realDataRoutes.allValid && realDataRoutes.allCanonical);
+
+  // Execute the real Cognition page renderers against a minimal DOM double.
+  // This catches runtime failures that syntax-only checks cannot detect.
+  const cognitionElements = new Map();
+  function createCognitionTestElement(tagName) {
+    return {
+      tagName,
+      className: "",
+      type: "",
+      dataset: {},
+      children: [],
+      attributes: Object.create(null),
+      textContent: "",
+      append(...nodes) {
+        this.children.push(...nodes);
+      },
+      appendChild(node) {
+        this.children.push(node);
+        return node;
+      },
+      replaceChildren(...nodes) {
+        this.children = [...nodes];
+      },
+      setAttribute(name, value) {
+        this.attributes[name] = String(value);
+      }
+    };
+  }
+
+  [
+    "cognitionPageEyebrow",
+    "cognitionPageTitle",
+    "cognitionIntroEn",
+    "cognitionIntroZh",
+    "cognitionIndexTitle",
+    "cognitionThemeGrid",
+    "cognitionIndexSummary",
+    "cognitionDetailTitle",
+    "cognitionDetailSubtitle",
+    "cognitionDetailEyebrow",
+    "cognitionDetailMeta",
+    "cognitionDetailContent"
+  ].forEach((id) => cognitionElements.set(id, createCognitionTestElement("div")));
+
+  dataContext.document = {
+    getElementById(id) {
+      return cognitionElements.get(id) || null;
+    },
+    createElement(tagName) {
+      return createCognitionTestElement(tagName);
+    },
+    createTextNode(value) {
+      return { nodeType: 3, nodeValue: String(value) };
+    }
+  };
+  runInContext(domSource, dataContext, { filename: "js/dom.js Cognition render test" });
+  runInContext(readText("js/pages/cognition.js"), dataContext, {
+    filename: "js/pages/cognition.js render test"
+  });
+
+  const expectedCognitionEntries = runInContext(
+    "ContentCatalog.listEntries('cognition').map((theme) => ({ slug: theme.slug, title: theme.title }))",
+    dataContext
+  );
+  let cognitionIndexError = null;
+  try {
+    runInContext("renderCognitionIndex()", dataContext);
+  } catch (error) {
+    cognitionIndexError = error;
+  }
+
+  const renderedCognitionCards = cognitionElements.get("cognitionThemeGrid").children;
+  const cognitionIndexValid = !cognitionIndexError &&
+    renderedCognitionCards.length === expectedCognitionEntries.length &&
+    renderedCognitionCards.every((card, index) =>
+      card.className.includes("cognition-theme-card") &&
+      card.dataset.slug === expectedCognitionEntries[index].slug
+    );
+  check(
+    "Cognition index renderer creates one card with the correct stable slug per catalog entry",
+    cognitionIndexValid,
+    cognitionIndexError?.message || "Rendered cards do not match the registered Cognition entries"
+  );
+
+  const cognitionDetailErrors = [];
+  expectedCognitionEntries.forEach((entry) => {
+    try {
+      runInContext(
+        "renderCognitionTheme(ContentCatalog.getEntry('cognition', " + JSON.stringify(entry.slug) + "))",
+        dataContext
+      );
+      const title = cognitionElements.get("cognitionDetailTitle").textContent;
+      const content = cognitionElements.get("cognitionDetailContent");
+      if (title !== entry.title || content.children.length === 0) {
+        cognitionDetailErrors.push(entry.slug + ": missing title or rendered content");
+      }
+    } catch (error) {
+      cognitionDetailErrors.push(entry.slug + ": " + error.message);
+    }
+  });
+  check(
+    "All registered Cognition detail renderers execute and produce content",
+    cognitionDetailErrors.length === 0,
+    cognitionDetailErrors.join("; ")
+  );
 }
 
 const cosmicEffectScript = readText("js/effects/cosmic-particles.js");
