@@ -80,5 +80,5 @@ PageRegistry.register("discipline-detail", (route) => {
 
   currentCategory = category.title;
   activateView("disciplinePeriodPage");
-  document.title = period.detail.title + " — " + category.title;
+  document.title = period.detail.title + " — KeeCharlotte";
 });
