@@ -34,3 +34,9 @@ function renderAbilityIndex() {
   }
   root.replaceChildren(...ordered);
 }
+
+PageRegistry.register("ability", () => {
+  renderAbilityIndex();
+  activateView("abilityPage");
+  document.title = "Ability — KeeCharlotte";
+});
