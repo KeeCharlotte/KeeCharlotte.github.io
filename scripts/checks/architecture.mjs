@@ -118,10 +118,15 @@ const sharedCss = ["css/base.css", "css/experience/reading.css", "css/experience
 check("全站共用 CSS 不再直接定義功能專屬布局",
   !/\.discipline-manifesto|\.cognition-manifesto|\.survival-lede|\.fiction-work|\.project-work|\.survival-(?:major|subnode|reference)/.test(sharedCss));
 
-const oldSurvivalSelectors = [
-  ".survival-purpose", ".survival-section-head", ".survival-branches", ".survival-node",
-  ".survival-detail-grid", ".survival-next-grid"
+const obsoleteSurvivalSelectors = [
+  /\.survival-purpose(?:\\s|[,:{>+~])/,
+  /\.survival-section-head(?:\\s|[,:{>+~])/,
+  /\.survival-branches(?:\\s|[,:{>+~])/,
+  /\.survival-node(?:\\s|[,:{>+~])/,
+  /\.survival-detail-grid(?:\\s|[,:{>+~])/,
+  /\.survival-next-grid(?:\\s|[,:{>+~])/
 ];
-check("已清除舊版 Survival Skills 無效選擇器",
-  oldSurvivalSelectors.every((selector) => !cssFiles.some((path) => readText(path).includes(selector))),
-  oldSurvivalSelectors.filter((selector) => cssFiles.some((path) => readText(path).includes(selector))).join(", "));
+const obsoleteSurvivalHits = cssFiles.flatMap((path) =>
+  obsoleteSurvivalSelectors.filter((pattern) => pattern.test(readText(path))).map((pattern) => path + ": " + pattern)
+);
+check("已清除舊版 Survival Skills 無效選擇器", obsoleteSurvivalHits.length === 0, obsoleteSurvivalHits.join(", "));

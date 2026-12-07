@@ -257,3 +257,6 @@
   .info-grid { grid-template-columns: 1fr; }
   .project-work { gap: 16px 20px; padding: 22px; }
 }
+
+.project-work-heading { min-width: 0; }
+.project-work-heading .project-work-title { font-size: clamp(26px, 2.7vw, 32px); line-height: 1.2; overflow-wrap: break-word; }

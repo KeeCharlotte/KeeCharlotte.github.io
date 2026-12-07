@@ -229,3 +229,6 @@
   .fiction-synopsis { font-size: 17px; line-height: 1.9; }
   .fiction-full-link { align-items: flex-start; flex-direction: column; }
 }
+
+.fiction-title { min-width: 0; }
+.fiction-title .fiction-work-title { font-size: clamp(26px, 2.7vw, 32px); line-height: 1.2; overflow-wrap: break-word; }
