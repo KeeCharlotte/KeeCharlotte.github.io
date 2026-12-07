@@ -2,9 +2,8 @@
 
 .portal-main{min-height:calc(100vh - 160px);display:grid;align-content:center;padding:56px 0 86px}
 
-.portal-title,.subpage-title,.detail-title,.about-panel h1{font-family:var(--serif);font-weight:700;color:var(--text)}
 
-.portal-title{margin:0;font-size:clamp(58px,8vw,106px);line-height:.95;letter-spacing:-.025em}
+.portal-title{margin:0;font-size:clamp(58px,8vw,106px);line-height:.95;letter-spacing:-.025em;font-family:var(--serif);font-weight:700;color:var(--text)}
 
 .portal-lede{max-width:670px;margin:16px 0 0;color:var(--muted);font-family:var(--mono);font-size:clamp(14px,1.5vw,18px);line-height:1.7;letter-spacing:.06em}
 
@@ -14,7 +13,7 @@
 
 .portal-card:hover,.portal-card:focus-visible{transform:translateY(-3px);border-color:var(--rose);background:var(--card-hover);outline:none}
 
-.portal-dot,.category-dot{flex:0 0 auto;width:12px;height:12px;border:2px solid var(--rose-soft);border-radius:50%}
+.portal-dot{flex:0 0 auto;width:12px;height:12px;border:2px solid var(--rose-soft);border-radius:50%}
 
 .portal-card:hover .portal-dot,.portal-card:focus-visible .portal-dot{border-color:var(--rose);background:var(--rose)}
 
@@ -30,3 +29,11 @@
 .portal-main > div { min-width: 0; }
 
 .portal-title { font-size: clamp(40px, 8vw, 106px); }
+
+@media (max-width: 760px) {
+  #portalPage .topbar { min-height: 64px; }
+  .portal-main { min-height: calc(100vh - 128px); padding: 42px 0 58px; }
+  .portal-lede { font-size: 15px; letter-spacing: .03em; }
+  .portal-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 38px; }
+  .portal-card { min-height: 140px; padding: 26px; }
+}

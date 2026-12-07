@@ -5,6 +5,7 @@ import { ContentCatalog } from "../../../shared/content-registry.js";
 export const gameEntries = {
   "civilization-rebuilt":
   {
+    "routeLabel": "Civilization Rebuilt",
     "name": "Civilization Rebuilt",
     "descriptionEn": "A game project about the gap between knowing how civilization works and making it work with your own hands.",
     "descriptionZh": "文明重建源於一個問題：離開現代便利之後，知道文明如何運作的人，真的能從自然材料重新做出來嗎？我希望玩家透過觀察、嘗試與修正，理解工具與生活能力如何逐步形成。",
@@ -74,7 +75,14 @@ export const gameEntries = {
   }
 };
 
-ContentCatalog.register("games", { meta: {
-  "introEn": "Game projects exploring observation, materials, and the choices behind play.",
-  "introZh": "記錄遊戲創作中的問題、理念與設計取捨。"
-}, entries: gameEntries, order: ["civilization-rebuilt"] });
+function validateGameEntry(entry, slug) {
+  if (!entry.name || !entry.descriptionEn || !entry.descriptionZh || !entry.status ||
+      !entry.start || !entry.technology || !String(entry.github || "").startsWith("https://")) {
+    throw new TypeError("Game project " + slug + " is incomplete or has an invalid source URL");
+  }
+  if (entry.technologyGroups && entry.technologyGroups.some((item) => !item.label || !item.value)) {
+    throw new TypeError("Game project " + slug + " has an invalid technology group");
+  }
+}
+
+ContentCatalog.register("games", { meta: { introEn: "Game projects exploring observation, materials, and the choices behind play.", introZh: "記錄遊戲創作中的問題、理念與設計取捨。" }, entries: gameEntries, order: ["civilization-rebuilt"], validateEntry: validateGameEntry });

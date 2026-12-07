@@ -93,6 +93,7 @@ function renderFictionDetailBody(work){
   excerptHead.append(makeText("h2","","故事片段"),makeText("span","","Excerpt"));
   excerpt.append(excerptHead,document.createElement("div"));
   excerpt.lastChild.className="fiction-empty";
+  excerpt.dataset.readingExclude = "true";
   body.appendChild(excerpt);
   const full=document.createElement("section");
   full.className="fiction-section";
@@ -103,6 +104,7 @@ function renderFictionDetailBody(work){
   fullLink.className="fiction-full-link";
   fullLink.append(makeText("span","fiction-full-link-copy",""),makeText("span","fiction-full-link-value","—"));
   full.append(fullHead,fullLink);
+  full.dataset.readingExclude = "true";
   body.appendChild(full)
 }
 
@@ -135,9 +137,10 @@ function renderFictionIndex() {
       escapeHtml(item.value) + '</span></span>'
     ).join("");
 
+    const route = "#ability/fiction/" + encodeURIComponent(work.slug);
     return '<button class="fiction-work' + (completed ? " completed" : "") +
-      '" type="button" data-slug="' + escapeHtml(work.slug) +
-      '" aria-label="' + escapeHtml(work.ariaLabel || (work.title + ", " + work.status)) + '">' +
+      '" type="button" data-route="' + escapeHtml(route) + '" data-add-arrow="true"' +
+      ' aria-label="' + escapeHtml(work.ariaLabel || (work.title + ", " + work.status)) + '">' +
       '<span class="fiction-title"><span class="fiction-work-title">' +
       escapeHtml(work.title) + '</span><span class="fiction-title-en">' +
       escapeHtml(work.titleEn || work.subtitle || "") +

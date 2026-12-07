@@ -92,13 +92,13 @@
 
 .cognition-theory-change p{margin:8px 0 0;color:var(--muted);font-size:16px;line-height:1.85}
 
-.discipline-main, .cognition-main, .survival-main, .survival-category-main { max-width: 1040px; padding: 36px 0 56px; }
+.cognition-main { max-width: 1040px; padding: 36px 0 56px; }
 
-.discipline-hero, .cognition-hero, .survival-hero { padding: 14px 0 36px; }
+.cognition-hero { padding: 14px 0 36px; }
 
-.archive-section, .cognition-index-section { padding-top: 26px; }
+.cognition-index-section { padding-top: 26px; }
 
-.archive-summary, .cognition-index-summary, .cognition-card-type, .cognition-card-count { font-size: 13px; letter-spacing: .025em; line-height: 1.6; }
+.cognition-index-summary, .cognition-card-type, .cognition-card-count { font-size: 13px; letter-spacing: .025em; line-height: 1.6; }
 
 .cognition-card-top { flex-wrap: wrap; gap: 6px 16px; }
 
@@ -116,4 +116,21 @@
 
 .cognition-chain-step { padding: 12px 8px; font-size: 13px; }
 
-.survival-category-intro, .survival-detail-intro, .cognition-detail-heading p, .period-heading p { font-family: var(--sans); letter-spacing: 0; font-size: 16px; line-height: 1.8; }
+.cognition-detail-heading p { font-family: var(--sans); letter-spacing: 0; font-size: 16px; line-height: 1.8; }
+
+@media (max-width: 760px) {
+  .cognition-main { padding-top: 26px; }
+  .cognition-theme-grid { grid-template-columns: 1fr; }
+  .cognition-theme-card.developing { grid-column: auto; }
+  .cognition-theme-card:last-child:not(.developing) { grid-column: auto; width: 100%; justify-self: stretch; }
+  .cognition-index-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .cognition-detail-meta { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .cognition-reflection { grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding: 27px 0; }
+  .cognition-chain { grid-template-columns: 1fr; }
+  .cognition-chain-step { min-height: 68px; }
+  .cognition-chain-step:not(:last-child)::after { content: "↓"; right: auto; left: 50%; bottom: -13px; top: auto; transform: translateX(-50%); }
+  .cognition-theory-intro { padding: 22px; }
+  .cognition-card-summary { margin-right: 28px; }
+  .cognition-theme-card { padding: 22px; }
+  .cognition-detail-heading { padding: 26px 0 30px; }
+}

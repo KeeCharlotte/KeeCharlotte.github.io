@@ -33,7 +33,8 @@ function renderCategoryPage(categorySlug) {
     const card = document.createElement("button");
     card.className = "project-work" + (project.status === "Completed" ? " completed" : "");
     card.type = "button";
-    card.dataset.slug = project.slug;
+    card.dataset.route = "#ability/" + encodeURIComponent(category.slug) + "/" + encodeURIComponent(project.slug);
+    card.dataset.addArrow = "true";
 
     const heading = document.createElement("span");
     heading.className = "project-work-heading";
@@ -59,10 +60,10 @@ function renderCategoryPage(categorySlug) {
     const start = document.createElement("span");
     start.className = "project-work-start";
     start.append(
-      makeText("span", "fiction-meta-label", "Start"),
-      makeText("span", "fiction-meta-value", project.start || "—")
+      makeText("span", "project-meta-label", "Start"),
+      makeText("span", "project-meta-value", project.start || "—")
     );
-    const status = makeText("span", "fiction-status", project.status || "");
+    const status = makeText("span", "project-status", project.status || "");
     const metaGroup = document.createElement("span");
     metaGroup.className = "project-meta";
     metaGroup.append(start, status);

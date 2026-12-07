@@ -113,8 +113,6 @@
 
 @media(max-width:900px){.fiction-work{grid-template-columns:minmax(210px,1.4fr) repeat(3,minmax(82px,.62fr)) minmax(100px,auto);gap:12px;padding:22px}.fiction-meta{display:contents}.fiction-meta-item{padding:0 2px}.fiction-status{justify-self:end}.fiction-hero-grid{grid-template-columns:minmax(210px,260px) minmax(0,1fr)}}
 
-h1, h2, h3, p, a, .category-title, .fiction-meta-value { overflow-wrap: break-word; }
-
 /* Metadata can wrap; the original card borders and backgrounds are retained. */
 
 .fiction-work { padding: 24px; min-height: 0; gap: 20px 24px; }
@@ -203,3 +201,34 @@ h1, h2, h3, p, a, .category-title, .fiction-meta-value { overflow-wrap: break-wo
 
 
 @media(max-width:760px){.fiction-main{padding-top:28px}.fiction-hero{padding-bottom:38px}}
+
+.fiction-manifesto { max-width: var(--reading-width); margin: 0; color: var(--text); font-family: var(--sans); font-weight: 400; font-size: clamp(19px, 2.1vw, 25px); line-height: 1.65; letter-spacing: 0; }
+.fiction-manifesto-zh { font-size: 16px; line-height: 1.8; }
+@media (max-width: 1080px) {
+  #fictionPage .fiction-work { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) 112px 18px; column-gap: 16px; padding: 24px; }
+  #fictionPage .fiction-meta { gap: 4px; }
+}
+@media (max-width: 760px) {
+  .fiction-main { padding-top: 28px; }
+  .fiction-hero { padding-bottom: 38px; }
+  .fiction-work { grid-template-columns: minmax(0, 1fr) auto; gap: 16px 20px; padding: 22px; }
+  .fiction-title { grid-column: 1; grid-row: 1; }
+  .fiction-status { grid-column: 2; grid-row: 1; align-self: center; justify-self: end; }
+  .fiction-meta { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  .fiction-meta-item { text-align: center; padding: 0 4px; }
+
+  .fiction-hero-grid { grid-template-columns: 1fr; align-items: start; gap: 26px; }
+  .fiction-cover-wrap { width: min(210px, 100%); max-width: 300px; margin: 0 auto; }
+  .fiction-overview { min-height: 0; }
+  .fiction-profile-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .fiction-profile-period { text-align: left; }
+  .fiction-thesis { margin-top: 16px; }
+  .fiction-character-voice { grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding: 25px 0; }
+  .fiction-character-head { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .fiction-section-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .fiction-synopsis { font-size: 17px; line-height: 1.9; }
+  .fiction-full-link { align-items: flex-start; flex-direction: column; }
+}
+
+.fiction-title { min-width: 0; }
+.fiction-title .fiction-work-title { font-size: clamp(26px, 2.7vw, 32px); line-height: 1.2; overflow-wrap: break-word; }

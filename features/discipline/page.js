@@ -14,8 +14,8 @@ function renderDisciplineIndex() {
   byId("disciplineIntroZh").textContent = data.introZh;
   byId("practicePeriodsTitle").textContent = data.periodsTitle;
   byId("disciplinePeriodList").innerHTML = periods.map(function (item) {
-    return '<button class="period-item" type="button" data-slug=\"' +
-      escapeHtml(item.slug) + '\"><span class="period-date">' +
+    return '<button class="period-item" type="button" data-route="#ability/discipline/' +
+      escapeHtml(item.slug) + '"><span class="period-date">' +
       escapeHtml(item.date) + '</span><span class="period-context">' +
       escapeHtml(item.context) + '</span><span class="period-arrow" aria-hidden="true">→</span></button>';
 
