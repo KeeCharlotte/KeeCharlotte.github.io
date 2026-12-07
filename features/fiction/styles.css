@@ -216,8 +216,7 @@
   .fiction-status { grid-column: 2; grid-row: 1; align-self: center; justify-self: end; }
   .fiction-meta { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 0; padding-top: 16px; border-top: 1px solid var(--line); }
   .fiction-meta-item { text-align: center; padding: 0 4px; }
-  .period-meta-bar { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .period-heading { padding: 34px 0 40px; }
+
   .fiction-hero-grid { grid-template-columns: 1fr; align-items: start; gap: 26px; }
   .fiction-cover-wrap { width: min(210px, 100%); max-width: 300px; margin: 0 auto; }
   .fiction-overview { min-height: 0; }

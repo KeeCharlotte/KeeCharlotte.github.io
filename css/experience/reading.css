@@ -31,6 +31,8 @@ main[tabindex='-1']:focus, h1[tabindex='-1']:focus, [data-chapter]:focus { outli
   .toc-mobile { display: block; }
 }
 @media (max-width: 760px) {
+  .period-meta-bar { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .period-heading { padding: 34px 0 40px; }
   .reading-main { padding: 22px 0 40px; }
   .reading-main .period-heading { padding: 26px 0 30px; }
   .page-return { margin-top: 36px; }
