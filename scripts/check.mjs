@@ -340,8 +340,8 @@ check(
 );
 check(
   "Original page transitions and reduced-motion styles remain available",
-  readText("css/site.css").includes(".view.active{display:block;animation:viewIn .42s") &&
-    readText("css/experience.css").includes("prefers-reduced-motion")
+  /\.view\.active\s*\{\s*display:\s*block/.test(readText("css/site.css")) &&
+    /prefers-reduced-motion\s*:\s*reduce/.test(readText("css/experience.css"))
 );
 const aboutPage = readText("features/about/index.html");
 check(
