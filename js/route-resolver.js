@@ -8,7 +8,8 @@ const RouteResolver = (() => {
   const homeTrail = [{ route: "#home", label: "Home" }];
   const encode = (value) => encodeURIComponent(value);
   const appendTrail = (trail, route, label) => [...trail, { route, label }];
-  const entryLabel = (entry) => entry?.name || entry?.title || entry?.titleEn || entry?.label || entry?.slug || "Untitled";
+  const entryLabel = (entry) => entry?.name || entry?.title || entry?.titleEn ||
+    entry?.detail?.title || entry?.detail?.titleEn || entry?.label || entry?.slug || "Untitled";
 
   function fallback(type, route, trail, category = null, section = null) {
     return {

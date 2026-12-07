@@ -142,6 +142,6 @@ function renderFictionIndex() {
   }).join("");
 
   byId("fictionArchiveSummary").innerHTML =
-    '<span>' + escapeHtml(data.summary.count || (entries.length + " works")) +
+    '<span>' + escapeHtml(entries.length + " works") +
     '</span><span>' + escapeHtml(data.summary.updated || "") + '</span>';
 }

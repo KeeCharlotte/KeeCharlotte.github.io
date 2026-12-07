@@ -60,7 +60,7 @@ const fictionPageData = {
   "worksTitle": "Works",
 
   "summary": {
-    "count": "3 works",
+
     "updated": "Last updated · Aug 2026"
   },
   "detailPurpose": "Purpose: Just for fun."
