@@ -145,3 +145,24 @@ function renderFictionIndex() {
     '<span>' + escapeHtml(entries.length + " works") +
     '</span><span>' + escapeHtml(data.summary.updated || "") + '</span>';
 }
+
+PageRegistry.register("fiction-index", () => {
+  const category = CategoryRegistry.get("fiction");
+  currentCategory = category.title;
+  currentFictionWork = "";
+  renderFictionIndex();
+  activateView("fictionPage");
+  document.title = category.title + " — KeeCharlotte";
+});
+
+PageRegistry.register("fiction-detail", (route) => {
+  const category = CategoryRegistry.get("fiction");
+  const work = ContentCatalog.getEntry(category.slug, route.entrySlug);
+  if (!work) return PageRegistry.render({ type: "fiction-index" });
+
+  currentCategory = category.title;
+  currentFictionWork = route.entrySlug;
+  renderFictionDetail(work);
+  activateView("fictionDetailPage");
+  document.title = work.title + " — " + category.title + " — KeeCharlotte";
+});
