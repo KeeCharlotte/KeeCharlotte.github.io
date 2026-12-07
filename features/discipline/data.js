@@ -15,7 +15,7 @@ export const disciplinePageData = {
 
 
 export const disciplineEntries = {
-  "2022-08-2022-11": { date: "2022/08 — 2022/11", context: "High School · Second Year", detail: {
+  "2022-08-2022-11": { routeLabel: "High School · Second Year", date: "2022/08 — 2022/11", context: "High School · Second Year", detail: {
     "purpose": "Purpose: Just for fun.",
     "period": "Period · Aug 2022 — Nov 2022",
     "title": "High School · Second Year",
@@ -87,4 +87,20 @@ export const disciplineEntries = {
   } }
 };
 
-ContentCatalog.register("discipline", { meta: disciplinePageData, entries: disciplineEntries, order: ["2022-08-2022-11"] });
+function validateDisciplineEntry(entry, slug) {
+  const detail = entry.detail;
+  if (!entry.date || !entry.context || !detail) throw new TypeError("Discipline " + slug + " requires date, context and detail");
+  if (!Array.isArray(detail.routine) || !detail.routine.length ||
+      detail.routine.some((item) => !item.time || !item.title || !item.titleZh)) {
+    throw new TypeError("Discipline " + slug + " has an incomplete routine");
+  }
+  if (!Array.isArray(detail.transformations) || !detail.transformations.length ||
+      detail.transformations.some((item) => !item.title || !item.primaryEn || !item.secondaryZh)) {
+    throw new TypeError("Discipline " + slug + " has incomplete transformation records");
+  }
+  if (!detail.outcome || !Array.isArray(detail.outcome.items) || !detail.outcome.items.length) {
+    throw new TypeError("Discipline " + slug + " requires outcome items");
+  }
+}
+
+ContentCatalog.register("discipline", { meta: disciplinePageData, entries: disciplineEntries, order: ["2022-08-2022-11"], validateEntry: validateDisciplineEntry });

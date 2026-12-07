@@ -10,8 +10,7 @@ export const RouteResolver = (() => {
   const homeTrail = [{ route: "#home", label: "Home" }];
   const encode = (value) => encodeURIComponent(value);
   const appendTrail = (trail, route, label) => [...trail, { route, label }];
-  const entryLabel = (entry) => entry?.name || entry?.title || entry?.titleEn ||
-    entry?.detail?.title || entry?.detail?.titleEn || entry?.label || entry?.slug || "Untitled";
+  const entryLabel = (entry) => entry.routeLabel;
 
   function fallback(type, route, trail, category = null, section = null) {
     return {
@@ -65,7 +64,7 @@ export const RouteResolver = (() => {
               result = fallback(routeRules.index, baseRoute, categoryTrail, category);
             } else {
               const sectionRoute = baseRoute + "/" + encode(section.slug);
-              const sectionTrail = appendTrail(categoryTrail, sectionRoute, section.title || section.titleEn || section.slug);
+              const sectionTrail = appendTrail(categoryTrail, sectionRoute, section.routeLabel);
               const requestedEntry = parts[3] || "";
               if (!requestedEntry) {
                 result = fallback(routeRules.section, sectionRoute, sectionTrail, category, section);

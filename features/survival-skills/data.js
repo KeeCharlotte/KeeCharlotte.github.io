@@ -4,6 +4,7 @@ import { ContentCatalog } from "../../shared/content-registry.js";
 
 export const survivalAssessmentNodes = {
   "threats": {
+    "routeLabel": "Immediate Threats",
     "num": "01.1",
     "titleEn": "Immediate Threats",
     "titleZh": "立即危險",
@@ -33,6 +34,7 @@ export const survivalAssessmentNodes = {
     "principle": "先處理能在最短時間內造成死亡或嚴重失能的威脅；但『立即危險』指的是迫近的實際風險，不是把所有可能發生的事情都當成最高優先。"
   },
   "body": {
+    "routeLabel": "Physical Condition",
     "num": "01.2",
     "titleEn": "Physical Condition",
     "titleZh": "身體狀況",
@@ -62,6 +64,7 @@ export const survivalAssessmentNodes = {
     "principle": "先處理危及生命的身體問題，再用剩餘能力規劃後續行動；不要假設自己仍具有受傷前的速度、力量與判斷品質。"
   },
   "environment": {
+    "routeLabel": "Environment",
     "num": "01.3",
     "titleEn": "Environment",
     "titleZh": "環境條件",
@@ -91,6 +94,7 @@ export const survivalAssessmentNodes = {
     "principle": "判斷的是『環境對人體造成的綜合壓力以及它正在如何變化』，而不是把某一個天氣數值直接等同於安全或危險。"
   },
   "location": {
+    "routeLabel": "Location & Time",
     "num": "01.4",
     "titleEn": "Location & Time",
     "titleZh": "位置與時間",
@@ -124,6 +128,7 @@ export const survivalAssessmentNodes = {
     "principle": "位置資訊的價值在於支援行動、資源利用與安全回返，而不只是回答『我在哪裡』。每次移動都應知道方向、目的、成本與剩餘可用時間，並持續更新對周遭地形的空間模型。"
   },
   "resources": {
+    "routeLabel": "Available Resources",
     "num": "01.5",
     "titleEn": "Available Resources",
     "titleZh": "可用資源",
@@ -153,6 +158,7 @@ export const survivalAssessmentNodes = {
     "principle": "資源的價值不是固定的。它取決於當前威脅、距離、品質、取得成本與使用後的副作用。"
   },
   "priority": {
+    "routeLabel": "Priority Assessment",
     "num": "01.6",
     "titleEn": "Priority Assessment",
     "titleZh": "判斷目前最大威脅",
@@ -250,4 +256,25 @@ export const survivalPageData = {
   }
 };
 
-ContentCatalog.register("survival-skills", { meta: survivalPageData, sections: { "situation-assessment": { title: "Situation Assessment", titleZh: "情境評估", data: survivalPageData.category, entries: survivalAssessmentNodes, order: ["threats", "body", "environment", "location", "resources", "priority"] } } });
+function validateSurvivalSection(section, slug) {
+  const data = section.data;
+  if (!data || !data.rootNode || !data.priorityNodeSlug || !Array.isArray(data.references) ||
+      !data.references.length || !data.disclaimer) {
+    throw new TypeError("Survival Skills section " + slug + " is incomplete");
+  }
+  if (data.references.some((item) => !String(item.url || "").startsWith("https://") || !item.id || !item.title)) {
+    throw new TypeError("Survival Skills section " + slug + " contains an invalid reference");
+  }
+}
+
+function validateSurvivalEntry(entry, slug) {
+  if (!entry.num || !entry.titleEn || !entry.titleZh || !entry.introEn ||
+      !Array.isArray(entry.sections) || !entry.sections.length || !entry.principle) {
+    throw new TypeError("Survival Skills entry " + slug + " is incomplete");
+  }
+  if (entry.sections.some((section) => !section.title || (section.items && !Array.isArray(section.items)))) {
+    throw new TypeError("Survival Skills entry " + slug + " has an invalid content section");
+  }
+}
+
+ContentCatalog.register("survival-skills", { meta: survivalPageData, sections: { "situation-assessment": { routeLabel: "Situation Assessment", title: "Situation Assessment", titleZh: "情境評估", data: survivalPageData.category, entries: survivalAssessmentNodes, order: ["threats", "body", "environment", "location", "resources", "priority"] } }, validateSection: validateSurvivalSection, validateSectionEntry: validateSurvivalEntry });

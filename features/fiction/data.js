@@ -4,6 +4,7 @@ import { ContentCatalog } from "../../shared/content-registry.js";
 
 export const fictionEntries = {
   "unreachable-sincerity": {
+    "routeLabel": "無法觸及的真心",
     "title": "無法觸及的真心",
     "titleEn": "Unreachable Sincerity", "status": "Completed", "start": "Mar 2022", "completion": "Jun 2022", "writingTime": "4 Months", "ariaLabel": "無法觸及的真心, completed",
     "subtitle": "Unreachable Sincerity",
@@ -41,12 +42,14 @@ export const fictionEntries = {
     }
   },
   "interference-of-fate-and-time": {
+    "routeLabel": "時空干涉",
     "title": "時空干涉",
     "titleEn": "Interference of Fate and Time", "status": "Unfinished", "start": "Jun 2022", "completion": "—", "writingTime": "—", "ariaLabel": "時空干涉, unfinished",
     "subtitle": "Interference of Fate and Time",
     "period": "Jun 2022"
   },
   "universe-no-99": {
+    "routeLabel": "九十九號宇宙",
     "title": "九十九號宇宙",
     "titleEn": "Universe No. 99", "status": "Unfinished", "start": "—", "completion": "—", "writingTime": "—", "ariaLabel": "九十九號宇宙, unfinished",
     "subtitle": "Universe No. 99",
@@ -68,4 +71,19 @@ export const fictionPageData = {
   "detailPurpose": "Purpose: Just for fun."
 };
 
-ContentCatalog.register("fiction", { meta: fictionPageData, entries: fictionEntries, order: ["unreachable-sincerity", "interference-of-fate-and-time", "universe-no-99"] });
+function validateFictionEntry(entry, slug) {
+  for (const key of ["title", "titleEn", "subtitle", "status", "period"]) {
+    if (typeof entry[key] !== "string" || !entry[key].trim()) throw new TypeError("Fiction " + slug + " requires " + key);
+  }
+  if (entry.detail) {
+    const detail = entry.detail;
+    if (!detail.cover || !detail.wordCount || !detail.synopsis || !Array.isArray(detail.genres) || !Array.isArray(detail.characters)) {
+      throw new TypeError("Fiction " + slug + " has an incomplete detail record");
+    }
+    if (detail.characters.some((person) => !person.name || !person.meta || !person.text)) {
+      throw new TypeError("Fiction " + slug + " contains an incomplete character record");
+    }
+  }
+}
+
+ContentCatalog.register("fiction", { meta: fictionPageData, entries: fictionEntries, order: ["unreachable-sincerity", "interference-of-fate-and-time", "universe-no-99"], validateEntry: validateFictionEntry });

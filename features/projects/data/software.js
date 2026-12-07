@@ -5,6 +5,7 @@ import { ContentCatalog } from "../../../shared/content-registry.js";
 export const softwareEntries = {
   "ledgertrail":
   {
+    "routeLabel": "LedgerTrail",
     "name": "LedgerTrail",
     "descriptionEn": "An accounting systems project about making financial decisions understandable and traceable.",
     "descriptionZh": "帳跡是我從會計背景出發的資訊系統專案。我關心的不只是如何產生分錄，而是人如何理解數字的依據、檢查處理過程，並在出錯時保留可追溯的更正。",
@@ -109,7 +110,14 @@ export const softwareEntries = {
   }
 };
 
-ContentCatalog.register("software", { meta: {
-  "introEn": "Software projects exploring accounting, information systems, and traceable decisions.",
-  "introZh": "記錄從會計與資訊系統問題出發的專案與思考。"
-}, entries: softwareEntries, order: ["ledgertrail"] });
+function validateSoftwareEntry(entry, slug) {
+  if (!entry.name || !entry.descriptionEn || !entry.descriptionZh || !entry.status ||
+      !entry.start || !entry.technology || !String(entry.github || "").startsWith("https://")) {
+    throw new TypeError("Software project " + slug + " is incomplete or has an invalid source URL");
+  }
+  if (entry.technologyGroups && entry.technologyGroups.some((item) => !item.label || !item.value)) {
+    throw new TypeError("Software project " + slug + " has an invalid technology group");
+  }
+}
+
+ContentCatalog.register("software", { meta: { introEn: "Software projects exploring accounting, information systems, and traceable decisions.", introZh: "記錄從會計與資訊系統問題出發的專案與思考。" }, entries: softwareEntries, order: ["ledgertrail"], validateEntry: validateSoftwareEntry });

@@ -13,6 +13,7 @@ export const cognitionThemeOrder = [
 
 export const cognitionThemes = {
   "personality-destiny": {
+    "routeLabel": "個性即命運",
     "title": "個性即命運",
     "subtitle": "Personality as Destiny",
     "type": "theory",
@@ -41,6 +42,7 @@ export const cognitionThemes = {
     }
   },
   "worldview": {
+    "routeLabel": "世界觀角度",
     "title": "世界觀角度",
     "subtitle": "Worldview & Metaphysics",
     "type": "reflection",
@@ -61,6 +63,7 @@ export const cognitionThemes = {
     ]
   },
   "emotion-reason": {
+    "routeLabel": "情緒與理性的運作",
     "title": "情緒與理性的運作",
     "subtitle": "Emotion & Reason",
     "type": "reflection",
@@ -81,6 +84,7 @@ export const cognitionThemes = {
     ]
   },
   "meaning-freedom": {
+    "routeLabel": "存在意義與自由",
     "title": "存在意義與自由",
     "subtitle": "Meaning & Freedom",
     "type": "reflection",
@@ -97,6 +101,7 @@ export const cognitionThemes = {
     ]
   },
   "self-integration": {
+    "routeLabel": "自我整合與幸福",
     "title": "自我整合與幸福",
     "subtitle": "Self-Integration & Contentment",
     "type": "reflection",
@@ -121,6 +126,7 @@ export const cognitionThemes = {
     ]
   },
   "human-ethics": {
+    "routeLabel": "人性、倫理與人際邊界",
     "title": "人性、倫理與人際邊界",
     "subtitle": "Human Nature, Ethics & Boundaries",
     "type": "reflection",
@@ -146,4 +152,22 @@ export const cognitionPageData = {
   "archiveTitle": "Reflection archive"
 };
 
-ContentCatalog.register("cognition", { meta: cognitionPageData, entries: cognitionThemes, order: cognitionThemeOrder });
+function validateCognitionEntry(entry, slug) {
+  if (!entry.title || !entry.subtitle || !entry.summary) throw new TypeError("Cognition " + slug + " requires title, subtitle and summary");
+  if (entry.type === "theory") {
+    const theory = entry.theory;
+    if (!theory || !theory.thesis || !theory.copy || !theory.changeTitle || !theory.change ||
+        !Array.isArray(theory.chain) || !Array.isArray(theory.steps)) {
+      throw new TypeError("Cognition theory " + slug + " is incomplete");
+    }
+  } else if (entry.type === "reflection") {
+    if (!Array.isArray(entry.reflections) || !entry.reflections.length ||
+        entry.reflections.some((item) => !item.title || !item.thought)) {
+      throw new TypeError("Cognition reflection " + slug + " is incomplete");
+    }
+  } else {
+    throw new TypeError("Cognition " + slug + " has an unsupported content type");
+  }
+}
+
+ContentCatalog.register("cognition", { meta: cognitionPageData, entries: cognitionThemes, order: cognitionThemeOrder, validateEntry: validateCognitionEntry });
