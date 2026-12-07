@@ -17,7 +17,7 @@ function renderCognitionIndex(){
     const card=document.createElement("button");
     card.type="button";
     card.className="cognition-theme-card"+(isTheory?" developing":"");
-    card.dataset.slug = slug;
+    card.dataset.slug = theme.slug;
     const top=document.createElement("div");
     top.className="cognition-card-top";
     top.append(makeText("span","cognition-card-type",isTheory?"Developing theory":"Reflection theme"),makeText("span","cognition-card-count",isTheory?"Ongoing":String(theme.reflections.length).padStart(2,"0")+" reflections"));
