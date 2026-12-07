@@ -1,3 +1,10 @@
+import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
+import "../../data/games.js";
+import "../../data/software.js";
+import { PageRegistry } from "../page-registry.js";
+import { AppState } from "../state.js";
+import { activateView, byId, makeText } from "../dom.js";
+
 /* Generic project-collection page rendering. */
 function renderCategoryPage(categorySlug) {
   const category = CategoryRegistry.get(categorySlug);
@@ -72,7 +79,7 @@ PageRegistry.register("category", (route) => {
     return PageRegistry.render({ type: "ability" });
   }
 
-  currentCategory = category.title;
+  AppState.currentCategory = category.title;
   activateView("categoryPage");
   document.title = category.title + " — KeeCharlotte";
 });

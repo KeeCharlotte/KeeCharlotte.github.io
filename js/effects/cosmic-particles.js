@@ -1,7 +1,6 @@
-(() => {
+export function initCosmicParticles() {
   "use strict";
-
-  const canvas = document.getElementById("cosmicParticles");
+const canvas = document.getElementById("cosmicParticles");
   if (!canvas) return;
 
   const context = canvas.getContext("2d", { alpha: true, desynchronized: true });
@@ -492,4 +491,4 @@
   }
 
   attachToActiveView();
-})();
+}

@@ -1,3 +1,6 @@
+import { PageRegistry } from "../page-registry.js";
+import { activateView } from "../dom.js";
+
 /* Site-level pages that do not belong to an Ability category. */
 PageRegistry.register("home", () => {
   activateView("portalPage");

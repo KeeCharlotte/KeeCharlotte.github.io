@@ -1,7 +1,6 @@
-(() => {
+export function initCardCursorLight() {
   "use strict";
-
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   if (!finePointer.matches) return;
 
   const cardSelector = [
@@ -88,4 +87,4 @@
   window.addEventListener("blur", clearActiveSurface);
   window.addEventListener("hashchange", clearActiveSurface);
   window.addEventListener("pointerleave", clearActiveSurface, { passive: true });
-})();
+}

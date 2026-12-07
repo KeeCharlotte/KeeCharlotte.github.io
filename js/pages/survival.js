@@ -1,3 +1,9 @@
+import { survivalAssessmentNodes, survivalPageData } from "../../data/survival-skills.js";
+import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
+import { PageRegistry } from "../page-registry.js";
+import { AppState } from "../state.js";
+import { activateView, byId, makeText, escapeHtml } from "../dom.js";
+
 /* Survival Skills page rendering. */
 
 function renderSurvivalDetail(slug){
@@ -106,7 +112,7 @@ function renderSurvivalCategory(slug) {
 
 PageRegistry.register("survival-index", () => {
   const category = CategoryRegistry.get("survival-skills");
-  currentCategory = category.title;
+  AppState.currentCategory = category.title;
   renderSurvivalIndex();
   activateView("survivalPage");
   document.title = category.title + " — KeeCharlotte";
@@ -119,7 +125,7 @@ PageRegistry.register("survival-category", (route) => {
     return PageRegistry.render({ type: "survival-index" });
   }
 
-  currentCategory = category.title;
+  AppState.currentCategory = category.title;
   activateView("survivalCategoryPage");
   document.title = (section.title || section.titleEn) + " — " + category.title + " — KeeCharlotte";
 });
@@ -131,7 +137,7 @@ PageRegistry.register("survival-detail", (route) => {
     return PageRegistry.render({ type: "survival-category", sectionSlug: route.sectionSlug });
   }
 
-  currentCategory = category.title;
+  AppState.currentCategory = category.title;
   activateView("survivalDetailPage");
   document.title = entry.titleEn + " — " + category.title + " — KeeCharlotte";
 });
