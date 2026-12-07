@@ -1,7 +1,7 @@
-import "../../data/fiction.js";
-import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
-import { PageRegistry } from "../page-registry.js";
-import { activateView, byId, makeText, escapeHtml } from "../dom.js";
+import "./data.js";
+import { CategoryRegistry, ContentCatalog } from "../../shared/content-registry.js";
+import { PageRegistry } from "../../js/page-registry.js";
+import { activateView, byId, makeText, escapeHtml } from "../../shared/dom.js";
 
 /* Fiction page rendering. Content is supplied by data/fiction.js. */
 
