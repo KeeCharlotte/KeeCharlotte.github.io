@@ -15,8 +15,9 @@ function renderDisciplineIndex() {
       escapeHtml(item.context) + '</span><span class="period-arrow" aria-hidden="true">→</span></button>';
 
   }).join("");
+  const periodCount = periods.length + (periods.length === 1 ? " period" : " periods");
   byId("disciplineArchiveSummary").innerHTML =
-    '<span>' + escapeHtml(data.summary.count) + '</span><span>' +
+    '<span>' + escapeHtml(periodCount) + '</span><span>' +
     escapeHtml(data.summary.updated) + '</span>';
 
 }

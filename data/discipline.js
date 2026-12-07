@@ -7,7 +7,6 @@ const disciplinePageData = {
   "introZh": "這裡紀錄目前已實施的作息規劃。",
   "periodsTitle": "Practice Periods",
   "summary": {
-    "count": "1 period",
     "updated": "Last updated · Aug 2026"
   }
 };
