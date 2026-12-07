@@ -123,6 +123,118 @@ const routeChecks = runInContext("(() => { const cases = {" +
   "].every(Boolean); })()", routerContext);
 check("Router preserves legacy routes and invalid-route fallbacks", routeChecks === true);
 
+// Exercise history transitions with a deterministic browser-history double.
+const historyEntries = [{ hash: "#home", state: null }];
+let historyIndex = 0;
+const location = { hash: "#home" };
+const browserListeners = Object.create(null);
+const fakeHistory = {
+  scrollRestoration: "auto",
+  get state() {
+    return historyEntries[historyIndex]?.state ?? null;
+  },
+  replaceState(state, _title, url) {
+    const hash = String(url || location.hash || "#home");
+    historyEntries[historyIndex] = { hash, state };
+    location.hash = hash;
+  },
+  pushState(state, _title, url) {
+    const hash = String(url || location.hash || "#home");
+    historyEntries.splice(historyIndex + 1);
+    historyEntries.push({ hash, state });
+    historyIndex = historyEntries.length - 1;
+    location.hash = hash;
+  },
+  back() {
+    if (historyIndex <= 0) return;
+    historyIndex -= 1;
+    location.hash = historyEntries[historyIndex].hash;
+    browserListeners.popstate?.({});
+    browserListeners.hashchange?.({});
+  }
+};
+const fakeWindow = {
+  location,
+  history: fakeHistory,
+  addEventListener(type, listener) {
+    browserListeners[type] = listener;
+  }
+};
+const fakeDocument = {
+  activeElement: { id: "test-control" },
+  addEventListener() {}
+};
+const historyContext = createContext({
+  window: fakeWindow,
+  document: fakeDocument,
+  projects: {},
+  fictionWorks: {},
+  cognitionThemes: {},
+  survivalAssessmentNodes: {},
+  URLSearchParams
+});
+runInContext(routerSource, historyContext, { filename: "js/router.js history test" });
+const historyChecks = runInContext("(() => {" +
+  "const renders = [];" +
+  "const savedById = new Map();" +
+  "const lastVisit = new Map();" +
+  "let sectionCalls = 0;" +
+  "let sameRouteCalls = 0;" +
+  "function capture(persist) {" +
+    "const entry = Router.getCurrentEntry();" +
+    "if (!entry) return;" +
+    "const saved = { ...entry, x: 36, y: 144, focusId: 'test-control' };" +
+    "savedById.set(entry.id, saved);" +
+    "lastVisit.set(entry.route, saved);" +
+    "if (persist) Router.updateCurrentEntry({ x: saved.x, y: saved.y, focusId: saved.focusId });" +
+  "}" +
+  "Router.start({" +
+    "render(info, saved, initial) { renders.push({ route: info.route, savedY: saved?.y ?? null, initial }); }," +
+    "remember() { capture(true); }," +
+    "rememberPrevious() { capture(false); }," +
+    "getSaved(route) { return lastVisit.get(route); }," +
+    "getSavedById(id) { return savedById.get(id); }," +
+    "onSection(id) { sectionCalls += 1; return id === 'chapter'; }," +
+    "onSameRoute() { sameRouteCalls += 1; }" +
+  "});" +
+  "Router.navigate('#about');" +
+  "Router.navigate('#ability');" +
+  "const entriesBeforeSection = historyEntries.length;" +
+  "Router.navigate('#ability?section=chapter');" +
+  "const entriesAfterSection = historyEntries.length;" +
+  "Router.navigate('#ability');" +
+  "const entriesAfterRoot = historyEntries.length;" +
+  "Router.navigate('#about', true);" +
+  "const routeAfterBack = Router.getCurrentEntry().route;" +
+  "const parentRender = renders[renders.length - 1];" +
+  "location.hash = '#unknown';" +
+  "browserListeners.hashchange({});" +
+  "return {" +
+    "sectionDoesNotPush: entriesBeforeSection === entriesAfterSection," +
+    "sameRouteDoesNotPush: entriesAfterRoot === entriesBeforeSection," +
+    "backReturnsToParent: routeAfterBack === '#about' && historyIndex === 1," +
+    "backRestoresSavedPosition: parentRender.route === '#about' && parentRender.savedY === 144," +
+    "externalInvalidHashFallsBack: Router.getCurrentEntry().route === '#home' && location.hash === '#home'," +
+    "historyLengthStable: historyEntries.length === 3," +
+    "sectionCalls," +
+    "sameRouteCalls" +
+  "};" +
+"})()", historyContext);
+check(
+  "Section and same-route navigation replace rather than add history entries",
+  historyChecks.sectionDoesNotPush && historyChecks.sameRouteDoesNotPush &&
+    historyChecks.sectionCalls === 1 && historyChecks.sameRouteCalls === 1
+);
+check(
+  "Up navigation returns through browser history and restores the parent entry",
+  historyChecks.backReturnsToParent && historyChecks.backRestoresSavedPosition
+);
+check(
+  "External invalid hashes are normalized through the Router",
+  historyChecks.externalInvalidHashFallsBack && historyChecks.historyLengthStable
+);
+
+
 const activateViewSource = domSource.match(/function activateView\(id\)\s*\{[\s\S]*?\n\}/)?.[0] || "";
 check(
   "Route rendering does not mutate browser history",
