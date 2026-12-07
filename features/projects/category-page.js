@@ -1,8 +1,8 @@
-import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
-import "../../data/games.js";
-import "../../data/software.js";
-import { PageRegistry } from "../page-registry.js";
-import { activateView, byId, makeText } from "../dom.js";
+import { CategoryRegistry, ContentCatalog } from "../../shared/content-registry.js";
+import "./data/games.js";
+import "./data/software.js";
+import { PageRegistry } from "../../js/page-registry.js";
+import { activateView, byId, makeText } from "../../shared/dom.js";
 
 /* Generic project-collection page rendering. */
 function renderCategoryPage(categorySlug) {
@@ -31,7 +31,7 @@ function renderCategoryPage(categorySlug) {
 
   entries.forEach((project) => {
     const card = document.createElement("button");
-    card.className = "fiction-work project-work" + (project.status === "Completed" ? " completed" : "");
+    card.className = "project-work" + (project.status === "Completed" ? " completed" : "");
     card.type = "button";
     card.dataset.slug = project.slug;
 

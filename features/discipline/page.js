@@ -1,7 +1,7 @@
-import "../../data/discipline.js";
-import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
-import { PageRegistry } from "../page-registry.js";
-import { activateView, byId, escapeHtml } from "../dom.js";
+import "./data.js";
+import { CategoryRegistry, ContentCatalog } from "../../shared/content-registry.js";
+import { PageRegistry } from "../../js/page-registry.js";
+import { activateView, byId, escapeHtml } from "../../shared/dom.js";
 
 /* Discipline page rendering. */
 

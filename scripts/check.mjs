@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CategoryRegistry, ContentCatalog } from "../data/registry.js";
+import { CategoryRegistry, ContentCatalog } from "../shared/content-registry.js";
 import { RouteResolver } from "../js/route-resolver.js";
 import { PageRegistry } from "../js/page-registry.js";
 import { Router } from "../js/router.js";
@@ -11,22 +11,16 @@ import { PageTemplateLoader } from "../js/page-template-loader.js";
 import { Experience } from "../js/experience.js";
 import { initCosmicParticles } from "../js/effects/cosmic-particles.js";
 import { initCardCursorLight } from "../js/effects/card-cursor-light.js";
+import "../features/home/page.js";
+import "../features/about/page.js";
+import "../features/ability/page.js";
+import "../features/projects/page.js";
+import "../features/fiction/page.js";
+import "../features/cognition/page.js";
+import "../features/discipline/page.js";
+import "../features/survival-skills/page.js";
 
-import "../data/fiction.js";
-import "../data/survival-skills.js";
-import "../data/discipline.js";
-import "../data/cognition.js";
-import "../data/games.js";
-import "../data/software.js";
 
-import "../js/pages/site.js";
-import "../js/pages/ability.js";
-import "../js/pages/category.js";
-import "../js/pages/fiction.js";
-import "../js/pages/cognition.js";
-import "../js/pages/discipline.js";
-import "../js/pages/survival.js";
-import "../js/pages/project.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
@@ -59,23 +53,23 @@ function localImports(source) {
 
 const html = readText("index.html");
 const templateFiles = walkFiles("features").filter((path) => path.endsWith(".html")).sort();
-const cssFiles = walkFiles("css").filter((path) => path.endsWith(".css")).sort();
+const cssFiles = [...walkFiles("css"), ...walkFiles("features").filter((path) => path.endsWith(".css"))].sort();
 const templateMarkup = templateFiles.map(readText).join("\n");
 const allMarkup = html + "\n" + templateMarkup;
-const appJsFiles = [...walkFiles("js"), ...walkFiles("data")].filter((path) => path.endsWith(".js")).sort();
+const appJsFiles = [...walkFiles("js"), ...walkFiles("shared"), ...walkFiles("features")].filter((path) => path.endsWith(".js")).sort();
 
 const stylesheetPaths = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
   .map((match) => match[1].split("?")[0]);
 const expectedStylesheets = [
   "css/base.css",
-  "css/features/home.css",
-  "css/features/about.css",
-  "css/features/ability.css",
-  "css/features/projects.css",
-  "css/features/discipline.css",
-  "css/features/fiction.css",
-  "css/features/cognition.css",
-  "css/features/survival-skills.css",
+  "features/home/styles.css",
+  "features/about/styles.css",
+  "features/ability/styles.css",
+  "features/projects/styles.css",
+  "features/discipline/styles.css",
+  "features/fiction/styles.css",
+  "features/cognition/styles.css",
+  "features/survival-skills/styles.css",
   "css/experience/navigation.css",
   "css/experience/reading.css",
   "css/experience/responsive.css",
@@ -92,10 +86,12 @@ check("Every stylesheet declared by index.html exists", missingStylesheets.lengt
 check(
   "Feature styles are owned by their page modules rather than the old monoliths",
   !cssFiles.includes("css/site.css") && !cssFiles.includes("css/experience.css") &&
-    readText("css/features/fiction.css").includes("#fictionPage .fiction-work") &&
-    !readText("css/features/projects.css").includes("#fictionPage") &&
-    readText("css/features/projects.css").includes("#projectPage .project-overview") &&
-    !readText("css/features/fiction.css").includes("#projectPage")
+    readText("features/fiction/styles.css").includes("#fictionPage .fiction-work") &&
+    !readText("features/projects/styles.css").includes("#fictionPage") &&
+    readText("features/projects/styles.css").includes("#projectPage .project-overview") &&
+    !readText("features/fiction/styles.css").includes("#projectPage") &&
+    !readText("features/fiction/styles.css").includes(".project-work") &&
+    !readText("features/projects/styles.css").includes(".fiction-work")
 );
 
 check(
@@ -141,6 +137,28 @@ check(
   "Application modules do not depend on undeclared external packages",
   externalImports.length === 0,
   externalImports.join("; ")
+);
+
+const dependencyViolations = [];
+for (const path of appJsFiles) {
+  const source = readText(path);
+  for (const specifier of localImports(source)) {
+    if (!specifier.startsWith('.')) continue;
+    const targetPath = resolve(dirname(resolve(root,path)),specifier).slice(root.length + 1).replaceAll('\\\\','/');
+    if (path.startsWith('features/') && targetPath.startsWith('features/') && path.split('/')[1] !== targetPath.split('/')[1]) dependencyViolations.push(path + ' -> ' + targetPath);
+    if (path.startsWith('shared/') && !targetPath.startsWith('shared/')) dependencyViolations.push(path + ' -> ' + targetPath + ' (shared must remain independent)');
+    if (path.startsWith('js/') && targetPath.startsWith('features/') && path !== 'js/bootstrap.js') dependencyViolations.push(path + ' -> ' + targetPath + ' (only bootstrap composes features)');
+  }
+}
+check('Feature modules do not import another feature\'s private files', dependencyViolations.length === 0, dependencyViolations.join('; '));
+check('Shared modules remain independent from application and feature implementations',
+  walkFiles('shared').filter((path) => path.endsWith('.js')).every((path) =>
+    localImports(readText(path)).every((specifier) => {
+      if (!specifier.startsWith('.')) return false;
+      const targetPath = resolve(dirname(resolve(root,path)),specifier).slice(root.length + 1).replaceAll('\\\\','/');
+      return targetPath.startsWith('shared/');
+    })
+  )
 );
 
 const syntaxErrors = [];
@@ -299,8 +317,8 @@ check(
 check(
   "DOM helper functions are exported through an explicit shared module",
   html.includes('type="module"') &&
-    readText("js/dom.js").includes("export function activateView") &&
-    readText("js/dom.js").includes("export const byId")
+    readText("shared/dom.js").includes("export function activateView") &&
+    readText("shared/dom.js").includes("export const byId")
 );
 check(
   "Unused duplicate page-selection state has been removed",

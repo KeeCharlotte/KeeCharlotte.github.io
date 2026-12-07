@@ -1,12 +1,13 @@
 /* Application entry point: dependencies are declared by ES module imports. */
-import "./pages/site.js";
-import "./pages/ability.js";
-import "./pages/category.js";
-import "./pages/fiction.js";
-import "./pages/cognition.js";
-import "./pages/discipline.js";
-import "./pages/survival.js";
-import "./pages/project.js";
+import "../features/home/page.js";
+import "../features/about/page.js";
+import "../features/ability/page.js";
+import "../features/projects/page.js";
+import "../features/fiction/page.js";
+import "../features/cognition/page.js";
+import "../features/discipline/page.js";
+import "../features/survival-skills/page.js";
+
 
 import { PageRegistry } from "./page-registry.js";
 import { PageTemplateLoader } from "./page-template-loader.js";

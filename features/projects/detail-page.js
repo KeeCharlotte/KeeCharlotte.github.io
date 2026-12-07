@@ -1,8 +1,8 @@
-import "../../data/games.js";
-import "../../data/software.js";
-import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
-import { PageRegistry } from "../page-registry.js";
-import { activateView, byId, makeText, el } from "../dom.js";
+import "./data/games.js";
+import "./data/software.js";
+import { CategoryRegistry, ContentCatalog } from "../../shared/content-registry.js";
+import { PageRegistry } from "../../js/page-registry.js";
+import { activateView, byId, makeText, el } from "../../shared/dom.js";
 
 /* Project page rendering. This module owns project-specific DOM and presentation. */
 

@@ -1,7 +1,7 @@
-import "../../data/cognition.js";
-import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
-import { PageRegistry } from "../page-registry.js";
-import { activateView, byId, makeText, makeCognitionMultiline } from "../dom.js";
+import "./data.js";
+import { CategoryRegistry, ContentCatalog } from "../../shared/content-registry.js";
+import { PageRegistry } from "../../js/page-registry.js";
+import { activateView, byId, makeText, makeCognitionMultiline } from "../../shared/dom.js";
 
 /* Cognition page rendering. */
 

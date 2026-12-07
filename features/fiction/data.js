@@ -1,4 +1,4 @@
-import { ContentCatalog } from "./registry.js";
+import { ContentCatalog } from "../../shared/content-registry.js";
 
 /* Fiction category data. */
 

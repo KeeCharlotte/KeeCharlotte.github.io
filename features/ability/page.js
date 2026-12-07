@@ -1,6 +1,6 @@
-import { CategoryRegistry } from "../../data/registry.js";
-import { PageRegistry } from "../page-registry.js";
-import { activateView, byId, makeText } from "../dom.js";
+import { CategoryRegistry } from "../../shared/content-registry.js";
+import { PageRegistry } from "../../js/page-registry.js";
+import { activateView, byId, makeText } from "../../shared/dom.js";
 
 /* Ability directory rendering. Category definitions are owned by CategoryRegistry. */
 function renderAbilityIndex() {
