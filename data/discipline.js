@@ -1,25 +1,20 @@
 /* Discipline category data. */
 
-projects["Discipline"] = [];
-
 const disciplinePageData = {
   "eyebrow": "Ability · Discipline",
   "title": "Discipline",
   "introEn": "A record of the daily routine that has been put into practice.",
   "introZh": "這裡紀錄目前已實施的作息規劃。",
   "periodsTitle": "Practice Periods",
-  "periods": [
-    {
-      "slug": "2022-08-2022-11",
-      "date": "2022/08 — 2022/11",
-      "context": "High School · Second Year"
-    }
-  ],
   "summary": {
     "count": "1 period",
     "updated": "Last updated · Aug 2026"
-  },
-  "detail": {
+  }
+};
+
+
+const disciplineEntries = {
+  "2022-08-2022-11": { date: "2022/08 — 2022/11", context: "High School · Second Year", detail: {
     "purpose": "Purpose: Just for fun.",
     "period": "Period · Aug 2022 — Nov 2022",
     "title": "High School · Second Year",
@@ -88,5 +83,7 @@ const disciplinePageData = {
         "Period · 2022/08 ~ 2022/11"
       ]
     }
-  }
+  } }
 };
+
+ContentCatalog.register("discipline", { meta: disciplinePageData, entries: disciplineEntries, order: ["2022-08-2022-11"] });

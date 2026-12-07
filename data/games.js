@@ -1,6 +1,7 @@
 /* Games category data. */
 
-projects["Games"] = [
+const gameEntries = {
+  "civilization-rebuilt":
   {
     "name": "Civilization Rebuilt",
     "descriptionEn": "A game project about the gap between knowing how civilization works and making it work with your own hands.",
@@ -69,9 +70,9 @@ projects["Games"] = [
     },
     "sourceLabel": "Explore the project · 深入了解專案"
   }
-];
+};
 
-categoryMeta["Games"] = {
+ContentCatalog.register("games", { meta: {
   "introEn": "Game projects exploring observation, materials, and the choices behind play.",
   "introZh": "記錄遊戲創作中的問題、理念與設計取捨。"
-};
+}, entries: gameEntries, order: ["civilization-rebuilt"] });

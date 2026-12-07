@@ -1,21 +1,18 @@
-/* Generic category index rendering. Page-specific project cards are assembled here. */
+/* Generic project-collection page rendering. */
+function renderCategoryPage(categorySlug) {
+  const category = CategoryRegistry.get(categorySlug);
+  if (!category) return false;
 
-function renderCategoryPage(category) {
-  byId("categoryEyebrow").textContent = "Ability · " + category;
-  byId("categoryTitle").textContent = category;
-
-  const meta = categoryMeta[category] || {
-    introEn: "A record of projects in this category.",
-    introZh: "這裡紀錄此分類目前的專案。"
-  };
-  byId("categoryIntroEn").textContent = meta.introEn;
-  byId("categoryIntroZh").textContent = meta.introZh;
+  byId("categoryEyebrow").textContent = "Ability · " + category.title;
+  byId("categoryTitle").textContent = category.title;
+  const meta = ContentCatalog.getMeta(category.slug) || {};
+  byId("categoryIntroEn").textContent = meta.introEn || "A record of projects in this category.";
+  byId("categoryIntroZh").textContent = meta.introZh || "這裡紀錄此分類目前的專案。";
 
   const list = byId("projectList");
-  const categoryProjects = projects[category] || [];
+  const entries = ContentCatalog.listEntries(category.slug);
   list.replaceChildren();
-
-  if (!categoryProjects.length) {
+  if (!entries.length) {
     const empty = document.createElement("section");
     empty.className = "empty-card";
     empty.append(
@@ -23,14 +20,14 @@ function renderCategoryPage(category) {
       makeText("p", "", "This section is currently empty. More works will be added in the future")
     );
     list.appendChild(empty);
-    return;
+    return true;
   }
 
-  categoryProjects.forEach((project, index) => {
+  entries.forEach((project) => {
     const card = document.createElement("button");
     card.className = "fiction-work project-work" + (project.status === "Completed" ? " completed" : "");
     card.type = "button";
-    card.dataset.index = String(index);
+    card.dataset.slug = project.slug;
 
     const heading = document.createElement("span");
     heading.className = "project-work-heading";
@@ -59,7 +56,6 @@ function renderCategoryPage(category) {
       makeText("span", "fiction-meta-label", "Start"),
       makeText("span", "fiction-meta-value", project.start || "—")
     );
-
     const status = makeText("span", "fiction-status", project.status || "");
     const metaGroup = document.createElement("span");
     metaGroup.className = "project-meta";
@@ -67,4 +63,5 @@ function renderCategoryPage(category) {
     card.append(heading, description, metaGroup);
     list.appendChild(card);
   });
+  return true;
 }

@@ -1,13 +1,14 @@
 /* Discipline page rendering. */
 
 function renderDisciplineIndex() {
-  const data = disciplinePageData;
+  const data = ContentCatalog.getMeta("discipline");
+  const periods = ContentCatalog.listEntries("discipline");
   byId("disciplinePageEyebrow").textContent = data.eyebrow;
   byId("disciplinePageTitle").textContent = data.title;
   byId("disciplineIntroEn").textContent = data.introEn;
   byId("disciplineIntroZh").textContent = data.introZh;
   byId("practicePeriodsTitle").textContent = data.periodsTitle;
-  byId("disciplinePeriodList").innerHTML = data.periods.map(function (item) {
+  byId("disciplinePeriodList").innerHTML = periods.map(function (item) {
     return '<button class="period-item" type="button" data-slug=\"' +
       escapeHtml(item.slug) + '\"><span class="period-date">' +
       escapeHtml(item.date) + '</span><span class="period-context">' +
@@ -21,10 +22,8 @@ function renderDisciplineIndex() {
 }
 
 function renderDisciplinePeriod(slug) {
-  const data = disciplinePageData.periods.some(function (item) {
-    return item.slug === slug;
-
-  }) ? disciplinePageData.detail : null;
+  const period = ContentCatalog.getEntry("discipline", slug);
+  const data = period?.detail || null;
   if (!data) return false;
   const routine = data.routine.map(function (item) {
     return '<div class="routine-row"><div class="routine-time">' +

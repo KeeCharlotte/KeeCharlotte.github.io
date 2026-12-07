@@ -110,32 +110,38 @@ function renderFictionDetail(work) {
 }
 
 function renderFictionIndex() {
-  const data = fictionPageData;
+  const data = ContentCatalog.getMeta("fiction");
+  const entries = ContentCatalog.listEntries("fiction");
   byId("fictionPageEyebrow").textContent = data.eyebrow;
   byId("fictionPageTitle").textContent = data.title;
   byId("fictionIntroEn").textContent = data.introEn;
   byId("fictionIntroZh").textContent = data.introZh;
   byId("fictionWorksTitle").textContent = data.worksTitle;
-  byId("fictionWorksList").innerHTML = data.works.map(function (work) {
-    const completed = work.status === "Completed";
-    const meta = work.meta.map(function (item) {
-      return '<span class="fiction-meta-item"><span class="fiction-meta-label">' +
-        escapeHtml(item.label) + '</span><span class="fiction-meta-value">' +
-        escapeHtml(item.value) + '</span></span>';
 
-    }).join("");
+  byId("fictionWorksList").innerHTML = entries.map((work) => {
+    const completed = work.status === "Completed";
+    const meta = [
+      { label: "Start", value: work.start || "—" },
+      { label: "Completion", value: work.completion || "—" },
+      { label: "Writing Time", value: work.writingTime || "—" }
+    ].map((item) =>
+      '<span class="fiction-meta-item"><span class="fiction-meta-label">' +
+      escapeHtml(item.label) + '</span><span class="fiction-meta-value">' +
+      escapeHtml(item.value) + '</span></span>'
+    ).join("");
+
     return '<button class="fiction-work' + (completed ? " completed" : "") +
-      '" type="button" data-slug=\"' + escapeHtml(work.slug) +
-      '\" aria-label="' + escapeHtml(work.ariaLabel) + '">' +
+      '" type="button" data-slug="' + escapeHtml(work.slug) +
+      '" aria-label="' + escapeHtml(work.ariaLabel || (work.title + ", " + work.status)) + '">' +
       '<span class="fiction-title"><span class="fiction-work-title">' +
       escapeHtml(work.title) + '</span><span class="fiction-title-en">' +
-      escapeHtml(work.titleEn) + '</span></span><span class="fiction-meta">' +
-      meta + '</span><span class="fiction-status">' +
-      escapeHtml(work.status) + '</span></button>';
-
+      escapeHtml(work.titleEn || work.subtitle || "") +
+      '</span></span><span class="fiction-meta">' + meta +
+      '</span><span class="fiction-status">' + escapeHtml(work.status || "") +
+      '</span></button>';
   }).join("");
-  byId("fictionArchiveSummary").innerHTML =
-    '<span>' + escapeHtml(data.summary.count) + '</span><span>' +
-    escapeHtml(data.summary.updated) + '</span>';
 
+  byId("fictionArchiveSummary").innerHTML =
+    '<span>' + escapeHtml(data.summary.count || (entries.length + " works")) +
+    '</span><span>' + escapeHtml(data.summary.updated || "") + '</span>';
 }

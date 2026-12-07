@@ -45,16 +45,7 @@
       mark.setAttribute('aria-hidden', 'true'); node.append(mark);
     }
   }
-  function flattenDirectory() {
-    const main = byId('abilityPage').querySelector('main');
-    const columns = [...main.querySelectorAll('.category-grid')].map(column => [...column.children]);
-    if (!columns.length) return;
-    const ordered = [];
-    for (let row = 0; row < Math.max(...columns.map(column => column.length)); row++) {
-      columns.forEach(column => { if (column[row]) ordered.push(column[row]); });
-    }
-    main.replaceChildren(...ordered); // Preserve the old desktop row order on every device.
-  }
+
   function prepareLinks(view, info) {
     view.querySelectorAll('button').forEach(button => {
       let route = '';
@@ -63,13 +54,9 @@
       if (button.dataset.route) route = button.dataset.route;
       else if (button.matches('.brand')) route = '#home';
       else if (button.matches('.back-link') && info.parent) { route = info.parent.route; up = true; }
-      else if (button.matches('.category')) route = '#ability/' + encodeURIComponent(button.querySelector('.category-title').textContent);
-      else if (button.matches('.project-work')) route = info.route + '/' + button.dataset.index;
-      else if (button.matches('.fiction-work') && slug) route = '#ability/Fiction/' + slug;
-      else if (button.matches('.cognition-theme-card') && slug) route = '#ability/Cognition/' + slug;
-      else if (button.matches('.period-item') && slug) route = '#ability/Discipline/' + slug;
-      else if (button.matches('.survival-major-node') && slug) route = '#ability/Survival%20Skills/' + slug;
-      else if (button.matches('.survival-subnode, .survival-priority-node') && slug) route = '#ability/Survival%20Skills/situation-assessment/' + slug;
+      else if (button.matches('.category') && button.dataset.categorySlug) route = '#ability/' + encodeURIComponent(button.dataset.categorySlug);
+      else if (button.matches('.project-work') && slug) route = info.route + '/' + encodeURIComponent(slug);
+      else if (button.matches('.fiction-work, .cognition-theme-card, .period-item, .survival-major-node, .survival-subnode, .survival-priority-node') && slug) route = info.route + '/' + encodeURIComponent(slug);
       if (route) toLink(button, route, up);
     });
     // A shared project view gets a new parent even after its button became a link.
@@ -264,7 +251,6 @@
     resizeTimer = setTimeout(updateTocVisibility, 120);
   });
 
-  flattenDirectory();
   Router.start({
     render,
     remember: focus => remember(true, focus),

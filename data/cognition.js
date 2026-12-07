@@ -1,17 +1,15 @@
 /* Cognition category data. */
 
-projects["Cognition"] = [];
-
-cognitionThemeOrder.push(...[
+const cognitionThemeOrder = [
   "personality-destiny",
   "worldview",
   "emotion-reason",
   "meaning-freedom",
   "self-integration",
   "human-ethics"
-]);
+];
 
-Object.assign(cognitionThemes, {
+const cognitionThemes = {
   "personality-destiny": {
     "title": "個性即命運",
     "subtitle": "Personality as Destiny",
@@ -136,7 +134,7 @@ Object.assign(cognitionThemes, {
       }
     ]
   }
-});
+};
 
 const cognitionPageData = {
   "eyebrow": "Ability · Cognition",
@@ -145,3 +143,5 @@ const cognitionPageData = {
   "introZh": "這裡紀錄對世界、情緒、意義、人性與選擇模式的思考。",
   "archiveTitle": "Reflection archive"
 };
+
+ContentCatalog.register("cognition", { meta: cognitionPageData, entries: cognitionThemes, order: cognitionThemeOrder });

@@ -1,16 +1,17 @@
 /* Cognition page rendering. */
 
 function renderCognitionIndex(){
-  byId("cognitionPageEyebrow").textContent=cognitionPageData.eyebrow;
-  byId("cognitionPageTitle").textContent=cognitionPageData.title;
-  byId("cognitionIntroEn").textContent=cognitionPageData.introEn;
-  byId("cognitionIntroZh").textContent=cognitionPageData.introZh;
-  byId("cognitionIndexTitle").textContent=cognitionPageData.archiveTitle;
+  const pageData = ContentCatalog.getMeta("cognition");
+  const themes = ContentCatalog.listEntries("cognition");
+  byId("cognitionPageEyebrow").textContent = pageData.eyebrow;
+  byId("cognitionPageTitle").textContent = pageData.title;
+  byId("cognitionIntroEn").textContent = pageData.introEn;
+  byId("cognitionIntroZh").textContent = pageData.introZh;
+  byId("cognitionIndexTitle").textContent = pageData.archiveTitle;
   const grid=document.getElementById("cognitionThemeGrid");
   grid.replaceChildren();
   let entries=0;
-  cognitionThemeOrder.forEach(slug=>{
-    const theme=cognitionThemes[slug];
+  themes.forEach((theme)=>{
     const isTheory=theme.type==="theory";
     entries+=isTheory?1:theme.reflections.length;
     const card=document.createElement("button");
@@ -27,7 +28,7 @@ function renderCognitionIndex(){
     card.append(top,title,subtitle,summary,arrow);
     grid.appendChild(card)
   });
-  document.getElementById("cognitionIndexSummary").textContent=cognitionThemeOrder.length+" themes · "+entries+" entries"
+  document.getElementById("cognitionIndexSummary").textContent=themes.length+" themes · "+entries+" entries"
 }
 
 function renderCognitionTheory(theme,target){

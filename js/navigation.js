@@ -1,178 +1,141 @@
-function showPortal(){
+function showPortal() {
   activateView("portalPage");
-  document.title="KeeCharlotte — Life Portfolio"
+  document.title = "KeeCharlotte — Life Portfolio";
 }
 
-function showAbility(){
+function showAbility() {
+  renderAbilityIndex();
   activateView("abilityPage");
-  document.title="Ability — KeeCharlotte"
+  document.title = "Ability — KeeCharlotte";
 }
 
-function showAbout(){
+function showAbout() {
   activateView("aboutPage");
-  document.title="About me — KeeCharlotte"
+  document.title = "About me — KeeCharlotte";
 }
 
-function showCognition(){
-  currentCategory="Cognition";
-  currentCognitionTheme="";
+function showCognition() {
+  const category = CategoryRegistry.get("cognition");
+  currentCategory = category.title;
+  currentCognitionTheme = "";
   renderCognitionIndex();
   activateView("cognitionPage");
-  document.title="Cognition — KeeCharlotte"
+  document.title = category.title + " — KeeCharlotte";
 }
 
-function openCognitionTheme(slug){
-  const theme=cognitionThemes[slug];
-  if(!theme){
-    showCognition();
-    return
-  }
-  currentCategory="Cognition";
-  currentCognitionTheme=slug;
+function openCognitionTheme(slug) {
+  const category = CategoryRegistry.get("cognition");
+  const theme = ContentCatalog.getEntry(category.slug, slug);
+  if (!theme) return showCognition();
+  currentCategory = category.title;
+  currentCognitionTheme = slug;
   renderCognitionTheme(theme);
   activateView("cognitionDetailPage");
-  document.title=theme.title+" — Cognition — KeeCharlotte"
+  document.title = theme.title + " — " + category.title + " — KeeCharlotte";
 }
 
-function showFiction(){
-  currentCategory="Fiction";
-  currentFictionWork="";
+function showFiction() {
+  const category = CategoryRegistry.get("fiction");
+  currentCategory = category.title;
+  currentFictionWork = "";
   renderFictionIndex();
   activateView("fictionPage");
-  document.title="Fiction — KeeCharlotte"
+  document.title = category.title + " — KeeCharlotte";
 }
 
-function openFictionWork(slug){
-  const work = fictionWorks[slug];
-  if (!work) {
-    showFiction();
-    return;
-  }
-  currentCategory = "Fiction";
+function openFictionWork(slug) {
+  const category = CategoryRegistry.get("fiction");
+  const work = ContentCatalog.getEntry(category.slug, slug);
+  if (!work) return showFiction();
+  currentCategory = category.title;
   currentFictionWork = slug;
   renderFictionDetail(work);
   activateView("fictionDetailPage");
   document.title = work.title + " — KeeCharlotte";
 }
 
-function showDiscipline(){
-  currentCategory="Discipline";
+function showDiscipline() {
+  const category = CategoryRegistry.get("discipline");
+  currentCategory = category.title;
   renderDisciplineIndex();
   activateView("disciplinePage");
-  document.title="Discipline — KeeCharlotte"
+  document.title = category.title + " — KeeCharlotte";
 }
 
-function openDisciplinePeriod(slug="2022-08-2022-11"){
-  if(!renderDisciplinePeriod(slug)){
-    showDiscipline();
-    return
-  }
-  currentCategory="Discipline";
+function openDisciplinePeriod(slug) {
+  const category = CategoryRegistry.get("discipline");
+  const period = ContentCatalog.getEntry(category.slug, slug);
+  if (!period || !renderDisciplinePeriod(slug)) return showDiscipline();
+  currentCategory = category.title;
   activateView("disciplinePeriodPage");
-  document.title="High School · Second Year — KeeCharlotte"
+  document.title = period.detail.title + " — KeeCharlotte";
 }
 
-function openCategory(category){
-  currentCategory = category;
-  if (category === "Fiction") return showFiction();
-  if (category === "Discipline") return showDiscipline();
-  if (category === "Cognition") return showCognition();
-  if (category === "Survival Skills") return showSurvival();
-
-  renderCategoryPage(category);
+function openCategory(categorySlug) {
+  const category = CategoryRegistry.get(categorySlug);
+  if (!category) return showAbility();
+  currentCategory = category.title;
+  renderCategoryPage(category.slug);
   activateView("categoryPage");
-  document.title = category + " — KeeCharlotte";
+  document.title = category.title + " — KeeCharlotte";
 }
 
-function openProject(category,index){
-  const project = projects[category]?.[index];
-  if (!project) {
-    openCategory(category);
-    return;
-  }
-  currentCategory = category;
-  renderProjectPage(project, category);
+function openProject(categorySlug, entrySlug) {
+  const category = CategoryRegistry.get(categorySlug);
+  const project = category && ContentCatalog.getEntry(category.slug, entrySlug);
+  if (!category || !project) return openCategory(categorySlug);
+  currentCategory = category.title;
+  renderProjectPage(project, category.title);
   activateView("projectPage");
   document.title = project.name + " — KeeCharlotte";
 }
 
-function showSurvival(){
-  currentCategory="Survival Skills";
+function showSurvival() {
+  const category = CategoryRegistry.get("survival-skills");
+  currentCategory = category.title;
   renderSurvivalIndex();
   activateView("survivalPage");
-  document.title="Survival Skills — KeeCharlotte"
+  document.title = category.title + " — KeeCharlotte";
 }
 
-function openSurvivalCategory(slug="situation-assessment"){
-  if(slug!=="situation-assessment"||!renderSurvivalCategory(slug)){
-    showSurvival();
-    return
-  }
-  currentCategory="Survival Skills";
+function openSurvivalCategory(sectionSlug) {
+  const category = CategoryRegistry.get("survival-skills");
+  const section = ContentCatalog.getSection(category.slug, sectionSlug);
+  if (!section || !renderSurvivalCategory(sectionSlug)) return showSurvival();
+  currentCategory = category.title;
   activateView("survivalCategoryPage");
-  document.title="Situation Assessment — Survival Skills — KeeCharlotte"
+  document.title = (section.title || section.titleEn) + " — " + category.title + " — KeeCharlotte";
 }
 
-function openSurvivalDetail(slug){
-  if(!renderSurvivalDetail(slug)){
-    openSurvivalCategory("situation-assessment");
-    return
-  }
-  currentCategory="Survival Skills";
+function openSurvivalDetail(sectionSlug, entrySlug) {
+  const category = CategoryRegistry.get("survival-skills");
+  const entry = ContentCatalog.getSectionEntry(category.slug, sectionSlug, entrySlug);
+  if (!entry || !renderSurvivalDetail(sectionSlug, entrySlug)) return openSurvivalCategory(sectionSlug);
+  currentCategory = category.title;
   activateView("survivalDetailPage");
-  document.title=survivalAssessmentNodes[slug].titleEn+" — Survival Skills — KeeCharlotte"
+  document.title = entry.titleEn + " — " + category.title + " — KeeCharlotte";
 }
-
 
 /**
- * Page Controller: receives a normalized route descriptor from Router and
- * delegates rendering to the existing page renderers.
+ * Page Controller: receives normalized route descriptors.
+ * It does not parse URLs or inspect category-specific data stores.
  */
 function renderRoutePage(route) {
   switch (route.type) {
-    case "home":
-      showPortal();
-      break;
-    case "about":
-      showAbout();
-      break;
-    case "ability":
-      showAbility();
-      break;
-    case "fiction-index":
-      showFiction();
-      break;
-    case "fiction-detail":
-      openFictionWork(route.slug);
-      break;
-    case "discipline-index":
-      showDiscipline();
-      break;
-    case "discipline-detail":
-      openDisciplinePeriod(route.slug);
-      break;
-    case "cognition-index":
-      showCognition();
-      break;
-    case "cognition-detail":
-      openCognitionTheme(route.slug);
-      break;
-    case "survival-index":
-      showSurvival();
-      break;
-    case "survival-category":
-      openSurvivalCategory(route.slug);
-      break;
-    case "survival-detail":
-      openSurvivalDetail(route.detailSlug);
-      break;
-    case "category":
-      openCategory(route.category);
-      break;
-    case "project-detail":
-      openProject(route.category, route.index);
-      break;
-    default:
-      showPortal();
+    case "home": showPortal(); break;
+    case "about": showAbout(); break;
+    case "ability": showAbility(); break;
+    case "fiction-index": showFiction(); break;
+    case "fiction-detail": openFictionWork(route.entrySlug); break;
+    case "discipline-index": showDiscipline(); break;
+    case "discipline-detail": openDisciplinePeriod(route.entrySlug); break;
+    case "cognition-index": showCognition(); break;
+    case "cognition-detail": openCognitionTheme(route.entrySlug); break;
+    case "survival-index": showSurvival(); break;
+    case "survival-category": openSurvivalCategory(route.sectionSlug); break;
+    case "survival-detail": openSurvivalDetail(route.sectionSlug, route.entrySlug); break;
+    case "category": openCategory(route.categorySlug); break;
+    case "project-detail": openProject(route.categorySlug, route.entrySlug); break;
+    default: showPortal();
   }
 }

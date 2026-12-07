@@ -83,10 +83,10 @@ function renderSurvivalCategory(slug) {
   }).join("");
   const priorityHtml = priority
     ? '<button class="survival-priority-node" type="button" data-slug=\"' +
-      escapeHtml(priority[0]) + '\"><span class="survival-node-num">' +
-      escapeHtml(priority[1].num) + '</span><span class="survival-node-en">' +
-      escapeHtml(priority[1].titleEn) + '</span><span class="survival-node-zh">' +
-      escapeHtml(priority[1].titleZh) + '</span></button>'
+      escapeHtml(priority.slug) + '\"><span class="survival-node-num">' +
+      escapeHtml(priority.num) + '</span><span class="survival-node-en">' +
+      escapeHtml(priority.titleEn) + '</span><span class="survival-node-zh">' +
+      escapeHtml(priority.titleZh) + '</span></button>'
     : "";
   byId("survivalSubtree").innerHTML = rootHtml +
     '<div class="survival-tree-line" aria-hidden="true"></div>' +

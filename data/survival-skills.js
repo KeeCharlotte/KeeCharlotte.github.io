@@ -1,8 +1,6 @@
 /* Survival Skills category data. */
 
-projects["Survival Skills"] = [];
-
-Object.assign(survivalAssessmentNodes, {
+const survivalAssessmentNodes = {
   "threats": {
     "num": "01.1",
     "titleEn": "Immediate Threats",
@@ -181,7 +179,7 @@ Object.assign(survivalAssessmentNodes, {
     ],
     "principle": "沒有固定的『永遠先火、再水、再食物』順序。合理的第一步取決於當下哪一個問題最可能造成近期生命或能力損失，以及你能採取什麼代價最低且有效的行動。"
   }
-});
+};
 
 const survivalPageData = {
   "eyebrow": "Ability · Survival Skills",
@@ -249,3 +247,5 @@ const survivalPageData = {
     "disclaimer": "本區為學習紀錄，不取代合格急救或野外醫學訓練；涉及醫療與生存安全的內容會隨較新的高品質證據更新。"
   }
 };
+
+ContentCatalog.register("survival-skills", { meta: survivalPageData, sections: { "situation-assessment": { title: "Situation Assessment", titleZh: "情境評估", data: survivalPageData.category, entries: survivalAssessmentNodes, order: ["threats", "body", "environment", "location", "resources", "priority"] } } });

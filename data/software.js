@@ -1,6 +1,7 @@
 /* Software category data. */
 
-projects["Software"] = [
+const softwareEntries = {
+  "ledgertrail":
   {
     "name": "LedgerTrail",
     "descriptionEn": "An accounting systems project about making financial decisions understandable and traceable.",
@@ -104,9 +105,9 @@ projects["Software"] = [
     },
     "sourceLabel": "Explore the project · 深入了解專案"
   }
-];
+};
 
-categoryMeta["Software"] = {
+ContentCatalog.register("software", { meta: {
   "introEn": "Software projects exploring accounting, information systems, and traceable decisions.",
   "introZh": "記錄從會計與資訊系統問題出發的專案與思考。"
-};
+}, entries: softwareEntries, order: ["ledgertrail"] });

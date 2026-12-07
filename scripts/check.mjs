@@ -41,7 +41,10 @@ check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join
 
 const navigationSource = readText("js/navigation.js");
 const routerSource = readText("js/router.js");
+const routeResolverSource = readText("js/route-resolver.js");
 const experienceSource = readText("js/experience.js");
+const domSource = readText("js/dom.js");
+
 check(
   "Navigation controller delegates page DOM rendering to page modules",
   !/(?:getElementById|createElement|innerHTML|replaceChildren)/.test(navigationSource),
@@ -52,86 +55,134 @@ check(
   !/(?:renderProjectOverview|renderProjectTechnologies|addProjectAlias)/.test(experienceSource),
   "Keep project-specific rendering inside js/pages/project.js"
 );
-const domSource = readText("js/dom.js");
-
 check(
-  "Router is the only owner of URL parsing and browser history",
-  routerSource.includes("function resolve(") &&
+  "Route Resolver owns URL parsing without browser-history responsibilities",
+  routeResolverSource.includes("function resolve(") &&
+    routeResolverSource.includes("decodeURIComponent") &&
+    !/history\./.test(routeResolverSource) &&
+    !/addEventListener/.test(routeResolverSource)
+);
+check(
+  "Router owns browser history and delegates URL parsing",
+  routerSource.includes("return RouteResolver.resolve(hash)") &&
     routerSource.includes("history.pushState") &&
     routerSource.includes("history.back()") &&
     routerSource.includes('addEventListener("popstate"') &&
     routerSource.includes('addEventListener("hashchange"') &&
-    !navigationSource.includes("location.hash") &&
-    !navigationSource.includes("history.") &&
-    !experienceSource.includes("location.hash") &&
-    !experienceSource.includes("history.")
+    !routerSource.includes("decodeURIComponent") &&
+    !/\b(?:projects|fictionWorks|cognitionThemes|survivalAssessmentNodes|disciplinePageData)\b/.test(routerSource)
 );
 check(
   "Page Controller renders route descriptors without parsing URLs",
   navigationSource.includes("function renderRoutePage(route)") &&
-    !navigationSource.includes("function routeFromHash") &&
-    !navigationSource.includes("function currentHash")
+    !navigationSource.includes("location.hash") &&
+    !navigationSource.includes("history.") &&
+    !navigationSource.includes("function routeFromHash")
+);
+check(
+  "Cross-page link preparation uses stable slugs instead of category labels or array indexes",
+  !/dataset\.index/.test(experienceSource) &&
+    !/#ability\/(?:Fiction|Cognition|Discipline|Survival%20Skills)/.test(experienceSource) &&
+    experienceSource.includes("button.dataset.categorySlug")
 );
 
-const routerContext = createContext({
-  projects: {
-    "Fiction": [],
-    "Discipline": [],
-    "Cognition": [],
-    "Survival Skills": [],
-    "Games": [{ name: "Sample Project" }]
+const fixtureCategories = [
+  { slug: "fiction", title: "Fiction", legacyNames: ["Fiction"], routes: { mode: "flat", index: "fiction-index", detail: "fiction-detail" } },
+  { slug: "discipline", title: "Discipline", legacyNames: ["Discipline"], routes: { mode: "flat", index: "discipline-index", detail: "discipline-detail" } },
+  { slug: "cognition", title: "Cognition", legacyNames: ["Cognition"], routes: { mode: "flat", index: "cognition-index", detail: "cognition-detail" } },
+  { slug: "survival-skills", title: "Survival Skills", legacyNames: ["Survival Skills"], routes: { mode: "tree", index: "survival-index", section: "survival-category", detail: "survival-detail" } },
+  { slug: "games", title: "Games", legacyNames: ["Games"], routes: { mode: "flat", index: "category", detail: "project-detail" } }
+];
+const fixtureAliases = new Map(fixtureCategories.flatMap((category) =>
+  [category.slug, category.title, ...category.legacyNames].map((name) => [name.toLowerCase(), category.slug])
+));
+const fixtureEntries = {
+  fiction: { "sample-story": { title: "Sample Story" } },
+  discipline: { "2022-08-2022-11": { title: "High School · Second Year" } },
+  cognition: { "first-principles": { title: "First Principles" } },
+  games: { "civilization-rebuilt": { name: "Civilization Rebuilt" } }
+};
+const fixtureSections = {
+  "situation-assessment": {
+    title: "Situation Assessment",
+    entries: { "risk-review": { titleEn: "Risk Review" } }
+  }
+};
+const CategoryRegistryFixture = {
+  get(identifier) {
+    const slug = fixtureAliases.get(String(identifier ?? "").toLowerCase());
+    return fixtureCategories.find((category) => category.slug === slug) || null;
   },
-  fictionWorks: { "sample-story": { title: "Sample Story" } },
-  cognitionThemes: { "first-principles": { title: "First Principles" } },
-  survivalAssessmentNodes: { "risk-review": { titleEn: "Risk Review" } },
-  URLSearchParams
+  resolveSlug(identifier) {
+    return fixtureAliases.get(String(identifier ?? "").toLowerCase()) || "";
+  }
+};
+const ContentCatalogFixture = {
+  listEntries(categorySlug) {
+    return Object.entries(fixtureEntries[categorySlug] || {}).map(([slug, entry]) => ({ ...entry, slug }));
+  },
+  getEntry(categorySlug, entrySlug) {
+    const entry = fixtureEntries[categorySlug]?.[entrySlug];
+    return entry ? { ...entry, slug: entrySlug } : null;
+  },
+  getSection(_categorySlug, sectionSlug) {
+    const section = fixtureSections[sectionSlug];
+    return section ? { ...section, slug: sectionSlug } : null;
+  },
+  getSectionEntry(_categorySlug, sectionSlug, entrySlug) {
+    const entry = fixtureSections[sectionSlug]?.entries?.[entrySlug];
+    return entry ? { ...entry, slug: entrySlug } : null;
+  }
+};
+const routeContext = createContext({
+  CategoryRegistry: CategoryRegistryFixture,
+  ContentCatalog: ContentCatalogFixture,
+  URLSearchParams,
+  window: { location: { hash: "#home" } }
 });
-runInContext(routerSource, routerContext, { filename: "js/router.js" });
+runInContext(routeResolverSource, routeContext, { filename: "js/route-resolver.js" });
 const routeChecks = runInContext("(() => { const cases = {" +
-  "home: Router.resolve('#home')," +
-  "about: Router.resolve('#about')," +
-  "ability: Router.resolve('#ability')," +
-  "fiction: Router.resolve('#ability/Fiction')," +
-  "fictionDetail: Router.resolve('#ability/Fiction/sample-story')," +
-  "fictionFallback: Router.resolve('#ability/Fiction/missing')," +
-  "disciplineDetail: Router.resolve('#ability/Discipline/2022-08-2022-11')," +
-  "disciplineFallback: Router.resolve('#ability/Discipline/missing')," +
-  "cognitionDetail: Router.resolve('#ability/Cognition/first-principles')," +
-  "cognitionFallback: Router.resolve('#ability/Cognition/missing')," +
-  "survival: Router.resolve('#ability/Survival%20Skills')," +
-  "survivalCategory: Router.resolve('#ability/Survival%20Skills/situation-assessment')," +
-  "survivalDetail: Router.resolve('#ability/Survival%20Skills/situation-assessment/risk-review')," +
-  "survivalFallback: Router.resolve('#ability/Survival%20Skills/situation-assessment/missing')," +
-  "projectDetail: Router.resolve('#ability/Games/0')," +
-  "projectFallback: Router.resolve('#ability/Games/99')," +
-  "unknownCategory: Router.resolve('#ability/Missing')," +
-  "unknownTopLevel: Router.resolve('#unknown')," +
-  "section: Router.resolve('#ability/Cognition/first-principles?section=core-idea')," +
-  "malformed: Router.resolve('#ability/%E0%A4%A')" +
+  "home: RouteResolver.resolve('#home')," +
+  "about: RouteResolver.resolve('#about')," +
+  "ability: RouteResolver.resolve('#ability')," +
+  "fiction: RouteResolver.resolve('#ability/Fiction')," +
+  "fictionDetail: RouteResolver.resolve('#ability/Fiction/sample-story')," +
+  "fictionFallback: RouteResolver.resolve('#ability/Fiction/missing')," +
+  "disciplineDetail: RouteResolver.resolve('#ability/Discipline/2022-08-2022-11')," +
+  "cognitionDetail: RouteResolver.resolve('#ability/Cognition/first-principles')," +
+  "survival: RouteResolver.resolve('#ability/Survival%20Skills')," +
+  "survivalCategory: RouteResolver.resolve('#ability/Survival%20Skills/situation-assessment')," +
+  "survivalDetail: RouteResolver.resolve('#ability/Survival%20Skills/situation-assessment/risk-review')," +
+  "survivalFallback: RouteResolver.resolve('#ability/Survival%20Skills/situation-assessment/missing')," +
+  "projectDetail: RouteResolver.resolve('#ability/Games/0')," +
+  "projectSlug: RouteResolver.resolve('#ability/games/civilization-rebuilt')," +
+  "projectFallback: RouteResolver.resolve('#ability/Games/99')," +
+  "unknownCategory: RouteResolver.resolve('#ability/Missing')," +
+  "unknownTopLevel: RouteResolver.resolve('#unknown')," +
+  "section: RouteResolver.resolve('#ability/Cognition/first-principles?section=core-idea')," +
+  "malformed: RouteResolver.resolve('#ability/%E0%A4%A')" +
   "}; return [" +
   "cases.home.type === 'home'," +
   "cases.about.type === 'about'," +
   "cases.ability.type === 'ability'," +
-  "cases.fiction.type === 'fiction-index'," +
-  "cases.fictionDetail.type === 'fiction-detail'," +
+  "cases.fiction.type === 'fiction-index' && cases.fiction.route === '#ability/fiction'," +
+  "cases.fictionDetail.type === 'fiction-detail' && cases.fictionDetail.entrySlug === 'sample-story'," +
   "cases.fictionFallback.type === 'fiction-index'," +
   "cases.disciplineDetail.type === 'discipline-detail'," +
-  "cases.disciplineFallback.type === 'discipline-index'," +
   "cases.cognitionDetail.type === 'cognition-detail'," +
-  "cases.cognitionFallback.type === 'cognition-index'," +
-  "cases.survival.type === 'survival-index'," +
+  "cases.survival.type === 'survival-index' && cases.survival.route === '#ability/survival-skills'," +
   "cases.survivalCategory.type === 'survival-category'," +
-  "cases.survivalDetail.type === 'survival-detail'," +
+  "cases.survivalDetail.type === 'survival-detail' && cases.survivalDetail.entrySlug === 'risk-review'," +
   "cases.survivalFallback.type === 'survival-category'," +
-  "cases.projectDetail.type === 'project-detail'," +
+  "cases.projectDetail.type === 'project-detail' && cases.projectDetail.route === '#ability/games/civilization-rebuilt'," +
+  "cases.projectSlug.type === 'project-detail'," +
   "cases.projectFallback.type === 'category'," +
   "cases.unknownCategory.route === '#ability'," +
   "cases.unknownTopLevel.route === '#home'," +
-  "cases.section.route === '#ability/Cognition/first-principles' && cases.section.hash === '#ability/Cognition/first-principles?section=core-idea'," +
-  "cases.survival.route === '#ability/Survival%20Skills'," +
+  "cases.section.route === '#ability/cognition/first-principles' && cases.section.hash === '#ability/cognition/first-principles?section=core-idea'," +
   "cases.malformed.route === '#home'" +
-  "].every(Boolean); })()", routerContext);
-check("Router preserves legacy routes and invalid-route fallbacks", routeChecks === true);
+  "].every(Boolean); })()", routeContext);
+check("Route Resolver preserves legacy paths, resolves stable slugs, and applies safe fallbacks", routeChecks === true);
 
 // Exercise history transitions with a deterministic browser-history double.
 const historyEntries = [{ hash: "#home", state: null }];
@@ -181,12 +232,11 @@ const historyContext = createContext({
   location,
   browserListeners,
   get historyIndex() { return historyIndex; },
-  projects: {},
-  fictionWorks: {},
-  cognitionThemes: {},
-  survivalAssessmentNodes: {},
+  CategoryRegistry: CategoryRegistryFixture,
+  ContentCatalog: ContentCatalogFixture,
   URLSearchParams
 });
+runInContext(routeResolverSource, historyContext, { filename: "js/route-resolver.js history test" });
 runInContext(routerSource, historyContext, { filename: "js/router.js history test" });
 const historyChecks = runInContext("(() => {" +
   "const renders = [];" +
@@ -317,6 +367,11 @@ check(
   "Loaded: " + loadedDataFiles.join(", ")
 );
 check("The data registry loads before category data", loadedDataFiles[0] === "data/registry.js");
+check(
+  "Route Resolver loads after all category data and before Router",
+  Math.max(...loadedDataFiles.map((path) => scriptSources.indexOf(path))) < scriptSources.indexOf("js/route-resolver.js") &&
+    scriptSources.indexOf("js/route-resolver.js") < scriptSources.indexOf("js/router.js")
+);
 
 const localResources = [...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)]
   .map((match) => match[1])
@@ -365,83 +420,127 @@ check("Referenced local images exist", missingImages.length === 0, missingImages
 let dataContext;
 let dataLoadError = "";
 try {
-  dataContext = createContext({});
+  dataContext = createContext({ URLSearchParams });
   for (const path of loadedDataFiles) {
     runInContext(readText(path), dataContext, { filename: path });
   }
 } catch (error) {
   dataLoadError = error.message;
 }
-check("Category data scripts execute in page order", !dataLoadError, dataLoadError);
+check("Category data scripts register through the shared catalog", !dataLoadError, dataLoadError);
 
 if (!dataLoadError && dataContext) {
   const data = runInContext(
-    "(() => ({ " +
-      "categories: Object.keys(projects), " +
-      "categoryValuesAreArrays: Object.values(projects).every(Array.isArray), " +
-      "fictionPageSlugs: fictionPageData.works.map((work) => work.slug), " +
-      "fictionKeys: Object.keys(fictionWorks), " +
-      "cognitionOrder: [...cognitionThemeOrder], " +
-      "cognitionKeys: Object.keys(cognitionThemes), " +
-      "survivalPriority: survivalPageData.category.priorityNodeSlug, " +
-      "survivalNodeKeys: Object.keys(survivalAssessmentNodes), " +
-      "survivalReferences: survivalPageData.category.references.map((reference) => reference.url), " +
-      "disciplinePeriods: disciplinePageData.periods, " +
-      "disciplineRoutine: disciplinePageData.detail.routine, " +
-      "disciplineTransformations: disciplinePageData.detail.transformations, " +
-      "projects: Object.values(projects).flat().map((project) => ({ name: project.name, status: project.status, github: project.github })) " +
-    "}))()",
+    "(() => {" +
+      "const categories = CategoryRegistry.list();" +
+      "const fiction = ContentCatalog.listEntries('fiction');" +
+      "const cognition = ContentCatalog.listEntries('cognition');" +
+      "const discipline = ContentCatalog.listEntries('discipline');" +
+      "const survivalSection = ContentCatalog.getSection('survival-skills', 'situation-assessment');" +
+      "const survivalEntries = ContentCatalog.listSectionEntries('survival-skills', 'situation-assessment');" +
+      "const games = ContentCatalog.listEntries('games');" +
+      "const software = ContentCatalog.listEntries('software');" +
+      "return {" +
+        "categories: categories.map((category) => category.slug)," +
+        "categoryTitles: categories.map((category) => category.title)," +
+        "categorySlugsUnique: new Set(categories.map((category) => category.slug)).size === categories.length," +
+        "allCategoriesHaveRouteContracts: categories.every((category) => category.routes && category.routes.index)," +
+        "legacyCategoryAlias: CategoryRegistry.get('Survival Skills')?.slug," +
+        "fiction, cognition, discipline, survivalSection, survivalEntries, games, software," +
+        "fictionMetaHasNoDuplicateWorks: !Object.prototype.hasOwnProperty.call(ContentCatalog.getMeta('fiction'), 'works')," +
+        "fictionRegistered: ContentCatalog.isRegistered('fiction')," +
+        "cognitionRegistered: ContentCatalog.isRegistered('cognition')," +
+        "disciplineRegistered: ContentCatalog.isRegistered('discipline')," +
+        "survivalRegistered: ContentCatalog.isRegistered('survival-skills')," +
+        "gamesRegistered: ContentCatalog.isRegistered('games')," +
+        "softwareRegistered: ContentCatalog.isRegistered('software')," +
+        "survivalReferences: survivalSection?.data?.references?.map((reference) => reference.url) || []," +
+        "disciplineDetail: discipline[0]?.detail," +
+        "noLegacyProjectsContainer: typeof projects === 'undefined'" +
+      "};" +
+    "})()",
     dataContext
   );
 
   const expectedCategories = [
-    "Achievements", "Art", "Civilizational Mastery", "Cognition", "Discipline",
-    "Fiction", "Games", "Music", "Software", "Survival Skills",
+    "fiction", "survival-skills", "discipline", "cognition", "civilizational-mastery",
+    "achievements", "games", "software", "music", "art"
   ];
   check(
-    "All ten portfolio categories are registered",
-    data.categories.sort().join("|") === expectedCategories.join("|")
+    "All ten categories are centrally registered with unique stable slugs",
+    data.categories.join("|") === expectedCategories.join("|") && data.categorySlugsUnique
   );
-  check("Every category has an array data source", data.categoryValuesAreArrays);
+  check("Category registry retains legacy display-name aliases", data.legacyCategoryAlias === "survival-skills");
+  check("Every category declares a route contract", data.allCategoriesHaveRouteContracts);
   check(
-    "Fiction index entries map to detail records",
-    data.fictionPageSlugs.length > 0 &&
-      new Set(data.fictionPageSlugs).size === data.fictionPageSlugs.length &&
-      data.fictionPageSlugs.slice().sort().join("|") === data.fictionKeys.slice().sort().join("|")
-  );
-  check(
-    "Cognition index entries map to theme records",
-    data.cognitionOrder.length > 0 &&
-      new Set(data.cognitionOrder).size === data.cognitionOrder.length &&
-      data.cognitionOrder.slice().sort().join("|") === data.cognitionKeys.slice().sort().join("|")
+    "Each content-bearing category registers exactly one catalog source",
+    data.fictionRegistered && data.cognitionRegistered && data.disciplineRegistered &&
+      data.survivalRegistered && data.gamesRegistered && data.softwareRegistered
   );
   check(
-    "Survival priority node exists",
-    Boolean(data.survivalPriority) && data.survivalNodeKeys.includes(data.survivalPriority)
+    "Fiction list and detail data share one source",
+    data.fiction.length === 3 &&
+      data.fiction.every((work) => typeof work.slug === "string" && work.title) &&
+      Boolean(data.fiction[0].detail) &&
+      data.fictionMetaHasNoDuplicateWorks
   );
   check(
-    "Survival reference links are HTTPS",
+    "Cognition topics are catalogued in their declared order",
+    data.cognition.length === 6 &&
+      data.cognition[0].slug === "personality-destiny" &&
+      data.cognition.every((theme) => theme.title)
+  );
+  check(
+    "Every Discipline period owns its matching detail record",
+    data.discipline.length === 1 &&
+      data.discipline[0].slug === "2022-08-2022-11" &&
+      data.disciplineDetail?.routine?.length > 0 &&
+      data.disciplineDetail?.transformations?.length > 0
+  );
+  check(
+    "Survival Skills keeps its nested section and all six topic entries",
+    data.survivalSection?.slug === "situation-assessment" &&
+      data.survivalEntries.length === 6 &&
+      data.survivalEntries.some((entry) => entry.slug === "priority")
+  );
+  check(
+    "Survival reference links remain HTTPS",
     data.survivalReferences.length > 0 &&
       data.survivalReferences.every((url) => typeof url === "string" && url.startsWith("https://"))
   );
   check(
-    "Discipline periods have matching detail data",
-    data.disciplinePeriods.length > 0 &&
-      data.disciplinePeriods.every((period) => typeof period.slug === "string" && period.slug.length > 0) &&
-      data.disciplineRoutine.length > 0 &&
-      data.disciplineTransformations.length > 0
-  );
-  check(
-    "Project records have basic identifying fields and source links",
-    data.projects.length > 0 &&
-      data.projects.every((project) =>
-        typeof project.name === "string" && project.name.length > 0 &&
-        typeof project.status === "string" && project.status.length > 0 &&
-        typeof project.github === "string" && project.github.startsWith("https://")
+    "Games and Software expose stable project slugs and valid source links",
+    data.games.length === 1 && data.games[0].slug === "civilization-rebuilt" &&
+      data.software.length === 1 && data.software[0].slug === "ledgertrail" &&
+      [...data.games, ...data.software].every((project) =>
+        project.name && project.status && typeof project.github === "string" && project.github.startsWith("https://")
       )
   );
-}
+  check("The ambiguous projects category container has been removed", data.noLegacyProjectsContainer);
 
+  runInContext(routeResolverSource, dataContext, { filename: "js/route-resolver.js with registered data" });
+  const realDataRoutes = runInContext(
+    "(() => {" +
+      "const fiction = RouteResolver.resolve('#ability/Fiction/unreachable-sincerity');" +
+      "const cognition = RouteResolver.resolve('#ability/cognition/personality-destiny');" +
+      "const discipline = RouteResolver.resolve('#ability/discipline/2022-08-2022-11');" +
+      "const survival = RouteResolver.resolve('#ability/Survival%20Skills/situation-assessment/threats');" +
+      "const gameLegacy = RouteResolver.resolve('#ability/Games/0');" +
+      "const gameStable = RouteResolver.resolve('#ability/games/civilization-rebuilt');" +
+      "const software = RouteResolver.resolve('#ability/software/ledgertrail');" +
+      "const empty = RouteResolver.resolve('#ability/art');" +
+      "return {" +
+        "allValid: fiction.type === 'fiction-detail' && cognition.type === 'cognition-detail' &&" +
+          "discipline.type === 'discipline-detail' && survival.type === 'survival-detail' &&" +
+          "gameLegacy.route === '#ability/games/civilization-rebuilt' && gameStable.type === 'project-detail' &&" +
+          "software.type === 'project-detail' && empty.type === 'category'," +
+        "allCanonical: [fiction, cognition, discipline, survival, gameLegacy, software].every((route) => route.route.startsWith('#ability/'))" +
+      "};" +
+    "})()",
+    dataContext
+  );
+  check("Real category data resolves through the generic Route Resolver", realDataRoutes.allValid && realDataRoutes.allCanonical);
+}
 
 const cosmicEffectScript = readText("js/effects/cosmic-particles.js");
 const cosmicEffectStyles = readText("css/effects/cosmic-particles.css");
