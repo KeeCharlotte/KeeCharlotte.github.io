@@ -688,6 +688,7 @@ if (!dataLoadError && dataContext) {
       return { nodeType: 3, nodeValue: String(value) };
     }
   };
+  runInContext(readText("js/page-registry.js"), dataContext, { filename: "js/page-registry.js Cognition render test" });
   runInContext(domSource, dataContext, { filename: "js/dom.js Cognition render test" });
   runInContext(readText("js/pages/cognition.js"), dataContext, {
     filename: "js/pages/cognition.js render test"
