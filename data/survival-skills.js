@@ -1,6 +1,8 @@
+import { ContentCatalog } from "./registry.js";
+
 /* Survival Skills category data. */
 
-const survivalAssessmentNodes = {
+export const survivalAssessmentNodes = {
   "threats": {
     "num": "01.1",
     "titleEn": "Immediate Threats",
@@ -181,7 +183,7 @@ const survivalAssessmentNodes = {
   }
 };
 
-const survivalPageData = {
+export const survivalPageData = {
   "eyebrow": "Ability · Survival Skills",
   "title": "Survival Skills",
   "introEn": "A record of the wilderness survival knowledge I am currently learning.",

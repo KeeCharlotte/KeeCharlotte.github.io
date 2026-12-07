@@ -1,8 +1,10 @@
+import { RouteResolver } from "./route-resolver.js";
+
 /*
  * Central route resolver and browser-history coordinator.
  * Page rendering stays in navigation.js; reading and scroll UX stays in experience.js.
  */
-const Router = (() => {
+export const Router = (() => {
   "use strict";
 
   const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);

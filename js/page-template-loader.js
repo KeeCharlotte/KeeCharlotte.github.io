@@ -1,5 +1,5 @@
 /* Loads feature-owned HTML views before the router renders the initial route. */
-const PageTemplateLoader = (() => {
+export const PageTemplateLoader = (() => {
   "use strict";
 
   async function mount(templatePaths) {

@@ -1,6 +1,8 @@
+import { ContentCatalog } from "./registry.js";
+
 /* Software category data. */
 
-const softwareEntries = {
+export const softwareEntries = {
   "ledgertrail":
   {
     "name": "LedgerTrail",

@@ -1,3 +1,9 @@
+import "../../data/discipline.js";
+import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
+import { PageRegistry } from "../page-registry.js";
+import { AppState } from "../state.js";
+import { activateView, byId, escapeHtml } from "../dom.js";
+
 /* Discipline page rendering. */
 
 function renderDisciplineIndex() {
@@ -65,7 +71,7 @@ function renderDisciplinePeriod(slug) {
 
 PageRegistry.register("discipline-index", () => {
   const category = CategoryRegistry.get("discipline");
-  currentCategory = category.title;
+  AppState.currentCategory = category.title;
   renderDisciplineIndex();
   activateView("disciplinePage");
   document.title = category.title + " — KeeCharlotte";
@@ -78,7 +84,7 @@ PageRegistry.register("discipline-detail", (route) => {
     return PageRegistry.render({ type: "discipline-index" });
   }
 
-  currentCategory = category.title;
+  AppState.currentCategory = category.title;
   activateView("disciplinePeriodPage");
   document.title = period.detail.title + " — KeeCharlotte";
 });

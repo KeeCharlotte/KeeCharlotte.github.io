@@ -1,6 +1,10 @@
+import { Router } from "./router.js";
+import { renderRoutePage } from "./navigation.js";
+import { applyLanguageTags } from "./dom.js";
+
 /* A small navigation layer over the existing renderers. No framework or
    content fetch is required. Existing hashes remain valid. */
-const Experience = (() => {
+export const Experience = (() => {
   'use strict';
   // Life-portfolio introductions record purpose, choices and experience.
   // Implementation status and versioned evidence belong in the linked project repositories.
@@ -222,6 +226,10 @@ const Experience = (() => {
     }
   }
 
+  let listenersAttached = false;
+  function attachListeners() {
+    if (listenersAttached) return;
+    listenersAttached = true;
   document.addEventListener('click', event => {
     const a = event.target.closest('a');
     if (!a || event.defaultPrevented || event.button !== 0 || event.metaKey ||
@@ -251,7 +259,10 @@ const Experience = (() => {
     resizeTimer = setTimeout(updateTocVisibility, 120);
   });
 
+  }
+
   function start() {
+    attachListeners();
     Router.start({
     render,
     remember: focus => remember(true, focus),

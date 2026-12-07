@@ -1,6 +1,8 @@
+import { ContentCatalog } from "./registry.js";
+
 /* Discipline category data. */
 
-const disciplinePageData = {
+export const disciplinePageData = {
   "eyebrow": "Ability · Discipline",
   "title": "Discipline",
   "introEn": "A record of the daily routine that has been put into practice.",
@@ -12,7 +14,7 @@ const disciplinePageData = {
 };
 
 
-const disciplineEntries = {
+export const disciplineEntries = {
   "2022-08-2022-11": { date: "2022/08 — 2022/11", context: "High School · Second Year", detail: {
     "purpose": "Purpose: Just for fun.",
     "period": "Period · Aug 2022 — Nov 2022",

@@ -1,8 +1,10 @@
+import { CategoryRegistry, ContentCatalog } from "../data/registry.js";
+
 /*
  * Converts public hash URLs into normalized page descriptors.
  * This module knows category route contracts, never individual data structures.
  */
-const RouteResolver = (() => {
+export const RouteResolver = (() => {
   "use strict";
 
   const homeTrail = [{ route: "#home", label: "Home" }];

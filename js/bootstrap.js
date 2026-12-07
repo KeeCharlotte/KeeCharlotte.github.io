@@ -1,43 +1,37 @@
-/* Bootstrap the static portfolio after all feature templates are mounted. */
-(() => {
-  "use strict";
+/* Application entry point: dependencies are declared by ES module imports. */
+import "./pages/site.js";
+import "./pages/ability.js";
+import "./pages/category.js";
+import "./pages/fiction.js";
+import "./pages/cognition.js";
+import "./pages/discipline.js";
+import "./pages/survival.js";
+import "./pages/project.js";
 
-  function loadScript(path) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = path + "?v=20261207-feature-templates-1";
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("Unable to load optional effect: " + path));
-      document.body.appendChild(script);
-    });
-  }
+import { PageRegistry } from "./page-registry.js";
+import { PageTemplateLoader } from "./page-template-loader.js";
+import { Experience } from "./experience.js";
+import { initCosmicParticles } from "./effects/cosmic-particles.js";
+import { initCardCursorLight } from "./effects/card-cursor-light.js";
 
-  async function start() {
-    const status = document.getElementById("app-status");
-    try {
-      const result = await PageTemplateLoader.mount(PageRegistry.listTemplates());
-      Experience.start();
-      status?.remove();
+async function startApplication() {
+  const status = document.getElementById("app-status");
+  try {
+    const mounted = await PageTemplateLoader.mount(PageRegistry.listTemplates());
+    Experience.start();
+    status?.remove();
 
-      for (const effect of [
-        "js/effects/cosmic-particles.js",
-        "js/effects/card-cursor-light.js"
-      ]) {
-        try {
-          await loadScript(effect);
-        } catch (error) {
-          console.warn(error);
-        }
-      }
-      document.documentElement.dataset.pagesMounted = String(result.count);
-    } catch (error) {
-      console.error("[Portfolio bootstrap]", error);
-      if (status) {
-        status.setAttribute("role", "alert");
-        status.textContent = "The portfolio could not be loaded. Refresh the page or try again later. " + error.message;
-      }
+    // Effects attach only after their target page elements exist.
+    initCosmicParticles();
+    initCardCursorLight();
+    document.documentElement.dataset.pagesMounted = String(mounted.count);
+  } catch (error) {
+    console.error("[Portfolio bootstrap]", error);
+    if (status) {
+      status.setAttribute("role", "alert");
+      status.textContent = "The portfolio could not be loaded. Refresh the page or try again later. " + error.message;
     }
   }
+}
 
-  start();
-})();
+startApplication();

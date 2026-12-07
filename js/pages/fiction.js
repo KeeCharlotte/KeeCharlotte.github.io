@@ -1,3 +1,9 @@
+import "../../data/fiction.js";
+import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
+import { PageRegistry } from "../page-registry.js";
+import { AppState } from "../state.js";
+import { activateView, byId, makeText, escapeHtml } from "../dom.js";
+
 /* Fiction page rendering. Content is supplied by data/fiction.js. */
 
 function renderFictionDetailBody(work){
@@ -102,7 +108,7 @@ function renderFictionDetailBody(work){
 }
 
 function renderFictionDetail(work) {
-  byId("fictionDetailPurpose").textContent = fictionPageData.detailPurpose;
+  byId("fictionDetailPurpose").textContent = ContentCatalog.getMeta("fiction").detailPurpose;
   byId("fictionDetailPeriod").textContent = "Period · " + work.period;
   byId("fictionDetailTitle").textContent = work.title;
   byId("fictionDetailSubtitle").textContent = work.subtitle;
@@ -148,8 +154,8 @@ function renderFictionIndex() {
 
 PageRegistry.register("fiction-index", () => {
   const category = CategoryRegistry.get("fiction");
-  currentCategory = category.title;
-  currentFictionWork = "";
+  AppState.currentCategory = category.title;
+  AppState.currentFictionWork = "";
   renderFictionIndex();
   activateView("fictionPage");
   document.title = category.title + " — KeeCharlotte";
@@ -160,8 +166,8 @@ PageRegistry.register("fiction-detail", (route) => {
   const work = ContentCatalog.getEntry(category.slug, route.entrySlug);
   if (!work) return PageRegistry.render({ type: "fiction-index" });
 
-  currentCategory = category.title;
-  currentFictionWork = route.entrySlug;
+  AppState.currentCategory = category.title;
+  AppState.currentFictionWork = route.entrySlug;
   renderFictionDetail(work);
   activateView("fictionDetailPage");
   document.title = work.title + " — KeeCharlotte";

@@ -1,6 +1,8 @@
+import { ContentCatalog } from "./registry.js";
+
 /* Games category data. */
 
-const gameEntries = {
+export const gameEntries = {
   "civilization-rebuilt":
   {
     "name": "Civilization Rebuilt",
