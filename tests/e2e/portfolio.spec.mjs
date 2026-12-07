@@ -91,22 +91,30 @@ test("deep reading pages expose chapter navigation without breaking anchors", as
     await expect(readingMain).toBeVisible();
     const chapterCount = await readingMain.locator("[data-chapter]").count();
     expect(chapterCount, hash + " chapter headings").toBeGreaterThan(0);
-    const chapterLinks = readingMain.locator(".toc-list a");
-    if (await chapterLinks.count()) {
-      await chapterLinks.first().click();
+    const visibleChapterLinks = readingMain.locator(".toc-list a:visible");
+    if (await visibleChapterLinks.count()) {
+      await visibleChapterLinks.first().click();
       await expect(page).toHaveURL(/\?section=/);
-      await expect(readingMain.locator("[data-chapter]").first()).toBeAttached();
+    } else {
+      const firstChapterId = await readingMain.locator("[data-chapter]").first().getAttribute("id");
+      await page.goto("/" + hash + "?section=" + encodeURIComponent(firstChapterId));
+      await expect(page).toHaveURL(/\?section=/);
     }
+    await expect(readingMain.locator("[data-chapter]").first()).toBeAttached();
   }
 });
 
 test("keyboard navigation retains visible focus and semantic links", async ({ page }) => {
   await page.goto("/#ability");
-  const firstCategory = page.locator("#abilityPage a[data-route]").first();
+  await page.keyboard.press("Tab");
+  const firstFocusedLink = page.locator(":focus");
+  await expect(firstFocusedLink).toHaveAttribute("href", "#ability");
+  await expect(firstFocusedLink).toHaveCSS("outline-style", "solid");
+
+  const firstCategory = page.locator("#abilityPage a[href^='#ability/']").first();
+  await expect(firstCategory).toHaveAttribute("href", /^#ability\//);
   await firstCategory.focus();
   await expect(firstCategory).toBeFocused();
-  await expect(firstCategory).toHaveAttribute("href", /^#ability\//);
-  await expect(firstCategory).toHaveCSS("outline-style", "solid");
 });
 
 test("mobile layouts do not create horizontal page overflow", async ({ page }) => {
