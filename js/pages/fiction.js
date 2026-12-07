@@ -164,5 +164,5 @@ PageRegistry.register("fiction-detail", (route) => {
   currentFictionWork = route.entrySlug;
   renderFictionDetail(work);
   activateView("fictionDetailPage");
-  document.title = work.title + " — " + category.title + " — KeeCharlotte";
+  document.title = work.title + " — KeeCharlotte";
 });
