@@ -1,6 +1,6 @@
 import { Router } from "./router.js";
 import { renderRoutePage } from "./navigation.js";
-import { applyLanguageTags } from "./dom.js";
+import { applyLanguageTags } from "../shared/dom.js";
 
 /* A small navigation layer over the existing renderers. No framework or
    content fetch is required. Existing hashes remain valid. */

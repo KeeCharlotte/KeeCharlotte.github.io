@@ -1,4 +1,4 @@
-import { CategoryRegistry, ContentCatalog } from "../data/registry.js";
+import { CategoryRegistry, ContentCatalog } from "../shared/content-registry.js";
 
 /*
  * Converts public hash URLs into normalized page descriptors.
