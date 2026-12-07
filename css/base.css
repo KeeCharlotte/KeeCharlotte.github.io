@@ -76,3 +76,7 @@ main, main > *, .card-copy, .fiction-title, .project-work-heading { min-width: 0
 .fiction-title .fiction-work-title, .project-work-heading .project-work-title { font-size: clamp(26px, 2.7vw, 32px); line-height: 1.2; }
 
 .reading-copy { min-width: 0; max-width: var(--reading-width); }
+
+/* Site-wide text wrapping and navigation decoration primitives. */
+h1, h2, h3, p, a, .category-title { overflow-wrap: break-word; }
+.entry-arrow { flex: 0 0 auto; color: var(--rose); font: 22px/1 var(--sans); }

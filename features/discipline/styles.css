@@ -85,3 +85,20 @@
 .archive-section-title, .ability-group-title { font-size: 13px; letter-spacing: .07em; }
 
 .period-meta-bar { align-items: baseline; flex-wrap: wrap; gap: 10px 24px; }
+
+.secondary-zh { max-width: 760px; margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
+.routine-copy .secondary-zh { margin-top: 3px; }
+.transformation-item .secondary-zh { margin-top: 8px; max-width: 860px; }
+.discipline-manifesto { margin: 0; max-width: var(--reading-width); color: var(--text); font-family: var(--sans); font-weight: 400; font-size: clamp(19px, 2.1vw, 25px); line-height: 1.65; letter-spacing: 0; }
+.discipline-manifesto-zh { max-width: 760px; margin: 10px 0 0; color: var(--muted); font-size: 16px; line-height: 1.8; }
+.period-heading p { font-family: var(--sans); letter-spacing: 0; font-size: 16px; line-height: 1.8; }
+@media (max-width: 760px) {
+  .discipline-main { padding-top: 28px; }
+  .discipline-hero { padding-bottom: 38px; }
+  .period-item { grid-template-columns: 1fr auto; gap: 8px 18px; padding: 20px 0; }
+  .period-context { grid-column: 1 / 2; }
+  .period-arrow { grid-column: 2; grid-row: 1 / span 2; }
+  .routine-row { grid-template-columns: 58px 18px minmax(0, 1fr); gap: 10px; }
+  .period-outcome { flex-direction: column; gap: 8px; }
+  .period-outcome span:not(:last-child)::after { content: ""; margin: 0; }
+}

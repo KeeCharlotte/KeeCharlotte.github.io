@@ -14,7 +14,7 @@
 
 .portal-card:hover,.portal-card:focus-visible{transform:translateY(-3px);border-color:var(--rose);background:var(--card-hover);outline:none}
 
-.portal-dot,.category-dot{flex:0 0 auto;width:12px;height:12px;border:2px solid var(--rose-soft);border-radius:50%}
+.portal-dot{flex:0 0 auto;width:12px;height:12px;border:2px solid var(--rose-soft);border-radius:50%}
 
 .portal-card:hover .portal-dot,.portal-card:focus-visible .portal-dot{border-color:var(--rose);background:var(--rose)}
 
@@ -30,3 +30,11 @@
 .portal-main > div { min-width: 0; }
 
 .portal-title { font-size: clamp(40px, 8vw, 106px); }
+
+@media (max-width: 760px) {
+  #portalPage .topbar { min-height: 64px; }
+  .portal-main { min-height: calc(100vh - 128px); padding: 42px 0 58px; }
+  .portal-lede { font-size: 15px; letter-spacing: .03em; }
+  .portal-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 38px; }
+  .portal-card { min-height: 140px; padding: 26px; }
+}

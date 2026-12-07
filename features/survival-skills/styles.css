@@ -138,3 +138,17 @@
   .survival-category-title, .survival-detail-title { font-size: 36px; line-height: 1.2; }
   .survival-reference { grid-template-columns: 26px minmax(0, 1fr) 18px; }
 }
+
+.survival-lede { max-width: var(--reading-width); margin: 0; color: var(--text); font-family: var(--sans); font-weight: 400; font-size: clamp(19px, 2.1vw, 25px); line-height: 1.65; letter-spacing: 0; }
+.survival-lede-zh { font-size: 16px; line-height: 1.8; }
+.survival-category-intro, .survival-detail-intro { font-family: var(--sans); letter-spacing: 0; font-size: 16px; line-height: 1.8; }
+@media (max-width: 760px) {
+  .survival-main, .survival-category-main { padding-top: 26px; }
+  .survival-index-heading, .survival-section-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .survival-major-node { grid-template-columns: 26px minmax(0, 1fr) 18px; padding: 20px; gap: 12px; }
+  .survival-subbranches { display: grid; grid-template-columns: 1fr; }
+  .survival-subnode { min-height: 0; width: 100%; flex: none; padding: 18px 20px; }
+  .survival-reference { grid-template-columns: 26px minmax(0, 1fr) 18px; gap: 12px; }
+  .survival-category-head, .survival-detail-head { padding-top: 20px; }
+  .survival-major-title { font-size: 28px; }
+}
