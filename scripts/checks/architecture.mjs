@@ -107,11 +107,25 @@ const brandButtons = [...templateMarkup.matchAll(/<button\b[^>]*class="[^"]*\bbr
 const parentButtons = [...templateMarkup.matchAll(/<button\b[^>]*class="[^"]*\bback-link\b[^"]*"[^>]*>/g)].map((match) => match[0]);
 check("每個模板的品牌按鈕都有明確首頁路由", brandButtons.length > 0 && brandButtons.every((tag) => /data-route="#home"/.test(tag)));
 check("每個模板的返回按鈕都有明確 parent 契約", parentButtons.length > 0 && parentButtons.every((tag) => /data-nav="parent"/.test(tag)));
-check("功能樣式不再借用其他功能的卡片 class",
-  !readText("features/fiction/styles.css").includes(".project-work") &&
-  !readText("features/projects/styles.css").includes(".fiction-work") &&
-  !readText("features/home/styles.css").includes(".category-dot") &&
-  !readText("features/ability/styles.css").includes(".portal-dot"));
+check("Feature 樣式不會定義其他功能專屬的選擇器",
+  !readText("features/about/styles.css").includes(".project-") &&
+  !readText("features/about/styles.css").includes(".empty-card") &&
+  !readText("features/about/styles.css").includes(".info-card") &&
+  !readText("features/projects/styles.css").includes(".fiction-") &&
+  !readText("features/fiction/styles.css").includes(".project-") &&
+  !readText("features/home/styles.css").includes(".ability-") &&
+  !readText("features/ability/styles.css").includes(".portal-"));
+check("跨功能共用的 archive 元件由 base.css 擁有",
+  readText("css/base.css").includes(".archive-section{") &&
+  readText("css/base.css").includes(".archive-section-title{") &&
+  readText("css/base.css").includes(".archive-summary{") &&
+  !readText("features/discipline/styles.css").includes(".archive-section") &&
+  !readText("features/discipline/styles.css").includes(".archive-summary"));
+check("Projects 的資訊卡外觀由 Projects 自己擁有",
+  readText("features/projects/styles.css").includes(".info-card{") &&
+  readText("features/projects/styles.css").includes(".empty-card{") &&
+  !readText("features/about/styles.css").includes(".info-card") &&
+  !readText("features/about/styles.css").includes(".empty-card"));
 
 const sharedCss = ["css/base.css", "css/experience/reading.css", "css/experience/responsive.css"]
   .map(readText).join("\n");

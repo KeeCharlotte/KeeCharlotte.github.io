@@ -4,17 +4,17 @@
 .projects-hero .detail-title{margin-bottom:22px}
 .projects-manifesto{margin:0;max-width:760px;color:var(--text);font-family:var(--serif);font-size:clamp(26px,3.2vw,40px);font-weight:600;line-height:1.3;letter-spacing:-.015em}
 .projects-manifesto-zh{max-width:760px;margin:10px 0 0;color:var(--muted);font-size:15px;line-height:1.8}
+/* Projects owns its cards and project-detail information surfaces. */
+.empty-card,.info-card{border:2px solid var(--line);border-radius:var(--radius-card);background:var(--card)}
+.empty-card p,.project-description{color:var(--muted);line-height:1.7}
+
 /* Projects index, project detail and workflow. */
 
 .project-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
 
-.project-card{padding:28px;cursor:pointer;text-align:left;transition:transform .26s var(--ease),border-color .22s ease,background .22s ease}
+.empty-card h3{margin:0;font-family:var(--serif);font-size:28px;font-weight:700;color:var(--text)}
 
-.project-card:hover,.project-card:focus-visible{transform:translateY(-2px);border-color:var(--rose-soft);background:var(--card-hover);outline:none}
-
-.project-card h3,.empty-card h3{margin:0;font-family:var(--serif);font-size:28px;font-weight:700;color:var(--text)}
-
-.project-card p,.empty-card p{margin:12px 0 0}
+.empty-card p{margin:12px 0 0}
 
 .empty-card{padding:32px}
 
