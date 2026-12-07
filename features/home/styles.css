@@ -2,7 +2,6 @@
 
 .portal-main{min-height:calc(100vh - 160px);display:grid;align-content:center;padding:56px 0 86px}
 
-.portal-title,.subpage-title,.detail-title,.about-panel h1{font-family:var(--serif);font-weight:700;color:var(--text)}
 
 .portal-title{margin:0;font-size:clamp(58px,8vw,106px);line-height:.95;letter-spacing:-.025em}
 

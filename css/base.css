@@ -80,3 +80,8 @@ main, main > *, .card-copy, .fiction-title, .project-work-heading { min-width: 0
 /* Site-wide text wrapping and navigation decoration primitives. */
 h1, h2, h3, p, a, .category-title { overflow-wrap: break-word; }
 .entry-arrow { flex: 0 0 auto; color: var(--rose); font: 22px/1 var(--sans); }
+
+/* 共用標題字體與導覽箭頭。 */
+.portal-title, .subpage-title, .detail-title, .about-panel h1 {
+  font-family: var(--serif); font-weight: 700; color: var(--text);
+}

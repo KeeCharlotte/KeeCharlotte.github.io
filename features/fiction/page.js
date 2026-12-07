@@ -93,6 +93,7 @@ function renderFictionDetailBody(work){
   excerptHead.append(makeText("h2","","故事片段"),makeText("span","","Excerpt"));
   excerpt.append(excerptHead,document.createElement("div"));
   excerpt.lastChild.className="fiction-empty";
+  excerpt.dataset.readingExclude = "true";
   body.appendChild(excerpt);
   const full=document.createElement("section");
   full.className="fiction-section";
@@ -103,6 +104,7 @@ function renderFictionDetailBody(work){
   fullLink.className="fiction-full-link";
   fullLink.append(makeText("span","fiction-full-link-copy",""),makeText("span","fiction-full-link-value","—"));
   full.append(fullHead,fullLink);
+  full.dataset.readingExclude = "true";
   body.appendChild(full)
 }
 

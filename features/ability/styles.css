@@ -26,7 +26,6 @@
 
 /* Row-major directory; category buttons use their original styles. */
 
-.entry-arrow { flex: 0 0 auto; color: var(--rose); font: 22px/1 var(--sans); }
 
 .ability-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px 24px; padding-bottom: 40px; }
 
