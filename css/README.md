@@ -10,9 +10,10 @@
 ## 所有權規則
 
 - 單一功能使用的頁面布局、元件及手機版調整，放在該功能的 `styles.css`。
-- 只有真正可跨越不同功能重用的規則，才放在 `css/base.css`。
+- 只有真正可跨越不同功能重用的規則，才放在 `css/base.css`；例如多個功能共用的內容分區、標題與摘要元件。
 - 跨功能的導覽、閱讀目錄、焦點及全站響應式規則，才放在 `css/experience/`。
-- 共用樣式不得依賴某一功能的私有 DOM 細節，也不應讓某個功能的樣式檔替另一個功能定義專屬樣式。
+- 共用樣式不得依賴某一功能的私有 DOM 細節；例如 `.archive-section`、`.archive-section-title`、`.archive-summary` 由 `css/base.css` 擁有，而不是由 Discipline、Fiction 或 Projects 任一功能擁有。
+- 不應讓某個功能的樣式檔替另一個功能定義專屬樣式。
 - 視覺效果應與頁面內容保持獨立。
 - 在 `index.html` 直接載入樣式表，不使用 CSS `@import`，讓瀏覽器能平行下載，同時依照文件順序維持 cascade。
 

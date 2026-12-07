@@ -71,13 +71,22 @@ export const fictionPageData = {
   "detailPurpose": "Purpose: Just for fun."
 };
 
+function validateFictionMeta(meta) {
+  for (const key of ["eyebrow", "title", "introEn", "introZh", "worksTitle", "detailPurpose"]) {
+    if (typeof meta[key] !== "string" || !meta[key].trim()) throw new TypeError("Fiction metadata." + key + " is required");
+  }
+  if (typeof meta.summary?.updated !== "string" || !meta.summary.updated.trim()) {
+    throw new TypeError("Fiction metadata.summary.updated is required");
+  }
+}
+
 function validateFictionEntry(entry, slug) {
   for (const key of ["title", "titleEn", "subtitle", "status", "period"]) {
     if (typeof entry[key] !== "string" || !entry[key].trim()) throw new TypeError("Fiction " + slug + " requires " + key);
   }
   if (entry.detail) {
     const detail = entry.detail;
-    if (!detail.cover || !detail.wordCount || !detail.synopsis || !Array.isArray(detail.genres) || !Array.isArray(detail.characters)) {
+    if (!detail.cover || !detail.wordCount || !detail.synopsis || !Array.isArray(detail.genres) || !detail.genres.length || detail.genres.some((genre) => typeof genre !== "string" || !genre.trim()) || !Array.isArray(detail.characters) || !detail.characters.length) {
       throw new TypeError("Fiction " + slug + " has an incomplete detail record");
     }
     if (detail.characters.some((person) => !person.name || !person.meta || !person.text)) {
@@ -86,4 +95,4 @@ function validateFictionEntry(entry, slug) {
   }
 }
 
-ContentCatalog.register("fiction", { meta: fictionPageData, entries: fictionEntries, order: ["unreachable-sincerity", "interference-of-fate-and-time", "universe-no-99"], validateEntry: validateFictionEntry });
+ContentCatalog.register("fiction", { meta: fictionPageData, entries: fictionEntries, order: ["unreachable-sincerity", "interference-of-fate-and-time", "universe-no-99"], validateEntry: validateFictionEntry, validateMeta: validateFictionMeta });

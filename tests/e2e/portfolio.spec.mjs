@@ -75,6 +75,43 @@ test("semantic navigation, parent navigation and browser history work", async ({
   await expect(page).toHaveURL(/#ability\/fiction$/);
 });
 
+test("every feature-owned index link opens its detail page and returns to its parent", async ({ page }) => {
+  const journeys = [
+    ["#ability/fiction", "#fictionPage", "#ability/fiction/unreachable-sincerity", "#fictionDetailPage"],
+    ["#ability/cognition", "#cognitionPage", "#ability/cognition/personality-destiny", "#cognitionDetailPage"],
+    ["#ability/discipline", "#disciplinePage", "#ability/discipline/2022-08-2022-11", "#disciplinePeriodPage"],
+    ["#ability/games", "#categoryPage", "#ability/games/civilization-rebuilt", "#projectPage"],
+    ["#ability/software", "#categoryPage", "#ability/software/ledgertrail", "#projectPage"]
+  ];
+
+  for (const [categoryRoute, indexView, detailRoute, detailView] of journeys) {
+    await page.goto("/#ability");
+    await page.locator("#abilityPage a[href='" + categoryRoute + "']").click();
+    await expect(page).toHaveURL("http://127.0.0.1:4173/" + categoryRoute);
+    await expect(page.locator(indexView)).toBeVisible();
+    await page.locator(indexView + " a[href='" + detailRoute + "']").click();
+    await expect(page).toHaveURL("http://127.0.0.1:4173/" + detailRoute);
+    await expect(page.locator(detailView)).toBeVisible();
+    await expect(page.locator(detailView + " a.back-link")).toHaveAttribute("href", categoryRoute);
+    await page.locator(detailView + " a.back-link").click();
+    await expect(page).toHaveURL("http://127.0.0.1:4173/" + categoryRoute);
+    await expect(page.locator(indexView)).toBeVisible();
+  }
+
+  await page.goto("/#ability");
+  await page.locator("#abilityPage a[href='#ability/survival-skills']").click();
+  await expect(page.locator("#survivalPage")).toBeVisible();
+  await page.locator("#survivalPage a[href='#ability/survival-skills/situation-assessment']").click();
+  await expect(page.locator("#survivalCategoryPage")).toBeVisible();
+  await page.locator("#survivalCategoryPage a[href='#ability/survival-skills/situation-assessment/priority']").click();
+  await expect(page).toHaveURL(/#ability\/survival-skills\/situation-assessment\/priority$/);
+  await expect(page.locator("#survivalDetailPage")).toBeVisible();
+  await page.locator("#survivalDetailPage a.back-link").click();
+  await expect(page.locator("#survivalCategoryPage")).toBeVisible();
+  await page.locator("#survivalCategoryPage a.back-link").click();
+  await expect(page.locator("#survivalPage")).toBeVisible();
+});
+
 test("deep reading pages expose chapter navigation without breaking anchors", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 480 });
   const deepReadingRoutes = [

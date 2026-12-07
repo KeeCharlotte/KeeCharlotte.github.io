@@ -152,12 +152,18 @@ export const cognitionPageData = {
   "archiveTitle": "Reflection archive"
 };
 
+function validateCognitionMeta(meta) {
+  for (const key of ["eyebrow", "title", "introEn", "introZh", "archiveTitle"]) {
+    if (typeof meta[key] !== "string" || !meta[key].trim()) throw new TypeError("Cognition metadata." + key + " is required");
+  }
+}
+
 function validateCognitionEntry(entry, slug) {
   if (!entry.title || !entry.subtitle || !entry.summary) throw new TypeError("Cognition " + slug + " requires title, subtitle and summary");
   if (entry.type === "theory") {
     const theory = entry.theory;
     if (!theory || !theory.thesis || !theory.copy || !theory.changeTitle || !theory.change ||
-        !Array.isArray(theory.chain) || !Array.isArray(theory.steps)) {
+        !Array.isArray(theory.chain) || !theory.chain.length || theory.chain.some((item) => typeof item !== "string" || !item.trim()) || !Array.isArray(theory.steps) || !theory.steps.length || theory.steps.some((item) => typeof item !== "string" || !item.trim())) {
       throw new TypeError("Cognition theory " + slug + " is incomplete");
     }
   } else if (entry.type === "reflection") {
@@ -170,4 +176,4 @@ function validateCognitionEntry(entry, slug) {
   }
 }
 
-ContentCatalog.register("cognition", { meta: cognitionPageData, entries: cognitionThemes, order: cognitionThemeOrder, validateEntry: validateCognitionEntry });
+ContentCatalog.register("cognition", { meta: cognitionPageData, entries: cognitionThemes, order: cognitionThemeOrder, validateEntry: validateCognitionEntry, validateMeta: validateCognitionMeta });

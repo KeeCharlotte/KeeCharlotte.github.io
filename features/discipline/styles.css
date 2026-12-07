@@ -6,10 +6,6 @@
 
 .discipline-hero .detail-title{margin-bottom:22px}
 
-.archive-section{margin-top:8px;border-top:1px solid var(--line);padding-top:34px}
-
-.archive-section-title{margin:0 0 18px;color:var(--rose);font-family:var(--mono);font-size:13px;font-weight:550;letter-spacing:.12em;text-transform:none}
-
 .period-list{border-top:1px solid var(--line)}
 
 .period-item{width:100%;display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.6fr) auto;align-items:center;gap:26px;padding:25px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;cursor:pointer;text-align:left;transition:background .2s ease,padding .25s var(--ease)}
@@ -23,8 +19,6 @@
 .period-arrow{color:var(--rose);font-family:var(--mono);font-size:17px;transition:transform .2s ease}
 
 .period-item:hover .period-arrow,.period-item:focus-visible .period-arrow{transform:translateX(4px)}
-
-.archive-summary{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;color:var(--muted-dark);font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:none}
 
 
 
@@ -74,8 +68,6 @@
 .period-outcome{display:flex;flex-wrap:wrap;gap:8px 0;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-family:var(--mono);font-size:13px;letter-spacing:.055em;text-transform:none}
 
 .period-outcome span:not(:last-child)::after{content:"│";margin:0 15px;color:var(--muted-dark)}
-
-.archive-section-title { font-size: 13px; letter-spacing: .07em; }
 
 .secondary-zh { max-width: 760px; margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
 .routine-copy .secondary-zh { margin-top: 3px; }

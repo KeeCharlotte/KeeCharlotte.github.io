@@ -45,6 +45,11 @@ img { max-width: 100%; }
 
 .eyebrow{margin:0 0 10px}
 
+/* 跨功能共用的內容分區標題與摘要。 */
+.archive-section{margin-top:8px;border-top:1px solid var(--line);padding-top:34px}
+.archive-section-title{margin:0 0 18px;color:var(--rose);font-family:var(--mono);font-size:13px;font-weight:550;letter-spacing:.07em;text-transform:none}
+.archive-summary{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;color:var(--muted-dark);font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:none}
+
 .card-copy .card-title{display:block;margin:0;font-family:var(--serif);font-size:clamp(32px,3vw,44px);font-weight:700;letter-spacing:-.015em}
 
 .card-copy p{margin:10px 0 0;color:var(--muted);font-size:16px;line-height:1.55}
