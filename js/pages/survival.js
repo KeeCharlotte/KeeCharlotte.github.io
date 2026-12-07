@@ -1,3 +1,4 @@
+import "../../data/survival-skills.js";
 import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
 import { PageRegistry } from "../page-registry.js";
 import { activateView, byId, makeText, escapeHtml } from "../dom.js";
@@ -73,8 +74,8 @@ function renderSurvivalCategory(categorySlug, sectionSlug) {
     escapeHtml(root.titleEn) + '</span><span class="survival-node-zh">' +
     escapeHtml(root.titleZh) + '</span></div>';
   const branchHtml = normal.map((node) =>
-    '<button class="survival-subnode" type="button" data-slug=\\"' +
-      escapeHtml(node.slug) + '\\"><span class="survival-node-num">' +
+    '<button class="survival-subnode" type="button" data-slug="' +
+      escapeHtml(node.slug) + '"><span class="survival-node-num">' +
       escapeHtml(node.num) + '</span><span class="survival-node-en">' +
       escapeHtml(node.titleEn) + '</span><span class="survival-node-zh">' +
       escapeHtml(node.titleZh) + '</span></button>'

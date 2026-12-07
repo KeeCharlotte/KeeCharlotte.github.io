@@ -277,6 +277,7 @@ const routeCases = [
   ["cognition detail",RouteResolver.resolve("#ability/cognition/personality-destiny"),"cognition-detail","#ability/cognition/personality-destiny"],
   ["discipline detail",RouteResolver.resolve("#ability/discipline/2022-08-2022-11"),"discipline-detail","#ability/discipline/2022-08-2022-11"],
   ["survival detail",RouteResolver.resolve("#ability/Survival%20Skills/situation-assessment/threats"),"survival-detail","#ability/survival-skills/situation-assessment/threats"],
+  ["survival priority",RouteResolver.resolve("#ability/survival-skills/situation-assessment/priority"),"survival-detail","#ability/survival-skills/situation-assessment/priority"],
   ["legacy game index",RouteResolver.resolve("#ability/Games/0"),"project-detail","#ability/games/civilization-rebuilt"],
   ["stable game slug",RouteResolver.resolve("#ability/games/civilization-rebuilt"),"project-detail","#ability/games/civilization-rebuilt"],
   ["software project",RouteResolver.resolve("#ability/software/ledgertrail"),"project-detail","#ability/software/ledgertrail"],
@@ -415,7 +416,7 @@ class FakeElement {
   getAttribute(name) { return this.attributes[name] ?? null; }
   querySelectorAll() { return []; }
 }
-const cognitionIds = [
+const rendererIds = [
   "cognitionPageEyebrow","cognitionPageTitle","cognitionIntroEn","cognitionIntroZh",
   "cognitionIndexTitle","cognitionThemeGrid","cognitionIndexSummary",
   "cognitionDetailTitle","cognitionDetailSubtitle","cognitionDetailEyebrow",
@@ -428,7 +429,7 @@ const cognitionIds = [
   "survivalDetailKicker","survivalTopicTitle","survivalTopicZh","survivalTopicIntro","survivalTopicBody",
   "survivalPage","survivalCategoryPage","survivalDetailPage"
 ];
-const fakeElements = new Map(cognitionIds.map((id)=>[id,new FakeElement()]));
+const fakeElements = new Map(rendererIds.map((id)=>[id,new FakeElement()]));
 globalThis.document = {
   title: "",
   getElementById(id) { return fakeElements.get(id) || null; },
