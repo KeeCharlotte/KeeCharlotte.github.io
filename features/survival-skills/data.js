@@ -256,13 +256,30 @@ export const survivalPageData = {
   }
 };
 
+function validateSurvivalMeta(meta) {
+  for (const key of ["eyebrow", "title", "introEn", "introZh", "treeTitle", "treeSubtitle"]) {
+    if (typeof meta[key] !== "string" || !meta[key].trim()) throw new TypeError("Survival Skills metadata." + key + " is required");
+  }
+  if (!Array.isArray(meta.majorCategories) || !meta.majorCategories.length ||
+      meta.majorCategories.some((item) => !item.slug || !item.num || !item.titleEn || !item.titleZh)) {
+    throw new TypeError("Survival Skills metadata.majorCategories is incomplete");
+  }
+}
+
 function validateSurvivalSection(section, slug) {
   const data = section.data;
   if (!data || !data.rootNode || !data.priorityNodeSlug || !Array.isArray(data.references) ||
       !data.references.length || !data.disclaimer) {
     throw new TypeError("Survival Skills section " + slug + " is incomplete");
   }
-  if (data.references.some((item) => !String(item.url || "").startsWith("https://") || !item.id || !item.title)) {
+  for (const key of ["kicker", "titleEn", "titleZh", "intro", "subtopicTitle", "subtopicSubtitle", "referencesTitle"]) {
+    if (typeof data[key] !== "string" || !data[key].trim()) throw new TypeError("Survival Skills section " + slug + " requires " + key);
+  }
+  if (!data.rootNode.slug || !data.rootNode.num || !data.rootNode.titleEn || !data.rootNode.titleZh ||
+      !section.entries || !Object.prototype.hasOwnProperty.call(section.entries, data.priorityNodeSlug)) {
+    throw new TypeError("Survival Skills section " + slug + " has an invalid root or priority node");
+  }
+  if (data.references.some((item) => !String(item.url || "").startsWith("https://") || !item.id || !item.title || !item.meta)) {
     throw new TypeError("Survival Skills section " + slug + " contains an invalid reference");
   }
 }
@@ -272,9 +289,12 @@ function validateSurvivalEntry(entry, slug) {
       !Array.isArray(entry.sections) || !entry.sections.length || !entry.principle) {
     throw new TypeError("Survival Skills entry " + slug + " is incomplete");
   }
-  if (entry.sections.some((section) => !section.title || (section.items && !Array.isArray(section.items)))) {
+  if (entry.sections.some((section) => !section.title ||
+      (section.text !== undefined && (typeof section.text !== "string" || !section.text.trim())) ||
+      (section.items !== undefined && (!Array.isArray(section.items) || !section.items.length ||
+        section.items.some((item) => typeof item !== "string" || !item.trim()))))) {
     throw new TypeError("Survival Skills entry " + slug + " has an invalid content section");
   }
 }
 
-ContentCatalog.register("survival-skills", { meta: survivalPageData, sections: { "situation-assessment": { routeLabel: "Situation Assessment", title: "Situation Assessment", titleZh: "情境評估", data: survivalPageData.category, entries: survivalAssessmentNodes, order: ["threats", "body", "environment", "location", "resources", "priority"] } }, validateSection: validateSurvivalSection, validateSectionEntry: validateSurvivalEntry });
+ContentCatalog.register("survival-skills", { meta: survivalPageData, sections: { "situation-assessment": { routeLabel: "Situation Assessment", title: "Situation Assessment", titleZh: "情境評估", data: survivalPageData.category, entries: survivalAssessmentNodes, order: ["threats", "body", "environment", "location", "resources", "priority"] } }, validateMeta: validateSurvivalMeta, validateSection: validateSurvivalSection, validateSectionEntry: validateSurvivalEntry });

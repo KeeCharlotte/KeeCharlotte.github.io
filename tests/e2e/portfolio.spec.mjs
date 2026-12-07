@@ -87,13 +87,13 @@ test("every feature-owned index link opens its detail page and returns to its pa
   for (const [categoryRoute, indexView, detailRoute, detailView] of journeys) {
     await page.goto("/#ability");
     await page.locator("#abilityPage a[href='" + categoryRoute + "']").click();
-    await expect(page).toHaveURL(new RegExp(categoryRoute.replace(/[.*+?^${}()|[\]\\]/g, "\\test("deep reading pages expose chapter navigation without breaking anchors", async ({ page }) => {") + "$"));
+    await expect(page).toHaveURL("http://127.0.0.1:4173/" + categoryRoute);
     await expect(page.locator(indexView)).toBeVisible();
     await page.locator(indexView + " a[href='" + detailRoute + "']").click();
-    await expect(page).toHaveURL(new RegExp(detailRoute.replace(/[.*+?^${}()|[\]\\]/g, "\\test("deep reading pages expose chapter navigation without breaking anchors", async ({ page }) => {") + "$"));
+    await expect(page).toHaveURL("http://127.0.0.1:4173/" + detailRoute);
     await expect(page.locator(detailView)).toBeVisible();
     await page.locator(detailView + " a.back-link").click();
-    await expect(page).toHaveURL(new RegExp(categoryRoute.replace(/[.*+?^${}()|[\]\\]/g, "\\test("deep reading pages expose chapter navigation without breaking anchors", async ({ page }) => {") + "$"));
+    await expect(page).toHaveURL("http://127.0.0.1:4173/" + categoryRoute);
     await expect(page.locator(indexView)).toBeVisible();
   }
 

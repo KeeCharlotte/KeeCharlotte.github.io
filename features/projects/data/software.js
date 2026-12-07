@@ -1,4 +1,5 @@
 import { ContentCatalog } from "../../../shared/content-registry.js";
+import { validateProjectMeta, validateProjectEntry } from "./validation.js";
 
 /* Software category data. */
 
@@ -110,14 +111,8 @@ export const softwareEntries = {
   }
 };
 
-function validateSoftwareEntry(entry, slug) {
-  if (!entry.name || !entry.descriptionEn || !entry.descriptionZh || !entry.status ||
-      !entry.start || !entry.technology || !String(entry.github || "").startsWith("https://")) {
-    throw new TypeError("Software project " + slug + " is incomplete or has an invalid source URL");
-  }
-  if (entry.technologyGroups && entry.technologyGroups.some((item) => !item.label || !item.value)) {
-    throw new TypeError("Software project " + slug + " has an invalid technology group");
-  }
+function validateSoftware(entry, slug) {
+  validateProjectEntry(entry, slug, "Software project");
 }
 
-ContentCatalog.register("software", { meta: { introEn: "Software projects exploring accounting, information systems, and traceable decisions.", introZh: "記錄從會計與資訊系統問題出發的專案與思考。" }, entries: softwareEntries, order: ["ledgertrail"], validateEntry: validateSoftwareEntry });
+ContentCatalog.register("software", { meta: { introEn: "Software projects exploring accounting, information systems, and traceable decisions.", introZh: "記錄從會計與資訊系統問題出發的專案與思考。" }, entries: softwareEntries, order: ["ledgertrail"], validateEntry: validateSoftware, validateMeta: (meta) => validateProjectMeta(meta, "Software") });

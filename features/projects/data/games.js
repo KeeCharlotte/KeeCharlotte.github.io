@@ -1,4 +1,5 @@
 import { ContentCatalog } from "../../../shared/content-registry.js";
+import { validateProjectMeta, validateProjectEntry } from "./validation.js";
 
 /* Games category data. */
 
@@ -75,14 +76,8 @@ export const gameEntries = {
   }
 };
 
-function validateGameEntry(entry, slug) {
-  if (!entry.name || !entry.descriptionEn || !entry.descriptionZh || !entry.status ||
-      !entry.start || !entry.technology || !String(entry.github || "").startsWith("https://")) {
-    throw new TypeError("Game project " + slug + " is incomplete or has an invalid source URL");
-  }
-  if (entry.technologyGroups && entry.technologyGroups.some((item) => !item.label || !item.value)) {
-    throw new TypeError("Game project " + slug + " has an invalid technology group");
-  }
+function validateGame(entry, slug) {
+  validateProjectEntry(entry, slug, "Game");
 }
 
-ContentCatalog.register("games", { meta: { introEn: "Game projects exploring observation, materials, and the choices behind play.", introZh: "記錄遊戲創作中的問題、理念與設計取捨。" }, entries: gameEntries, order: ["civilization-rebuilt"], validateEntry: validateGameEntry });
+ContentCatalog.register("games", { meta: { introEn: "Game projects exploring observation, materials, and the choices behind play.", introZh: "記錄遊戲創作中的問題、理念與設計取捨。" }, entries: gameEntries, order: ["civilization-rebuilt"], validateEntry: validateGame, validateMeta: (meta) => validateProjectMeta(meta, "Games") });

@@ -87,9 +87,19 @@ export const disciplineEntries = {
   } }
 };
 
+function validateDisciplineMeta(meta) {
+  for (const key of ["eyebrow", "title", "introEn", "introZh", "periodsTitle"]) {
+    if (typeof meta[key] !== "string" || !meta[key].trim()) throw new TypeError("Discipline metadata." + key + " is required");
+  }
+  if (typeof meta.summary?.updated !== "string" || !meta.summary.updated.trim()) {
+    throw new TypeError("Discipline metadata.summary.updated is required");
+  }
+}
+
 function validateDisciplineEntry(entry, slug) {
   const detail = entry.detail;
   if (!entry.date || !entry.context || !detail) throw new TypeError("Discipline " + slug + " requires date, context and detail");
+  for (const key of ["purpose", "period", "title", "subtitle", "routineTitle", "routineTitleZh", "transformationTitle", "transformationTitleZh"]) { if (typeof detail[key] !== "string" || !detail[key].trim()) throw new TypeError("Discipline " + slug + " requires detail." + key); }
   if (!Array.isArray(detail.routine) || !detail.routine.length ||
       detail.routine.some((item) => !item.time || !item.title || !item.titleZh)) {
     throw new TypeError("Discipline " + slug + " has an incomplete routine");
@@ -98,9 +108,9 @@ function validateDisciplineEntry(entry, slug) {
       detail.transformations.some((item) => !item.title || !item.primaryEn || !item.secondaryZh)) {
     throw new TypeError("Discipline " + slug + " has incomplete transformation records");
   }
-  if (!detail.outcome || !Array.isArray(detail.outcome.items) || !detail.outcome.items.length) {
+  if (!detail.outcome || !detail.outcome.ariaLabel || !Array.isArray(detail.outcome.items) || !detail.outcome.items.length || detail.outcome.items.some((item) => typeof item !== "string" || !item.trim())) {
     throw new TypeError("Discipline " + slug + " requires outcome items");
   }
 }
 
-ContentCatalog.register("discipline", { meta: disciplinePageData, entries: disciplineEntries, order: ["2022-08-2022-11"], validateEntry: validateDisciplineEntry });
+ContentCatalog.register("discipline", { meta: disciplinePageData, entries: disciplineEntries, order: ["2022-08-2022-11"], validateEntry: validateDisciplineEntry, validateMeta: validateDisciplineMeta });

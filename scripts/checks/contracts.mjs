@@ -34,7 +34,7 @@ for (const categorySlug of ["fiction", "cognition", "discipline", "games", "soft
 const survivalEntries = ContentCatalog.listSectionEntries("survival-skills", "situation-assessment");
 const survivalSection = ContentCatalog.getSection("survival-skills", "situation-assessment");
 check("Survival Skills 的分類與六個節點都有明確路由標題",
-  survivalSection?.routeLabel === "Situation Assessment" &&
+  survivalSection?.routeLabel === "Situation Assessment" && Object.isFrozen(survivalSection) && Object.isFrozen(survivalSection.data) &&
   survivalEntries.length === 6 && survivalEntries.every((entry) => entry.routeLabel));
 
 const pageTypes = [
@@ -71,6 +71,18 @@ check("路由保留合法閱讀章節錨點",
 
 const source = { "catalog-probe": { routeLabel: "原始標籤", nested: { values: ["未修改"] } } };
 const sourceMeta = { nested: { state: "原始" } };
+let invalidMetaRejected = false;
+try {
+  ContentCatalog.register("music", {
+    meta: { introZh: "缺少英文摘要" },
+    entries: { "meta-probe": { routeLabel: "Meta probe" } },
+    order: ["meta-probe"],
+    validateMeta(meta) {
+      if (!meta.introEn) throw new TypeError("introEn is required");
+    }
+  });
+} catch { invalidMetaRejected = true; }
+check("ContentCatalog 會在註冊時執行 Feature metadata 驗證", invalidMetaRejected && !ContentCatalog.isRegistered("music"));
 ContentCatalog.register("music", { meta: sourceMeta, entries: source, order: ["catalog-probe"] });
 source["catalog-probe"].nested.values[0] = "來源已修改";
 sourceMeta.nested.state = "來源已修改";
