@@ -363,8 +363,8 @@ for (const path of actualPageFiles) {
 }
 const registeredPageTypes = runInContext("PageRegistry.list()", pageRegistryContext);
 const expectedPageTypes = [
-  "about",
   "ability",
+  "about",
   "category",
   "cognition-detail",
   "cognition-index",
