@@ -33,7 +33,7 @@ function renderCategoryPage(categorySlug) {
     const card = document.createElement("button");
     card.className = "project-work" + (project.status === "Completed" ? " completed" : "");
     card.type = "button";
-    card.dataset.slug = project.slug;
+    card.dataset.route = "#ability/" + encodeURIComponent(category.slug) + "/" + encodeURIComponent(project.slug);
 
     const heading = document.createElement("span");
     heading.className = "project-work-heading";

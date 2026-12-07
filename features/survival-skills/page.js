@@ -43,8 +43,8 @@ function renderSurvivalIndex() {
   byId("survivalMajorTitle").textContent = data.treeTitle;
   byId("survivalMajorSubtitle").textContent = data.treeSubtitle;
   byId("survivalMajorTree").innerHTML = data.majorCategories.map(function (node) {
-    return '<button class="survival-major-node" type="button" data-slug=\"' +
-      escapeHtml(node.slug) + '\"><span class="survival-major-index">' +
+    return '<button class="survival-major-node" type="button" data-route="#ability/survival-skills/' +
+      escapeHtml(node.slug) + '"><span class="survival-major-index">' +
       escapeHtml(node.num) + '</span><span><span class="survival-major-title">' +
       escapeHtml(node.titleEn) + '</span><span class="survival-major-zh">' +
       escapeHtml(node.titleZh) + '</span></span><span class="survival-major-arrow" aria-hidden="true">→</span></button>';
@@ -81,8 +81,8 @@ function renderSurvivalCategory(categorySlug, sectionSlug) {
       escapeHtml(node.titleZh) + '</span></button>'
   ).join("");
   const priorityHtml = priority
-    ? '<button class="survival-priority-node" type="button" data-slug=\"' +
-      escapeHtml(priority.slug) + '\"><span class="survival-node-num">' +
+    ? '<button class="survival-priority-node" type="button" data-route="#ability/survival-skills/' +
+      escapeHtml(section.slug) + '/' + escapeHtml(priority.slug) + '" data-add-arrow="true"><span class="survival-node-num">' +
       escapeHtml(priority.num) + '</span><span class="survival-node-en">' +
       escapeHtml(priority.titleEn) + '</span><span class="survival-node-zh">' +
       escapeHtml(priority.titleZh) + '</span></button>'

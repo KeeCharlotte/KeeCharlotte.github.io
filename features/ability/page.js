@@ -18,7 +18,7 @@ function renderAbilityIndex() {
       const button = document.createElement("button");
       button.className = "category" + (category.available ? " available" : "");
       button.type = "button";
-      button.dataset.categorySlug = category.slug;
+      button.dataset.route = "#ability/" + encodeURIComponent(category.slug);
       button.append(
         makeText("span", "category-title", category.title),
         makeText("span", "category-dot", "")
