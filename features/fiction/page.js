@@ -3,7 +3,7 @@ import { CategoryRegistry, ContentCatalog } from "../../shared/content-registry.
 import { PageRegistry } from "../../js/page-registry.js";
 import { activateView, byId, makeText, escapeHtml } from "../../shared/dom.js";
 
-/* Fiction page rendering. Content is supplied by data/fiction.js. */
+/* Fiction page rendering. Content is supplied by this feature's data.js module. */
 
 function renderFictionDetailBody(work){
   const body=document.getElementById("fictionDetailBody");
