@@ -42,6 +42,16 @@ check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join
 const navigationSource = readText("js/navigation.js");
 const routerSource = readText("js/router.js");
 const experienceSource = readText("js/experience.js");
+check(
+  "Navigation controller delegates page DOM rendering to page modules",
+  !/(?:getElementById|createElement|innerHTML|replaceChildren)/.test(navigationSource),
+  "Move page-specific DOM generation into js/pages/"
+);
+check(
+  "Cross-page experience layer does not own project page rendering",
+  !/(?:renderProjectOverview|renderProjectTechnologies|addProjectAlias)/.test(experienceSource),
+  "Keep project-specific rendering inside js/pages/project.js"
+);
 const domSource = readText("js/dom.js");
 
 check(
@@ -283,6 +293,20 @@ check(
 const scriptSources = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/g)]
   .map((match) => match[1].split(/[?#]/, 1)[0]);
 const loadedDataFiles = scriptSources.filter((path) => path.startsWith("data/"));
+const loadedPageFiles = scriptSources.filter((path) => path.startsWith("js/pages/"));
+const actualPageFiles = walkFiles("js/pages").filter((path) => path.endsWith(".js")).sort();
+check(
+  "Every page renderer is loaded exactly once",
+  loadedPageFiles.length === actualPageFiles.length &&
+    new Set(loadedPageFiles).size === loadedPageFiles.length &&
+    [...loadedPageFiles].sort().join("|") === actualPageFiles.join("|"),
+  "Loaded: " + loadedPageFiles.join(", ")
+);
+check(
+  "Page renderer modules load before the page controller",
+  loadedPageFiles.length > 0 &&
+    Math.max(...loadedPageFiles.map((path) => scriptSources.indexOf(path))) < scriptSources.indexOf("js/navigation.js")
+);
 const actualDataFiles = walkFiles("data").filter((path) => path.endsWith(".js")).sort();
 
 check(
