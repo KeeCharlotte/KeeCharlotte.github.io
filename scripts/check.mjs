@@ -300,7 +300,6 @@ check(
     experienceSource.includes("document.fonts.ready.then")
 );
 
-const archiveConstellationStyles = readText("css/archive-constellation.css");
 const cardCursorLightStyles = readText("css/effects/card-cursor-light.css");
 const cardCursorLightScript = readText("js/effects/card-cursor-light.js");
 check(
@@ -313,13 +312,6 @@ check(
   "Original page switching behavior is retained",
   readText("css/site.css").includes(".view.active{display:block;animation:viewIn .42s") &&
     !html.includes("cosmic-atmosphere")
-);
-check(
-  "Archive constellation uses static styling without extra transitions",
-  html.includes("css/archive-constellation.css?v=20261206-static-1") &&
-    archiveConstellationStyles.includes(".constellation-map") &&
-    !archiveConstellationStyles.includes("transition:") &&
-    !archiveConstellationStyles.includes("@keyframes")
 );
 check(
   "Original card cursor lighting remains as an isolated lightweight effect",
@@ -343,32 +335,15 @@ check(
     !cardCursorLightScript.includes("cosmic-parallax")
 );
 
-const constellationRoutes = [
-  "#ability/Fiction",
-  "#ability/Survival%20Skills",
-  "#ability/Discipline",
-  "#ability/Cognition",
-  "#ability/Civilizational%20Mastery",
-  "#ability/Achievements",
-  "#ability/Games",
-  "#ability/Software",
-  "#ability/Music",
-  "#ability/Art"
-];
-const constellationNodeCount = (html.match(/class="constellation-node"/g) || []).length;
+const aboutPage = html.match(/<div id="aboutPage"[\\s\\S]*?(?=<div id="fictionPage")/)?.[0] || "";
 check(
-  "Archive constellation contains all ten existing ability destinations",
-  constellationNodeCount === constellationRoutes.length &&
-    constellationRoutes.every((route) => html.includes('href="' + route + '"')) &&
-    html.includes('aria-label="Ability archive constellation"')
+  "About Me keeps its original panel and excludes Archive Constellation",
+  aboutPage.includes('<section class="about-panel">') &&
+    aboutPage.includes("<h1>About me</h1>") &&
+    !/archive-constellation|constellation-node|Archive Constellation/i.test(aboutPage) &&
+    !html.includes("css/archive-constellation.css")
 );
-check(
-  "Archive constellation remains responsive and keyboard navigable",
-  archiveConstellationStyles.includes(".constellation-map") &&
-    archiveConstellationStyles.includes("@media (max-width: 900px)") &&
-    archiveConstellationStyles.includes("@media (max-width: 640px)") &&
-    archiveConstellationStyles.includes(".constellation-node:focus-visible")
-);
+
 
 if (failures.length) {
   console.error("\n" + failures.length + " quality check(s) failed.");
