@@ -40,7 +40,89 @@ for (const path of jsFiles) {
 check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join("; "));
 
 const navigationSource = readText("js/navigation.js");
+const routerSource = readText("js/router.js");
+const experienceSource = readText("js/experience.js");
 const domSource = readText("js/dom.js");
+
+check(
+  "Router is the only owner of URL parsing and browser history",
+  routerSource.includes("function resolve(") &&
+    routerSource.includes("history.pushState") &&
+    routerSource.includes("history.back()") &&
+    routerSource.includes('addEventListener("popstate"') &&
+    routerSource.includes('addEventListener("hashchange"') &&
+    !navigationSource.includes("location.hash") &&
+    !navigationSource.includes("history.") &&
+    !experienceSource.includes("location.hash") &&
+    !experienceSource.includes("history.")
+);
+check(
+  "Page Controller renders route descriptors without parsing URLs",
+  navigationSource.includes("function renderRoutePage(route)") &&
+    !navigationSource.includes("function routeFromHash") &&
+    !navigationSource.includes("function currentHash")
+);
+
+const routerContext = createContext({
+  projects: {
+    "Fiction": [],
+    "Discipline": [],
+    "Cognition": [],
+    "Survival Skills": [],
+    "Games": [{ name: "Sample Project" }]
+  },
+  fictionWorks: { "sample-story": { title: "Sample Story" } },
+  cognitionThemes: { "first-principles": { title: "First Principles" } },
+  survivalAssessmentNodes: { "risk-review": { titleEn: "Risk Review" } },
+  URLSearchParams
+});
+runInContext(routerSource, routerContext, { filename: "js/router.js" });
+const routeChecks = runInContext("(() => { const cases = {" +
+  "home: Router.resolve('#home')," +
+  "about: Router.resolve('#about')," +
+  "ability: Router.resolve('#ability')," +
+  "fiction: Router.resolve('#ability/Fiction')," +
+  "fictionDetail: Router.resolve('#ability/Fiction/sample-story')," +
+  "fictionFallback: Router.resolve('#ability/Fiction/missing')," +
+  "disciplineDetail: Router.resolve('#ability/Discipline/2022-08-2022-11')," +
+  "disciplineFallback: Router.resolve('#ability/Discipline/missing')," +
+  "cognitionDetail: Router.resolve('#ability/Cognition/first-principles')," +
+  "cognitionFallback: Router.resolve('#ability/Cognition/missing')," +
+  "survival: Router.resolve('#ability/Survival%20Skills')," +
+  "survivalCategory: Router.resolve('#ability/Survival%20Skills/situation-assessment')," +
+  "survivalDetail: Router.resolve('#ability/Survival%20Skills/situation-assessment/risk-review')," +
+  "survivalFallback: Router.resolve('#ability/Survival%20Skills/situation-assessment/missing')," +
+  "projectDetail: Router.resolve('#ability/Games/0')," +
+  "projectFallback: Router.resolve('#ability/Games/99')," +
+  "unknownCategory: Router.resolve('#ability/Missing')," +
+  "unknownTopLevel: Router.resolve('#unknown')," +
+  "section: Router.resolve('#ability/Cognition/first-principles?section=core-idea')," +
+  "malformed: Router.resolve('#ability/%E0%A4%A')" +
+  "}; return [" +
+  "cases.home.type === 'home'," +
+  "cases.about.type === 'about'," +
+  "cases.ability.type === 'ability'," +
+  "cases.fiction.type === 'fiction-index'," +
+  "cases.fictionDetail.type === 'fiction-detail'," +
+  "cases.fictionFallback.type === 'fiction-index'," +
+  "cases.disciplineDetail.type === 'discipline-detail'," +
+  "cases.disciplineFallback.type === 'discipline-index'," +
+  "cases.cognitionDetail.type === 'cognition-detail'," +
+  "cases.cognitionFallback.type === 'cognition-index'," +
+  "cases.survival.type === 'survival-index'," +
+  "cases.survivalCategory.type === 'survival-category'," +
+  "cases.survivalDetail.type === 'survival-detail'," +
+  "cases.survivalFallback.type === 'survival-category'," +
+  "cases.projectDetail.type === 'project-detail'," +
+  "cases.projectFallback.type === 'category'," +
+  "cases.unknownCategory.route === '#ability'," +
+  "cases.unknownTopLevel.route === '#home'," +
+  "cases.section.route === '#ability/Cognition/first-principles' && cases.section.hash === '#ability/Cognition/first-principles?section=core-idea'," +
+  "cases.survival.route === '#ability/Survival%20Skills'," +
+  "cases.malformed.route === '#home'" +
+  "].every(Boolean); })()", routerContext);
+check("Router preserves legacy routes and invalid-route fallbacks", routeChecks === true);
+
 const activateViewSource = domSource.match(/function activateView\(id\)\s*\{[\s\S]*?\n\}/)?.[0] || "";
 check(
   "Route rendering does not mutate browser history",
@@ -293,7 +375,6 @@ check(
     !cosmicEffectScript.includes("viewTransitionPauseMs")
 );
 
-const experienceSource = readText("js/experience.js");
 check(
   "Settled web fonts do not trigger a second page restoration on every route",
   experienceSource.includes("document.fonts?.status === 'loading'") &&

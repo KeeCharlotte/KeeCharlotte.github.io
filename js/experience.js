@@ -7,7 +7,6 @@
 
   const detailViews = new Set(['fictionDetailPage', 'disciplinePeriodPage',
     'cognitionDetailPage', 'survivalDetailPage', 'projectPage']);
-  const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
   const byId = id => document.getElementById(id);
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -17,73 +16,12 @@
   };
   const memory = new Map();
   const lastVisit = new Map();
-  let entry = null;
-  let renderedHash = '';
   let generation = 0;
   let inputVersion = 0;
-  let busy = false;
   let chapterHeadings = [];
   let scrollFrame = 0;
   let saveTimer = 0;
 
-  // Parse defensively before the legacy router decodes any user-supplied hash.
-  function describe(hash = location.hash) {
-    const [path, query = ''] = String(hash || '#home').replace(/^#/, '').split('?');
-    let parts;
-    try { parts = path.split('/').map(decodeURIComponent); }
-    catch { parts = ['home']; }
-    const trail = [{ route: '#home', label: 'Home' }];
-    let route = '#home';
-    let category = '';
-    if (parts[0] === 'about') {
-      route = '#about'; trail.push({ route, label: 'About me' });
-    } else if (parts[0] === 'ability') {
-      route = '#ability'; trail.push({ route, label: 'Ability' });
-      if (parts[1] && own(projects, parts[1])) {
-        category = parts[1];
-        route += '/' + encodeURIComponent(category);
-        trail.push({ route, label: category });
-        const slug = parts[2];
-        let label = '';
-        if (category === 'Fiction' && slug && own(fictionWorks, slug)) label = fictionWorks[slug].title;
-        else if (category === 'Cognition' && slug && own(cognitionThemes, slug)) label = cognitionThemes[slug].title;
-        else if (category === 'Discipline' && slug === '2022-08-2022-11') label = 'High School · Second Year';
-        else if (category === 'Survival Skills' && slug === 'situation-assessment') label = 'Situation Assessment';
-        else if (!['Fiction', 'Cognition', 'Discipline', 'Survival Skills'].includes(category)
-          && /^\d+$/.test(slug || '') && projects[category][Number(slug)]) label = projects[category][Number(slug)].name;
-        if (label) {
-          route += '/' + encodeURIComponent(slug);
-          trail.push({ route, label });
-          if (category === 'Survival Skills' && parts[3] && own(survivalAssessmentNodes, parts[3])) {
-            route += '/' + encodeURIComponent(parts[3]);
-            trail.push({ route, label: survivalAssessmentNodes[parts[3]].titleEn });
-          }
-        }
-      }
-    }
-    const candidate = new URLSearchParams(query).get('section') || '';
-    const section = /^[A-Za-z0-9_-]+$/.test(candidate) ? candidate : '';
-    return { route, category, trail, section,
-      hash: route + (section ? '?section=' + encodeURIComponent(section) : ''),
-      parent: trail.length > 1 ? trail[trail.length - 2] : null };
-  }
-
-  function makeEntry(route, from = null, saved = null) {
-    return { id: globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2),
-      route, from, x: saved?.x || 0, y: saved?.y || 0, focusId: saved?.focusId || '' };
-  }
-  function writeState(hash = location.hash || '#home') {
-    history.replaceState({ ...history.state, portfolio: entry }, '', hash);
-  }
-  function remember(write = true, focus = document.activeElement) {
-    if (!entry) return;
-    const view = document.querySelector('.view.active');
-    entry = { ...entry, x: window.scrollX, y: window.scrollY,
-      focusId: view?.contains(focus) && focus.id ? focus.id : entry.focusId };
-    memory.set(entry.id, { ...entry });
-    lastVisit.set(entry.route, { ...entry });
-    if (write && history.state?.portfolio?.id === entry.id && describe().route === entry.route) writeState();
-  }
   function routeLink(label, route, className = '', up = false) {
     const a = el('a', className, label);
     a.href = route; a.dataset.route = route;
@@ -435,13 +373,26 @@
     updateChapterPosition();
     return true;
   }
+  function remember(write = true, focus = document.activeElement) {
+    const entry = Router.getCurrentEntry();
+    if (!entry) return;
+    const view = document.querySelector('.view.active');
+    const snapshot = {
+      x: window.scrollX,
+      y: window.scrollY,
+      focusId: view?.contains(focus) && focus.id ? focus.id : entry.focusId
+    };
+    const saved = { ...entry, ...snapshot };
+    memory.set(entry.id, saved);
+    lastVisit.set(entry.route, saved);
+    if (write) Router.updateCurrentEntry(snapshot);
+  }
+
   function render(info, saved = null, initial = false) {
     const token = ++generation;
     const input = inputVersion;
-    routeFromHash(); // Existing content/renderers; URL already validated.
+    renderRoutePage(info);
     const { view, title } = decorate(info);
-    renderedHash = location.hash;
-    busy = false;
     const restore = () => {
       if (token !== generation || input !== inputVersion) return;
       updateTocVisibility();
@@ -462,53 +413,18 @@
       document.fonts.ready.then(() => requestAnimationFrame(restore));
     }
   }
-  function navigate(hash, up = false, source = null) {
-    const info = describe(hash);
-    const current = describe();
-    if (busy) return;
-    if (info.route === current.route && info.section) {
-      remember(true, source || document.activeElement);
-      if (moveToSection(info.section, true)) {
-        writeState(info.hash); renderedHash = info.hash;
-      }
-      return;
-    }
-    if (info.route === current.route) {
-      writeState(info.route); renderedHash = info.route;
-      document.querySelector('.view.active h1')?.focus({ preventScroll: true });
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); remember();
-      return;
-    }
-    remember(true, source || document.activeElement);
-    if (up && entry.from?.route === info.route) {
-      busy = true; history.back(); return;
-    }
-    const from = { id: entry.id, route: entry.route };
-    const saved = up ? lastVisit.get(info.route) : null;
-    entry = makeEntry(info.route, from, saved);
-    history.pushState({ portfolio: entry }, '', info.hash);
-    render(info, saved);
-  }
-  function locationChanged() {
-    if (location.hash === renderedHash && history.state?.portfolio?.id === entry?.id) { busy = false; return; }
-    remember(false);
-    const info = describe();
-    const state = history.state?.portfolio;
-    const saved = state?.route === info.route ? memory.get(state.id) || state : null;
-    entry = saved ? { ...saved } : makeEntry(info.route);
-    writeState(info.hash);
-    render(info, saved);
-  }
 
   document.addEventListener('click', event => {
     const a = event.target.closest('a');
-    if (!a || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
+    if (!a || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey || a.target === '_blank' ||
+        a.hasAttribute('download')) return;
     if (a.dataset.skip) {
       event.preventDefault();
       const main = a.closest('.view').querySelector('main');
-      main.focus({ preventScroll: true }); main.scrollIntoView({ block: 'start', behavior: 'instant' }); return;
+      main.focus({ preventScroll: true });
+      main.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
-    if (a.dataset.route) { event.preventDefault(); navigate(a.dataset.route, a.dataset.up === 'true', a); }
   });
   ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(type => {
     window.addEventListener(type, () => { inputVersion++; }, { passive: true, capture: true });
@@ -518,16 +434,27 @@
     clearTimeout(saveTimer); saveTimer = setTimeout(() => remember(), 180);
   }, { passive: true });
   window.addEventListener('pagehide', () => remember());
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') remember(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') remember();
+  });
   let resizeTimer;
-  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(updateTocVisibility, 120); });
-  window.addEventListener('popstate', locationChanged);
-  window.addEventListener('hashchange', locationChanged);
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(updateTocVisibility, 120);
+  });
+
   flattenDirectory();
-  const initial = describe();
-  const previous = history.state?.portfolio;
-  entry = previous?.route === initial.route ? { ...previous } : makeEntry(initial.route);
-  writeState(initial.hash);
-  render(initial, previous?.route === initial.route ? previous : null, true);
+  Router.start({
+    render,
+    remember: focus => remember(true, focus),
+    rememberPrevious: () => remember(false),
+    getSaved: route => lastVisit.get(route),
+    getSavedById: id => memory.get(id),
+    onSection: id => moveToSection(id, true),
+    onSameRoute: () => {
+      document.querySelector('.view.active h1')?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      remember();
+    }
+  });
 })();

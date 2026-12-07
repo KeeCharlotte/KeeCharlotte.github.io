@@ -1,7 +1,3 @@
-function currentHash(){
-  return (window.location.hash||"#home").split("?")[0]
-}
-
 function showPortal(){
   activateView("portalPage");
   document.title="KeeCharlotte — Life Portfolio"
@@ -133,65 +129,6 @@ function openCategory(category){
   document.title=category+" — KeeCharlotte"
 }
 
-function routeFromHash(){
-  const parts=currentHash().replace(/^#/,"").split("/");
-  if(parts[0]==="ability"){
-    if(!parts[1]){
-      showAbility();
-      return
-    }
-    const category=decodeURIComponent(parts[1]);
-    if(category==="Fiction"){
-      if(parts[2]&&fictionWorks[parts[2]])openFictionWork(parts[2]);
-      else showFiction();
-      return
-    }
-    if(category==="Discipline"){
-      if(parts[2]==="2022-08-2022-11")openDisciplinePeriod("2022-08-2022-11");
-      else showDiscipline();
-      return
-    }
-    if(category==="Cognition"){
-      if(parts[2]&&cognitionThemes[parts[2]])openCognitionTheme(parts[2]);
-      else showCognition();
-      return
-    }
-    if(category==="Survival Skills"){
-      if(!parts[2]){
-        showSurvival();
-        return
-      }
-      if(parts[2]==="situation-assessment"){
-        if(parts[3]&&survivalAssessmentNodes[parts[3]])openSurvivalDetail(parts[3]);
-        else openSurvivalCategory("situation-assessment");
-        return
-      }
-      showSurvival();
-      return
-    }
-    if(!Object.prototype.hasOwnProperty.call(projects,category)){
-      showAbility();
-      return
-    }
-    currentCategory=category;
-    openCategory(category);
-    if(parts[2]!==undefined){
-      const index=Number(parts[2]);
-      if(Number.isInteger(index)&&projects[category][index]){
-        currentCategory=category;
-        renderProject(projects[category][index])
-      }
-
-    }
-    return
-  }
-  if(parts[0]==="about"){
-    showAbout();
-    return
-  }
-  showPortal()
-}
-
 function showSurvival(){
   currentCategory="Survival Skills";
   renderSurvivalIndex();
@@ -217,4 +154,59 @@ function openSurvivalDetail(slug){
   currentCategory="Survival Skills";
   activateView("survivalDetailPage");
   document.title=survivalAssessmentNodes[slug].titleEn+" — Survival Skills — KeeCharlotte"
+}
+
+
+/**
+ * Page Controller: receives a normalized route descriptor from Router and
+ * delegates rendering to the existing page renderers.
+ */
+function renderRoutePage(route) {
+  switch (route.type) {
+    case "home":
+      showPortal();
+      break;
+    case "about":
+      showAbout();
+      break;
+    case "ability":
+      showAbility();
+      break;
+    case "fiction-index":
+      showFiction();
+      break;
+    case "fiction-detail":
+      openFictionWork(route.slug);
+      break;
+    case "discipline-index":
+      showDiscipline();
+      break;
+    case "discipline-detail":
+      openDisciplinePeriod(route.slug);
+      break;
+    case "cognition-index":
+      showCognition();
+      break;
+    case "cognition-detail":
+      openCognitionTheme(route.slug);
+      break;
+    case "survival-index":
+      showSurvival();
+      break;
+    case "survival-category":
+      openSurvivalCategory(route.slug);
+      break;
+    case "survival-detail":
+      openSurvivalDetail(route.detailSlug);
+      break;
+    case "category":
+      openCategory(route.category);
+      break;
+    case "project-detail":
+      openCategory(route.category);
+      renderProject(projects[route.category][route.index]);
+      break;
+    default:
+      showPortal();
+  }
 }
