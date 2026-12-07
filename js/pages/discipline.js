@@ -62,3 +62,23 @@ function renderDisciplinePeriod(slug) {
   return true;
 
 }
+
+PageRegistry.register("discipline-index", () => {
+  const category = CategoryRegistry.get("discipline");
+  currentCategory = category.title;
+  renderDisciplineIndex();
+  activateView("disciplinePage");
+  document.title = category.title + " — KeeCharlotte";
+});
+
+PageRegistry.register("discipline-detail", (route) => {
+  const category = CategoryRegistry.get("discipline");
+  const period = ContentCatalog.getEntry(category.slug, route.entrySlug);
+  if (!period || !renderDisciplinePeriod(route.entrySlug)) {
+    return PageRegistry.render({ type: "discipline-index" });
+  }
+
+  currentCategory = category.title;
+  activateView("disciplinePeriodPage");
+  document.title = period.detail.title + " — " + category.title;
+});
