@@ -104,3 +104,6 @@ PageRegistry.register("cognition-detail", (route) => {
   activateView("cognitionDetailPage");
   document.title = theme.title + " — " + category.title + " — KeeCharlotte";
 });
+
+PageRegistry.registerTemplate("cognition-index", "features/cognition/index.html");
+PageRegistry.registerTemplate("cognition-detail", "features/cognition/detail.html");

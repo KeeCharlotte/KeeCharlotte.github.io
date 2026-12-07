@@ -166,3 +166,6 @@ PageRegistry.register("fiction-detail", (route) => {
   activateView("fictionDetailPage");
   document.title = work.title + " — KeeCharlotte";
 });
+
+PageRegistry.registerTemplate("fiction-index", "features/fiction/index.html");
+PageRegistry.registerTemplate("fiction-detail", "features/fiction/detail.html");

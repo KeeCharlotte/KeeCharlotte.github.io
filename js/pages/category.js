@@ -76,3 +76,5 @@ PageRegistry.register("category", (route) => {
   activateView("categoryPage");
   document.title = category.title + " — KeeCharlotte";
 });
+
+PageRegistry.registerTemplate("category", "features/projects/category.html");

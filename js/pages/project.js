@@ -189,3 +189,5 @@ PageRegistry.register("project-detail", (route) => {
   activateView("projectPage");
   document.title = project.name + " — KeeCharlotte";
 });
+
+PageRegistry.registerTemplate("project-detail", "features/projects/detail.html");

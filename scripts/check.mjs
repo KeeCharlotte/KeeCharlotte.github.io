@@ -27,6 +27,9 @@ function walkFiles(directory) {
 }
 
 const html = readText("index.html");
+const templateFiles = walkFiles("features").filter((path) => path.endsWith(".html")).sort();
+const templateMarkup = templateFiles.map(readText).join("\n");
+const allMarkup = html + "\n" + templateMarkup;
 const jsFiles = [...walkFiles("js"), ...walkFiles("data")].filter((path) => path.endsWith(".js"));
 const syntaxErrors = [];
 
@@ -38,8 +41,18 @@ for (const path of jsFiles) {
   }
 }
 check("All JavaScript files parse", syntaxErrors.length === 0, syntaxErrors.join("; "));
+check(
+  "Page markup lives in feature-owned template files rather than index.html",
+  templateFiles.length === 14 &&
+    !/<div id="[^"]+" class="view[^"]*">/.test(html) &&
+    html.includes('id="page-root"') &&
+    templateFiles.every((path) => (readText(path).match(/<div id="[^"]+" class="view[^"]*">/g) || []).length === 1),
+  "Expected 14 feature-owned page templates and an empty page host in index.html"
+);
 
 const navigationSource = readText("js/navigation.js");
+const templateLoaderSource = readText("js/page-template-loader.js");
+const bootstrapSource = readText("js/bootstrap.js");
 const routerSource = readText("js/router.js");
 const routeResolverSource = readText("js/route-resolver.js");
 const experienceSource = readText("js/experience.js");
@@ -339,12 +352,12 @@ check(
 );
 check(
   "Portfolio section navigation has a semantic landmark",
-  /<nav class="portal-grid" aria-label="Portfolio sections">/.test(html)
+  /<nav class="portal-grid" aria-label="Portfolio sections">/.test(templateMarkup)
 );
 
 check(
   "Navigation uses data attributes instead of inline click handlers",
-  !/\bonclick\s*=/.test(html) &&
+  !/\bonclick\s*=/.test(allMarkup) &&
     jsFiles.every((path) => !/\.onclick\s*=|getAttribute\(\s*["']onclick["']\s*\)/.test(readText(path))),
   "Remove inline handlers and direct onclick assignments"
 );
@@ -362,6 +375,7 @@ for (const path of actualPageFiles) {
   runInContext(readText(path), pageRegistryContext, { filename: path + " registration test" });
 }
 const registeredPageTypes = runInContext("PageRegistry.list()", pageRegistryContext);
+const pageTemplateRoutes = runInContext("PageRegistry.listTemplateRoutes()", pageRegistryContext);
 const expectedPageTypes = [
   "ability",
   "about",
@@ -383,6 +397,23 @@ check(
   JSON.stringify(registeredPageTypes) === JSON.stringify(expectedPageTypes),
   "Registered route types: " + registeredPageTypes.join(", ")
 );
+check(
+  "Feature page modules register the template files they own",
+  pageTemplateRoutes.length === expectedPageTypes.length &&
+    expectedPageTypes.every((type) => pageTemplateRoutes.some((entry) => entry.routeType === type)) &&
+    pageTemplateRoutes.every((entry) => templateFiles.includes(entry.path)) &&
+    new Set(pageTemplateRoutes.map((entry) => entry.path)).size === pageTemplateRoutes.length,
+  "Every registered page type must own exactly one existing feature template"
+);
+check(
+  "Page template loader validates and mounts isolated view fragments",
+  templateLoaderSource.includes('document.getElementById("page-root")') &&
+    templateLoaderSource.includes("new DOMParser()") &&
+    templateLoaderSource.includes('classList.contains("view")') &&
+    templateLoaderSource.includes("document.importNode(view, true)") &&
+    templateLoaderSource.includes("Duplicate HTML id")
+);
+
 
 const registryBehavior = runInContext(`(() => {
   let received = null;
@@ -460,12 +491,20 @@ check(
 );
 check("The data registry loads before category data", loadedDataFiles[0] === "data/registry.js");
 check(
+  "Template loader and bootstrap are ordered after page registration",
+  scriptSources.indexOf("js/page-template-loader.js") > scriptSources.indexOf("js/pages/project.js") &&
+    scriptSources.indexOf("js/experience.js") > scriptSources.indexOf("js/navigation.js") &&
+    scriptSources.indexOf("js/bootstrap.js") > scriptSources.indexOf("js/experience.js") &&
+    bootstrapSource.includes("PageTemplateLoader.mount(PageRegistry.listTemplates())") &&
+    bootstrapSource.includes("Experience.start()")
+);
+check(
   "Route Resolver loads after all category data and before Router",
   Math.max(...loadedDataFiles.map((path) => scriptSources.indexOf(path))) < scriptSources.indexOf("js/route-resolver.js") &&
     scriptSources.indexOf("js/route-resolver.js") < scriptSources.indexOf("js/router.js")
 );
 
-const localResources = [...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)]
+const localResources = [...allMarkup.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)]
   .map((match) => match[1])
   .filter((value) => !/^(?:https?:|\/\/|#|mailto:|tel:|data:|javascript:)/i.test(value))
   .map((value) => decodeURIComponent(value.split(/[?#]/, 1)[0]))
@@ -473,7 +512,7 @@ const localResources = [...html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)]
 const missingResources = localResources.filter((path) => !existsSync(resolve(root, path.replace(/^\/+/, ""))));
 check("All local HTML resources exist", missingResources.length === 0, missingResources.join(", "));
 
-const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+const ids = [...allMarkup.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
 const idSet = new Set(ids);
 const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
 check("HTML IDs are unique", duplicateIds.length === 0, [...new Set(duplicateIds)].join(", "));
@@ -500,7 +539,7 @@ check(
 );
 
 const imageReferences = new Set();
-for (const path of [...jsFiles, "index.html", "css/site.css", "css/experience.css"]) {
+for (const path of [...jsFiles, "index.html", ...templateFiles, "css/site.css", "css/experience.css"]) {
   const source = readText(path);
   for (const match of source.matchAll(/\bimages\/[A-Za-z0-9._/-]+/g)) {
     imageReferences.add(match[0]);
@@ -743,16 +782,16 @@ if (!dataLoadError && dataContext) {
 
 const cosmicEffectScript = readText("js/effects/cosmic-particles.js");
 const cosmicEffectStyles = readText("css/effects/cosmic-particles.css");
-const portfolioViews = [...html.matchAll(/<div id="[^"]+" class="view[^"]*">/g)];
+const portfolioViews = [...templateMarkup.matchAll(/<div id="[^"]+" class="view[^"]*">/g)];
 const everyViewHasShell = portfolioViews.every((match, index) => {
   const nextView = portfolioViews[index + 1];
-  const end = nextView ? nextView.index : html.length;
-  return html.slice(match.index, end).includes('<div class="shell">');
+  const end = nextView ? nextView.index : templateMarkup.length;
+  return templateMarkup.slice(match.index, end).includes('<div class="shell">');
 });
 
 check(
   "One shared particle canvas follows every active portfolio view",
-  (html.match(/id="cosmicParticles"/g) || []).length === 1 &&
+  (templateMarkup.match(/id="cosmicParticles"/g) || []).length === 1 &&
     portfolioViews.length >= 10 &&
     everyViewHasShell &&
     cosmicEffectScript.includes('document.querySelector(".view.active")') &&
@@ -823,19 +862,20 @@ const cardCursorLightStyles = readText("css/effects/card-cursor-light.css");
 const cardCursorLightScript = readText("js/effects/card-cursor-light.js");
 check(
   "Added cosmic atmosphere runtime and animated background are not loaded",
-  !html.includes("cosmic-atmosphere") &&
-    !html.includes("cosmic-nebula-drift") &&
-    !html.includes("cosmic-content-arrive")
+  !allMarkup.includes("cosmic-atmosphere") &&
+    !allMarkup.includes("cosmic-nebula-drift") &&
+    !allMarkup.includes("cosmic-content-arrive")
 );
 check(
   "Original page switching behavior is retained",
   readText("css/site.css").includes(".view.active{display:block;animation:viewIn .42s") &&
-    !html.includes("cosmic-atmosphere")
+    !allMarkup.includes("cosmic-atmosphere")
 );
 check(
   "Original card cursor lighting remains as an isolated lightweight effect",
   html.includes("css/effects/card-cursor-light.css?v=20261206-static-2") &&
-    html.includes("js/effects/card-cursor-light.js?v=20261206-static-2") &&
+    bootstrapSource.includes("js/effects/cosmic-particles.js") &&
+    bootstrapSource.includes("js/effects/card-cursor-light.js") &&
     cardCursorLightStyles.includes("radial-gradient(") &&
     cardCursorLightScript.includes("requestAnimationFrame(updateCardLight)") &&
     cardCursorLightScript.includes("--cursor-light-x") &&
@@ -849,12 +889,12 @@ check(
 );
 check(
   "Card lighting is the only retained pointer-local atmosphere effect",
-  !html.includes("cosmic-atmosphere") &&
+  !allMarkup.includes("cosmic-atmosphere") &&
     !cardCursorLightStyles.includes("@keyframes") &&
     !cardCursorLightScript.includes("cosmic-parallax")
 );
 
-const aboutPage = html.match(/<div id="aboutPage"[\s\S]*?(?=<div id="fictionPage")/)?.[0] || "";
+const aboutPage = readText("features/about/index.html");
 check(
   "About Me keeps its original panel and excludes Archive Constellation",
   aboutPage.includes('<section class="about-panel">') &&

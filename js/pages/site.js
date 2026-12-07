@@ -8,3 +8,6 @@ PageRegistry.register("about", () => {
   activateView("aboutPage");
   document.title = "About me — KeeCharlotte";
 });
+
+PageRegistry.registerTemplate("home", "features/home/index.html");
+PageRegistry.registerTemplate("about", "features/about/index.html");

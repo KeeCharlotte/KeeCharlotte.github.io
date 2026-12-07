@@ -1,6 +1,6 @@
 /* A small navigation layer over the existing renderers. No framework or
    content fetch is required. Existing hashes remain valid. */
-(() => {
+const Experience = (() => {
   'use strict';
   // Life-portfolio introductions record purpose, choices and experience.
   // Implementation status and versioned evidence belong in the linked project repositories.
@@ -251,7 +251,8 @@
     resizeTimer = setTimeout(updateTocVisibility, 120);
   });
 
-  Router.start({
+  function start() {
+    Router.start({
     render,
     remember: focus => remember(true, focus),
     rememberPrevious: () => remember(false),
@@ -264,4 +265,7 @@
       remember();
     }
   });
+  }
+
+  return Object.freeze({ start });
 })();

@@ -40,3 +40,5 @@ PageRegistry.register("ability", () => {
   activateView("abilityPage");
   document.title = "Ability — KeeCharlotte";
 });
+
+PageRegistry.registerTemplate("ability", "features/ability/index.html");
