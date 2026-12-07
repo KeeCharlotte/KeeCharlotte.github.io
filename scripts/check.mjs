@@ -167,6 +167,10 @@ const fakeDocument = {
 const historyContext = createContext({
   window: fakeWindow,
   document: fakeDocument,
+  historyEntries,
+  location,
+  browserListeners,
+  get historyIndex() { return historyIndex; },
   projects: {},
   fictionWorks: {},
   cognitionThemes: {},
