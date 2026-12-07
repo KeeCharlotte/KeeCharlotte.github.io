@@ -103,3 +103,35 @@ function renderSurvivalCategory(slug) {
   return true;
 
 }
+
+PageRegistry.register("survival-index", () => {
+  const category = CategoryRegistry.get("survival-skills");
+  currentCategory = category.title;
+  renderSurvivalIndex();
+  activateView("survivalPage");
+  document.title = category.title + " — KeeCharlotte";
+});
+
+PageRegistry.register("survival-category", (route) => {
+  const category = CategoryRegistry.get("survival-skills");
+  const section = ContentCatalog.getSection(category.slug, route.sectionSlug);
+  if (!section || !renderSurvivalCategory(route.sectionSlug)) {
+    return PageRegistry.render({ type: "survival-index" });
+  }
+
+  currentCategory = category.title;
+  activateView("survivalCategoryPage");
+  document.title = (section.title || section.titleEn) + " — " + category.title + " — KeeCharlotte";
+});
+
+PageRegistry.register("survival-detail", (route) => {
+  const category = CategoryRegistry.get("survival-skills");
+  const entry = ContentCatalog.getSectionEntry(category.slug, route.sectionSlug, route.entrySlug);
+  if (!entry || !renderSurvivalDetail(route.entrySlug)) {
+    return PageRegistry.render({ type: "survival-category", sectionSlug: route.sectionSlug });
+  }
+
+  currentCategory = category.title;
+  activateView("survivalDetailPage");
+  document.title = entry.titleEn + " — " + category.title + " — KeeCharlotte";
+});

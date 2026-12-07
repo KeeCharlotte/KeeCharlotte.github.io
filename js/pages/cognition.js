@@ -83,3 +83,24 @@ function renderCognitionTheme(theme){
   });
   content.appendChild(list)
 }
+
+PageRegistry.register("cognition-index", () => {
+  const category = CategoryRegistry.get("cognition");
+  currentCategory = category.title;
+  currentCognitionTheme = "";
+  renderCognitionIndex();
+  activateView("cognitionPage");
+  document.title = category.title + " — KeeCharlotte";
+});
+
+PageRegistry.register("cognition-detail", (route) => {
+  const category = CategoryRegistry.get("cognition");
+  const theme = ContentCatalog.getEntry(category.slug, route.entrySlug);
+  if (!theme) return PageRegistry.render({ type: "cognition-index" });
+
+  currentCategory = category.title;
+  currentCognitionTheme = route.entrySlug;
+  renderCognitionTheme(theme);
+  activateView("cognitionDetailPage");
+  document.title = theme.title + " — " + category.title + " — KeeCharlotte";
+});

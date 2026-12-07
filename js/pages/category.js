@@ -65,3 +65,14 @@ function renderCategoryPage(categorySlug) {
   });
   return true;
 }
+
+PageRegistry.register("category", (route) => {
+  const category = CategoryRegistry.get(route.categorySlug);
+  if (!category || !renderCategoryPage(category.slug)) {
+    return PageRegistry.render({ type: "ability" });
+  }
+
+  currentCategory = category.title;
+  activateView("categoryPage");
+  document.title = category.title + " — KeeCharlotte";
+});

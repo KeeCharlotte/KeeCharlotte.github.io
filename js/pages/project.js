@@ -177,3 +177,15 @@ function renderProjectPage(project, category) {
   renderProjectOverview(view, project);
   renderProjectTechnologies(project);
 }
+
+PageRegistry.register("project-detail", (route) => {
+  const category = CategoryRegistry.get(route.categorySlug);
+  const project = category && ContentCatalog.getEntry(category.slug, route.entrySlug);
+  if (!category) return PageRegistry.render({ type: "ability" });
+  if (!project) return PageRegistry.render({ type: "category", categorySlug: category.slug });
+
+  currentCategory = category.title;
+  renderProjectPage(project, category.title);
+  activateView("projectPage");
+  document.title = project.name + " — KeeCharlotte";
+});
