@@ -9,6 +9,7 @@ import "../../features/fiction/page.js";
 import "../../features/cognition/page.js";
 import "../../features/discipline/page.js";
 import "../../features/survival-skills/page.js";
+import { validateProjectEntry } from "../../features/projects/data/validation.js";
 import { check } from "./shared.mjs";
 
 const expectedCategories = [
@@ -36,6 +37,35 @@ const survivalSection = ContentCatalog.getSection("survival-skills", "situation-
 check("Survival Skills 的分類與六個節點都有明確路由標題",
   survivalSection?.routeLabel === "Situation Assessment" && Object.isFrozen(survivalSection) && Object.isFrozen(survivalSection.data) &&
   survivalEntries.length === 6 && survivalEntries.every((entry) => entry.routeLabel));
+
+const metadataContracts = [
+  ["fiction", ["eyebrow", "title", "introEn", "introZh", "worksTitle", "detailPurpose"]],
+  ["cognition", ["eyebrow", "title", "introEn", "introZh", "archiveTitle"]],
+  ["discipline", ["eyebrow", "title", "introEn", "introZh", "periodsTitle"]],
+  ["games", ["introEn", "introZh"]],
+  ["software", ["introEn", "introZh"]],
+  ["survival-skills", ["eyebrow", "title", "introEn", "introZh", "treeTitle", "treeSubtitle", "majorCategories"]]
+];
+check("所有已啟用 Feature metadata 都符合頁面必要欄位",
+  metadataContracts.every(([slug, fields]) => {
+    const meta = ContentCatalog.getMeta(slug);
+    return meta && fields.every((field) => meta[field] !== undefined && meta[field] !== null &&
+      (typeof meta[field] !== "string" || meta[field].trim().length > 0));
+  }));
+
+let invalidProjectRejected = false;
+try {
+  validateProjectEntry({
+    name: "Invalid project",
+    descriptionEn: "Description",
+    descriptionZh: "說明",
+    status: "Draft",
+    start: "2026",
+    technology: "HTML",
+    github: "http://example.com"
+  }, "invalid-project", "Software project");
+} catch { invalidProjectRejected = true; }
+check("Projects 資料驗證會拒絕非 HTTPS 原始資料連結", invalidProjectRejected);
 
 const pageTypes = [
   "ability", "about", "category", "cognition-detail", "cognition-index",

@@ -223,13 +223,13 @@ ContentCatalog 負責接收功能資料並提供查詢介面。功能資料模�
 - 排序清單不得重複、遺漏或引用不存在的 slug。
 - 樹狀分類及子節點也必須符合相同的 slug 與 routeLabel 要求。
 
-各功能另外提供自己的驗證器，檢查 renderer 需要的資料欄位，例如：
+各功能另外提供 `validateMeta` 與 `validateEntry` 驗證器，在註冊時檢查頁面 metadata 及 renderer 需要的內容欄位，例如：
 
 - Fiction：作品名稱、狀態、期間及詳細作品資料。
 - Cognition：主題、內容類型、理論資料或反思清單。
 - Discipline：日期、情境、日常紀錄、轉變項目及成果資料。
 - Projects：專案名稱、描述、狀態、技術資訊及 HTTPS 原始資料連結。
-- Survival Skills：節點標題、說明、內容段落、判斷原則及參考資料連結。
+- Survival Skills：頁面摘要、主要分類、樹狀根節點、優先節點、內容段落、判斷原則及參考資料連結。
 
 若資料不完整，錯誤會在模組註冊時暴露，不必等 renderer 執行後才發現。
 
@@ -239,7 +239,7 @@ ContentCatalog.register() 會先複製來源資料，再深層凍結保存內容
 
 因此，功能 renderer 即使取得內容資料，也不能意外修改其他頁面會使用的共用資料。註冊完成後，來源模組若被其他程式修改，也不會改變已註冊的資料副本。
 
-目前各功能的 entry 與 Survival Skills section 已有專屬驗證；分類 metadata 尚未全面定義細緻的欄位 schema。未來若 metadata 結構持續擴張，再逐步補齊，不應為了形式引入過度通用的資料驗證系統。
+目前各已啟用功能均在註冊時驗證必要的頁面 metadata；Fiction、Cognition、Discipline、Projects 與 Survival Skills 也各自驗證 renderer 會讀取的內容結構。這些驗證只涵蓋明確必要欄位，並非完整的通用 JSON Schema 系統。若未來新增欄位或呈現分支，必須同步更新對應驗證器與測試。
 
 ## 七、CSS 所有權與載入順序
 
@@ -256,6 +256,7 @@ CSS 所有權原則：
 - 只有真正跨功能重用的基礎樣式才放入 css/base.css。
 - 共用閱讀模組只處理通用閱讀容器、章節目錄及焦點行為，不依賴特定 Feature 的私有 selector。
 - Discipline 專屬的期間資訊、標題與中文副標樣式由 Discipline 自己管理。
+- Fiction、Projects 與 Discipline 共用的 `.archive-section`、`.archive-section-title`、`.archive-summary` 由 `css/base.css` 管理，不屬於其中任何單一功能。
 - 不應讓一個 Feature 的 stylesheet 替另一個 Feature 定義專屬樣式。
 - CSS 由 index.html 直接載入，不使用 CSS @import，讓瀏覽器可平行下載並維持明確的載入順序。
 
@@ -338,9 +339,8 @@ GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態及
 1. **跨瀏覽器驗證：** 目前 E2E 以 Chromium 為基礎；若網站使用者環境或互動需求增加，應加入 Firefox 與 WebKit。
 2. **視覺回歸測試：** 現在有響應式溢位檢查，但沒有基準截圖與像素差異比較。若頁面視覺頻繁變更，應建立穩定的視覺測試情境。
 3. **無障礙稽核：** 已有語意連結、skip link 及焦點樣式，但尚未完成完整鍵盤流程、ARIA 與螢幕閱讀器稽核。
-4. **metadata schema：** 內容 entry 與 Survival Skills section 已經驗證，但分類 metadata 尚未全部建立嚴格欄位契約。
-5. **功能清單仍有明確重複設定：** 新增 Feature 時，需要同步更新 bootstrap、CSS 載入清單及測試。這種集中式組合目前可控，檢查程式會驗證部分對應關係；若功能數量顯著增加，再考慮建立單一 Feature Manifest。
-6. **模板採啟動時一次載入：** 目前所有 Feature 模板在啟動時掛載，對目前頁面數量可接受；若模板或內容顯著增加，再依效能測量結果考慮延遲載入。
+4. **功能清單仍有明確重複設定：** 新增 Feature 時，需要同步更新 bootstrap、CSS 載入清單及測試。這種集中式組合目前可控，檢查程式會驗證部分對應關係；若功能數量顯著增加，再考慮建立單一 Feature Manifest。
+5. **模板採啟動時一次載入：** 目前所有 Feature 模板在啟動時掛載，對目前頁面數量可接受；若模板或內容顯著增加，再依效能測量結果考慮延遲載入。
 
 這些項目不構成推倒現有架構的理由，而是可依網站規模、真實使用情況與效能證據逐步改善的範圍。
 

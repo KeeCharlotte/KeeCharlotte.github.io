@@ -1,5 +1,3 @@
-import { ContentCatalog } from "../../../shared/content-registry.js";
-
 export function validateProjectMeta(meta, categoryName) {
   for (const key of ["introEn", "introZh"]) {
     if (typeof meta[key] !== "string" || !meta[key].trim()) {
