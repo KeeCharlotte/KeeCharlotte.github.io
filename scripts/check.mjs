@@ -76,8 +76,15 @@ check(
   "Page Controller delegates normalized route descriptors without feature-specific routing",
   navigationSource.includes("function renderRoutePage(route)") &&
     navigationSource.includes("PageRegistry.render(route)") &&
-    !/switch\\s*\\(\\s*route\\.type/.test(navigationSource) &&
-    !/(?:showFiction|openFictionWork|showCognition|openCognitionTheme|showSurvival|openSurvivalCategory|openSurvivalDetail|openProject)\\s*\\(/.test(navigationSource) &&
+    !navigationSource.includes("switch (route.type)") &&
+    !navigationSource.includes("showFiction(") &&
+    !navigationSource.includes("openFictionWork(") &&
+    !navigationSource.includes("showCognition(") &&
+    !navigationSource.includes("openCognitionTheme(") &&
+    !navigationSource.includes("showSurvival(") &&
+    !navigationSource.includes("openSurvivalCategory(") &&
+    !navigationSource.includes("openSurvivalDetail(") &&
+    !navigationSource.includes("openProject(") &&
     !navigationSource.includes("location.hash") &&
     !navigationSource.includes("history.")
 );
