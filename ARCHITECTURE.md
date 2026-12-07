@@ -132,19 +132,21 @@ features/<feature>/
 
 ```text
 index.html
-    │
+    │ 載入
     ▼
-js/bootstrap.js ───────► features/<feature>/
-    │                           │
-    │                           ├── page.js
-    │                           ├── data.js
-    │                           ├── *.html
-    │                           └── styles.css
-    │                           │
-    │                           ▼
-    ├── js/ 基礎設施 ◄────── shared/
+js/bootstrap.js（唯一組合入口）
     │
-    └── css 載入清單
+    ├── 匯入各功能入口 ─────────► features/<feature>/page.js
+    │                                      │
+    │                                      ├── 使用自身資料、模板與樣式
+    │                                      ├── 使用 shared/ 共用能力
+    │                                      └── 使用 js/page-registry.js 註冊頁面
+    │
+    ├── 啟動 js/ 內的應用程式基礎設施
+    │                 │
+    │                 └── RouteResolver、Experience 等使用 shared/
+    │
+    └── 依照 index.html 的清單載入 CSS
 ```
 
 實際依賴規則：
@@ -320,9 +322,9 @@ GitHub Actions 的 Quality Checks 會執行上述品質檢查；合併至 `main`
 
 目前註冊時主要驗證穩定 slug 與排序清單，未完整驗證各功能資料必要欄位及巢狀結構。部分查詢會回傳淺層複製，巢狀物件仍可能與內部資料共用參考。
 
-這表示資料格式錯誤可能直到 renderer 讀取欄位時才暴露；呼叫端也可能在不知情的情況下修改共用資料。
+這表示資料格式錯誤可能直到 renderer 讀取欄位時才暴露；呼叫端也可能在不知情的情況下修改共用資料。另外，`RouteResolver` 的 `entryLabel()` 目前以多個不同欄位名稱嘗試取得標題（例如 `name`、`title`、`titleEn` 與巢狀的 `detail.title`），代表路由層仍然需要猜測不同功能的資料形狀。
 
-**改善方向：** 為 Fiction、Cognition、Discipline、Projects、Survival Skills 定義各自必要的資料契約，註冊時執行驗證；再決定以深層唯讀資料或明確複製策略保護註冊資料。不要為了追求一種通用格式，將本質不同的內容硬套成相同結構。
+**改善方向：** 為 Fiction、Cognition、Discipline、Projects、Survival Skills 定義各自必要的資料契約，註冊時執行驗證；再決定以深層唯讀資料或明確複製策略保護註冊資料。另為路由麵包屑定義明確的標題取得契約，避免 `RouteResolver` 持續累積各功能的欄位特例。不要為了追求一種通用格式，將本質不同的內容硬套成相同結構。
 
 #### 5. Experience 承擔太多不同責任
 
