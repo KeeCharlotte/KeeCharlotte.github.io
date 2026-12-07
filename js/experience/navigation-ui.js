@@ -25,6 +25,17 @@ function prepareRouteLinks(view, info) {
     if (route) replaceButtonWithLink(button, route, isParentNavigation);
   });
 
+  // A shared detail view can be reused by different parent categories.
+  // Keep the semantic parent link synchronized with the current route each time the view renders.
+  if (info.parent) {
+    view.querySelectorAll("[data-nav='parent']").forEach((link) => {
+      link.href = info.parent.route;
+      link.dataset.route = info.parent.route;
+      link.dataset.up = "true";
+      link.textContent = "← " + info.parent.label;
+    });
+  }
+
   view.querySelectorAll("[data-add-arrow='true']").forEach(addEntryArrow);
 }
 

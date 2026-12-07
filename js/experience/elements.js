@@ -16,7 +16,7 @@ export function routeLink(label, route, className = "", up = false) {
 export function replaceButtonWithLink(button, route, up = false) {
   const anchor = routeLink(undefined, route, button.className, up);
   for (const attribute of button.attributes) {
-    if (["class", "type", "data-nav"].includes(attribute.name)) continue;
+    if (["class", "type"].includes(attribute.name)) continue;
     anchor.setAttribute(attribute.name, attribute.value);
   }
   anchor.append(...button.childNodes);

@@ -92,6 +92,7 @@ test("every feature-owned index link opens its detail page and returns to its pa
     await page.locator(indexView + " a[href='" + detailRoute + "']").click();
     await expect(page).toHaveURL("http://127.0.0.1:4173/" + detailRoute);
     await expect(page.locator(detailView)).toBeVisible();
+    await expect(page.locator(detailView + " a.back-link")).toHaveAttribute("href", categoryRoute);
     await page.locator(detailView + " a.back-link").click();
     await expect(page).toHaveURL("http://127.0.0.1:4173/" + categoryRoute);
     await expect(page.locator(indexView)).toBeVisible();
