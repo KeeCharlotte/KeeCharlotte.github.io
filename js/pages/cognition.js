@@ -1,7 +1,6 @@
 import "../../data/cognition.js";
 import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
 import { PageRegistry } from "../page-registry.js";
-import { AppState } from "../state.js";
 import { activateView, byId, makeText, makeCognitionMultiline } from "../dom.js";
 
 /* Cognition page rendering. */
@@ -92,8 +91,6 @@ function renderCognitionTheme(theme){
 
 PageRegistry.register("cognition-index", () => {
   const category = CategoryRegistry.get("cognition");
-  AppState.currentCategory = category.title;
-  AppState.currentCognitionTheme = "";
   renderCognitionIndex();
   activateView("cognitionPage");
   document.title = category.title + " — KeeCharlotte";
@@ -103,9 +100,6 @@ PageRegistry.register("cognition-detail", (route) => {
   const category = CategoryRegistry.get("cognition");
   const theme = ContentCatalog.getEntry(category.slug, route.entrySlug);
   if (!theme) return PageRegistry.render({ type: "cognition-index" });
-
-  AppState.currentCategory = category.title;
-  AppState.currentCognitionTheme = route.entrySlug;
   renderCognitionTheme(theme);
   activateView("cognitionDetailPage");
   document.title = theme.title + " — " + category.title + " — KeeCharlotte";

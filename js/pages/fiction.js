@@ -1,7 +1,6 @@
 import "../../data/fiction.js";
 import { CategoryRegistry, ContentCatalog } from "../../data/registry.js";
 import { PageRegistry } from "../page-registry.js";
-import { AppState } from "../state.js";
 import { activateView, byId, makeText, escapeHtml } from "../dom.js";
 
 /* Fiction page rendering. Content is supplied by data/fiction.js. */
@@ -154,8 +153,6 @@ function renderFictionIndex() {
 
 PageRegistry.register("fiction-index", () => {
   const category = CategoryRegistry.get("fiction");
-  AppState.currentCategory = category.title;
-  AppState.currentFictionWork = "";
   renderFictionIndex();
   activateView("fictionPage");
   document.title = category.title + " — KeeCharlotte";
@@ -165,9 +162,6 @@ PageRegistry.register("fiction-detail", (route) => {
   const category = CategoryRegistry.get("fiction");
   const work = ContentCatalog.getEntry(category.slug, route.entrySlug);
   if (!work) return PageRegistry.render({ type: "fiction-index" });
-
-  AppState.currentCategory = category.title;
-  AppState.currentFictionWork = route.entrySlug;
   renderFictionDetail(work);
   activateView("fictionDetailPage");
   document.title = work.title + " — KeeCharlotte";

@@ -7,7 +7,6 @@ import { CategoryRegistry, ContentCatalog } from "../data/registry.js";
 import { RouteResolver } from "../js/route-resolver.js";
 import { PageRegistry } from "../js/page-registry.js";
 import { Router } from "../js/router.js";
-import { AppState } from "../js/state.js";
 import { PageTemplateLoader } from "../js/page-template-loader.js";
 import { Experience } from "../js/experience.js";
 import { initCosmicParticles } from "../js/effects/cosmic-particles.js";
@@ -303,10 +302,9 @@ check(
     readText("js/dom.js").includes("export const byId")
 );
 check(
-  "Mutable page state is centralized in an exported AppState object",
-  Object.keys(AppState).sort().join("|") ===
-    ["currentCategory","currentCognitionTheme","currentFictionWork"].sort().join("|") &&
-    !appJsFiles.some((path) => /\b(?:let|const)\s+(?:currentCategory|currentFictionWork|currentCognitionTheme)\b/.test(readText(path)))
+  "Unused duplicate page-selection state has been removed",
+  !existsSync(resolve(root, "js/state.js")) &&
+    appJsFiles.every((path) => !/\bAppState\b|from ["'][^"']*state\.js["']/.test(readText(path)))
 );
 
 check(
@@ -404,9 +402,12 @@ class FakeElement {
       contains: (name) => this.className.split(/\s+/).includes(name)
     };
     this._textContent = "";
+    this._innerHTML = "";
   }
-  set textContent(value) { this._textContent = String(value ?? ""); this.children = []; }
+  set textContent(value) { this._textContent = String(value ?? ""); this._innerHTML = ""; this.children = []; }
   get textContent() { return this._textContent + this.children.map((child)=>child.nodeType===3?child.nodeValue:(child.textContent||"")).join(""); }
+  set innerHTML(value) { this._innerHTML = String(value ?? ""); this._textContent = ""; this.children = []; }
+  get innerHTML() { return this._innerHTML || ""; }
   append(...nodes) { this.children.push(...nodes); }
   appendChild(node) { this.children.push(node); return node; }
   replaceChildren(...nodes) { this.children=[...nodes]; }
@@ -418,7 +419,14 @@ const cognitionIds = [
   "cognitionPageEyebrow","cognitionPageTitle","cognitionIntroEn","cognitionIntroZh",
   "cognitionIndexTitle","cognitionThemeGrid","cognitionIndexSummary",
   "cognitionDetailTitle","cognitionDetailSubtitle","cognitionDetailEyebrow",
-  "cognitionDetailMeta","cognitionDetailContent","cognitionPage"
+  "cognitionDetailMeta","cognitionDetailContent","cognitionPage",
+  "survivalPageEyebrow","survivalPageTitle","survivalIntroEn","survivalIntroZh",
+  "survivalMajorTitle","survivalMajorSubtitle","survivalMajorTree",
+  "survivalCategoryKicker","survivalCategoryTitle","survivalCategoryZh","survivalCategoryIntro",
+  "survivalSubtreeTitle","survivalSubtreeSubtitle","survivalReferencesTitle","survivalDisclaimer",
+  "survivalSubtree","survivalReferenceList",
+  "survivalDetailKicker","survivalTopicTitle","survivalTopicZh","survivalTopicIntro","survivalTopicBody",
+  "survivalPage","survivalCategoryPage","survivalDetailPage"
 ];
 const fakeElements = new Map(cognitionIds.map((id)=>[id,new FakeElement()]));
 globalThis.document = {
@@ -451,6 +459,58 @@ check(
   "Cognition index and all detail renderers execute from their imported feature module",
   cognitionRenderErrors.length === 0,
   cognitionRenderErrors.join("; ")
+);
+
+// Exercise the actual Survival Skills page renderers against the same DOM double.
+const survivalCategory = CategoryRegistry.get("survival-skills");
+const survivalSectionSlug = "situation-assessment";
+const survivalNodes = ContentCatalog.listSectionEntries(survivalCategory.slug, survivalSectionSlug);
+const survivalRenderErrors = [];
+try {
+  PageRegistry.render({ type: "survival-index" });
+  const majorMarkup = fakeElements.get("survivalMajorTree").innerHTML;
+  if (!majorMarkup.includes('data-slug="situation-assessment"')) {
+    survivalRenderErrors.push("Major category is missing the registered situation-assessment slug");
+  }
+
+  PageRegistry.render({ type: "survival-category", sectionSlug: survivalSectionSlug });
+  const subtreeMarkup = fakeElements.get("survivalSubtree").innerHTML;
+  const renderedNodeSlugs = [...subtreeMarkup.matchAll(/data-slug="([^"]+)"/g)].map((match) => match[1]);
+  const expectedNodeSlugs = survivalNodes
+    .filter((entry) => entry.slug !== "priority")
+    .map((entry) => entry.slug)
+    .concat("priority");
+  const priorityNode = survivalNodes.find((entry) => entry.slug === "priority");
+  if (JSON.stringify(renderedNodeSlugs) !== JSON.stringify(expectedNodeSlugs)) {
+    survivalRenderErrors.push("Subtopic nodes do not match registered order or the priority node is missing");
+  }
+  if (!priorityNode ||
+      !subtreeMarkup.includes(priorityNode.titleEn) ||
+      !subtreeMarkup.includes(priorityNode.titleZh) ||
+      subtreeMarkup.includes("undefined")) {
+    survivalRenderErrors.push("Priority Assessment renders incomplete or undefined node data");
+  }
+
+  survivalNodes.forEach((entry) => {
+    PageRegistry.render({
+      type: "survival-detail",
+      sectionSlug: survivalSectionSlug,
+      entrySlug: entry.slug
+    });
+    const body = fakeElements.get("survivalTopicBody");
+    if (fakeElements.get("survivalTopicTitle").textContent !== entry.titleEn ||
+        body.children.length !== entry.sections.length + 1 ||
+        !body.children.at(-1)?.textContent.includes(entry.principle)) {
+      survivalRenderErrors.push(entry.slug + ": detail renderer did not produce the expected sections and principle");
+    }
+  });
+} catch (error) {
+  survivalRenderErrors.push(error.stack || error.message);
+}
+check(
+  "Survival Skills index, category tree, Priority Assessment and all six detail renderers execute",
+  survivalRenderErrors.length === 0,
+  survivalRenderErrors.join("; ")
 );
 
 // Exercise the actual Router history coordinator with a deterministic browser double.
