@@ -73,11 +73,13 @@ check(
     !/\b(?:projects|fictionWorks|cognitionThemes|survivalAssessmentNodes|disciplinePageData)\b/.test(routerSource)
 );
 check(
-  "Page Controller renders route descriptors without parsing URLs",
+  "Page Controller delegates normalized route descriptors without feature-specific routing",
   navigationSource.includes("function renderRoutePage(route)") &&
+    navigationSource.includes("PageRegistry.render(route)") &&
+    !/switch\\s*\\(\\s*route\\.type/.test(navigationSource) &&
+    !/(?:showFiction|openFictionWork|showCognition|openCognitionTheme|showSurvival|openSurvivalCategory|openSurvivalDetail|openProject)\\s*\\(/.test(navigationSource) &&
     !navigationSource.includes("location.hash") &&
-    !navigationSource.includes("history.") &&
-    !navigationSource.includes("function routeFromHash")
+    !navigationSource.includes("history.")
 );
 check(
   "Cross-page link preparation uses stable slugs instead of category labels or array indexes",
@@ -345,6 +347,87 @@ const scriptSources = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>
 const loadedDataFiles = scriptSources.filter((path) => path.startsWith("data/"));
 const loadedPageFiles = scriptSources.filter((path) => path.startsWith("js/pages/"));
 const actualPageFiles = walkFiles("js/pages").filter((path) => path.endsWith(".js")).sort();
+
+const pageRegistrySource = readText("js/page-registry.js");
+const pageRegistryContext = createContext({});
+runInContext(pageRegistrySource, pageRegistryContext, { filename: "js/page-registry.js" });
+for (const path of actualPageFiles) {
+  runInContext(readText(path), pageRegistryContext, { filename: path + " registration test" });
+}
+const registeredPageTypes = runInContext("PageRegistry.list()", pageRegistryContext);
+const expectedPageTypes = [
+  "about",
+  "ability",
+  "category",
+  "cognition-detail",
+  "cognition-index",
+  "discipline-detail",
+  "discipline-index",
+  "fiction-detail",
+  "fiction-index",
+  "home",
+  "project-detail",
+  "survival-category",
+  "survival-detail",
+  "survival-index"
+];
+check(
+  "Feature page modules register every supported route type exactly once",
+  JSON.stringify(registeredPageTypes) === JSON.stringify(expectedPageTypes),
+  "Registered route types: " + registeredPageTypes.join(", ")
+);
+
+const registryBehavior = runInContext(`(() => {
+  let received = null;
+  PageRegistry.register("__registry-probe__", (route) => { received = route; });
+  const route = { type: "__registry-probe__", entrySlug: "sample" };
+  const handled = PageRegistry.render(route);
+  let duplicateRejected = false;
+  try {
+    PageRegistry.register("__registry-probe__", () => {});
+  } catch {
+    duplicateRejected = true;
+  }
+  return {
+    dispatchesOriginalRoute: handled && received === route,
+    rejectsDuplicateRegistration: duplicateRejected,
+    returnsFalseForUnknownRoute: PageRegistry.render({ type: "__unknown__" }) === false
+  };
+})()`, pageRegistryContext);
+check(
+  "Page Registry dispatches routes, rejects duplicate registration, and reports missing types",
+  registryBehavior.dispatchesOriginalRoute &&
+    registryBehavior.rejectsDuplicateRegistration &&
+    registryBehavior.returnsFalseForUnknownRoute
+);
+
+const navigationDispatchContext = createContext({
+  PageRegistry: {
+    calls: [],
+    render(route) {
+      this.calls.push(route);
+      return route.type === "known" || route.type === "home";
+    }
+  },
+  console: { error() {} }
+});
+runInContext(navigationSource, navigationDispatchContext, { filename: "js/navigation.js dispatch test" });
+const navigationDispatch = runInContext(`(() => {
+  const known = { type: "known", entrySlug: "kept" };
+  renderRoutePage(known);
+  renderRoutePage({ type: "missing" });
+  return {
+    forwardsRoute: PageRegistry.calls[0] === known,
+    fallsBackToHome: PageRegistry.calls.length === 3 &&
+      PageRegistry.calls[1].type === "missing" &&
+      PageRegistry.calls[2].type === "home"
+  };
+})()`, navigationDispatchContext);
+check(
+  "Navigation controller delegates to Page Registry and falls back to Home",
+  navigationDispatch.forwardsRoute && navigationDispatch.fallsBackToHome
+);
+
 check(
   "Every page renderer is loaded exactly once",
   loadedPageFiles.length === actualPageFiles.length &&
@@ -353,8 +436,10 @@ check(
   "Loaded: " + loadedPageFiles.join(", ")
 );
 check(
-  "Page renderer modules load before the page controller",
-  loadedPageFiles.length > 0 &&
+  "Page Registry loads before feature page modules and the page controller",
+  scriptSources.indexOf("js/page-registry.js") >= 0 &&
+    loadedPageFiles.length > 0 &&
+    scriptSources.indexOf("js/page-registry.js") < Math.min(...loadedPageFiles.map((path) => scriptSources.indexOf(path))) &&
     Math.max(...loadedPageFiles.map((path) => scriptSources.indexOf(path))) < scriptSources.indexOf("js/navigation.js")
 );
 const actualDataFiles = walkFiles("data").filter((path) => path.endsWith(".js")).sort();
