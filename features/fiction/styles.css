@@ -164,9 +164,9 @@ h1, h2, h3, p, a, .category-title, .fiction-meta-value { overflow-wrap: break-wo
 
 .fiction-status { font-size: 13px; letter-spacing: 0; line-height: 1.6; }
 
-.project-work-start .fiction-meta-label { margin: 0; }
 
-.project-work .fiction-status { white-space: normal; }
+
+
 
 .fiction-hero-grid { grid-template-columns: minmax(160px, 210px) minmax(0, 1fr); gap: 28px; }
 
