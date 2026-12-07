@@ -76,6 +76,7 @@ test("semantic navigation, parent navigation and browser history work", async ({
 });
 
 test("deep reading pages expose chapter navigation without breaking anchors", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 480 });
   const deepReadingRoutes = [
     ["#ability/fiction/unreachable-sincerity", "fictionDetailPage"],
     ["#ability/discipline/2022-08-2022-11", "disciplinePeriodPage"],
