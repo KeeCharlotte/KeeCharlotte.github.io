@@ -7,7 +7,6 @@ import { RouteResolver } from "./route-resolver.js";
 export const Router = (() => {
   "use strict";
 
-  const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
   let currentEntry = null;
   let renderedHash = "";
   let busy = false;

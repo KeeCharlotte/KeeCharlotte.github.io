@@ -5,7 +5,7 @@ const readonlyGlobals = [
   "Error", "Event", "fetch", "File", "FormData", "globalThis", "history", "Image",
   "JSON", "Map", "Math", "MutationObserver", "navigator", "Node", "Number", "Object",
   "performance", "Promise", "process", "queueMicrotask", "Range", "RegExp",
-  "requestAnimationFrame", "requestIdleCallback", "ResizeObserver", "Set", "setTimeout",
+  "requestAnimationFrame", "cancelAnimationFrame", "requestIdleCallback", "matchMedia", "ResizeObserver", "Set", "setTimeout",
   "clearTimeout", "clearInterval", "String", "URL", "URLSearchParams", "WeakMap",
   "WeakSet", "window", "document", "location", "console", "crypto", "structuredClone"
 ];
