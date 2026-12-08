@@ -64,8 +64,9 @@ export function createReadingExperience() {
     }
 
     main.querySelectorAll(".toc-rail, .toc-mobile, .page-return").forEach((node) => node.remove());
-    chapterHeadings = [...copy.querySelectorAll("h2")]
-      .filter((heading) => !heading.closest("[data-reading-exclude]"));
+    chapterHeadings = [...copy.querySelectorAll("h2")].filter(
+      (heading) => !heading.closest("[data-reading-exclude]"),
+    );
 
     chapterHeadings.forEach((heading, index) => {
       if (!heading.id) heading.id = view.id + "-section-" + (index + 1);
@@ -107,7 +108,8 @@ export function createReadingExperience() {
     window.scrollTo({
       top: y,
       left: 0,
-      behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant"
+      behavior:
+        smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant",
     });
     updatePosition();
     return true;

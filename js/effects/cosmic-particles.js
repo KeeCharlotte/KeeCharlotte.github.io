@@ -1,6 +1,6 @@
 export function initCosmicParticles() {
   "use strict";
-const canvas = document.getElementById("cosmicParticles");
+  const canvas = document.getElementById("cosmicParticles");
   if (!canvas) return;
 
   const context = canvas.getContext("2d", { alpha: true, desynchronized: true });
@@ -12,7 +12,7 @@ const canvas = document.getElementById("cosmicParticles");
     "rgba(174, 154, 244, 0.84)",
     "rgba(239, 226, 255, 0.94)",
     "rgba(144, 169, 241, 0.82)",
-    "rgba(225, 165, 226, 0.78)"
+    "rgba(225, 165, 226, 0.78)",
   ];
   const layerAlpha = [0.38, 0.66, 0.92];
   const layerSpeed = [0.42, 0.76, 1.18];
@@ -24,13 +24,11 @@ const canvas = document.getElementById("cosmicParticles");
     speed: 0,
     movedAt: 0,
     inside: false,
-    overInteractive: false
+    overInteractive: false,
   };
   const halo = { x: -1000, y: -1000, ready: false };
   const gravityPulses = [];
-  const buckets = Array.from({ length: 3 }, () =>
-    Array.from({ length: palette.length }, () => [])
-  );
+  const buckets = Array.from({ length: 3 }, () => Array.from({ length: palette.length }, () => []));
 
   let host = null;
   let width = 0;
@@ -54,11 +52,8 @@ const canvas = document.getElementById("cosmicParticles");
     const layer = layerRoll < 0.46 ? 0 : layerRoll < 0.84 ? 1 : 2;
     const x = random(0, width);
     const y = random(0, height);
-    const size = layer === 0
-      ? random(0.34, 0.76)
-      : layer === 1
-        ? random(0.48, 1.02)
-        : random(0.7, 1.38);
+    const size =
+      layer === 0 ? random(0.34, 0.76) : layer === 1 ? random(0.48, 1.02) : random(0.7, 1.38);
 
     const particle = {
       x,
@@ -73,7 +68,7 @@ const canvas = document.getElementById("cosmicParticles");
       flowSeed: random(0, Math.PI * 2),
       orbitDirection: Math.random() < 0.5 ? -1 : 1,
       haloRadius: random(38, 52),
-      colorIndex: Math.floor(Math.random() * palette.length)
+      colorIndex: Math.floor(Math.random() * palette.length),
     };
 
     buckets[layer][particle.colorIndex].push(particle);
@@ -92,7 +87,7 @@ const canvas = document.getElementById("cosmicParticles");
 
   function resetField() {
     particles = [];
-    buckets.forEach((layer) => layer.forEach((group) => group.length = 0));
+    buckets.forEach((layer) => layer.forEach((group) => (group.length = 0)));
 
     const area = width * height;
     const isMobile = window.matchMedia("(max-width: 640px)").matches;
@@ -130,14 +125,15 @@ const canvas = document.getElementById("cosmicParticles");
   }
 
   function shouldAnimate() {
-    return Boolean(host) &&
+    return (
+      Boolean(host) &&
       host.classList.contains("active") &&
       !document.hidden &&
       !reducedMotion.matches &&
       width > 0 &&
-      height > 0;
+      height > 0
+    );
   }
-
 
   function drawParticles(timestamp, animated) {
     if (!width || !height) return;
@@ -224,18 +220,18 @@ const canvas = document.getElementById("cosmicParticles");
 
     pointer.x = x;
     pointer.y = y;
-    pointer.velocityX = clamp(dx / elapsed * 16.67, -18, 18);
-    pointer.velocityY = clamp(dy / elapsed * 16.67, -18, 18);
+    pointer.velocityX = clamp((dx / elapsed) * 16.67, -18, 18);
+    pointer.velocityY = clamp((dy / elapsed) * 16.67, -18, 18);
     pointer.speed = Math.hypot(pointer.velocityX, pointer.velocityY);
     pointer.movedAt = now;
     pointer.overInteractive = Boolean(
-      event.target && event.target.closest && event.target.closest("a, button")
+      event.target && event.target.closest && event.target.closest("a, button"),
     );
-
   }
 
   function addGravityPulse(event) {
-    if (!host || reducedMotion.matches || (event.button !== undefined && event.button !== 0)) return;
+    if (!host || reducedMotion.matches || (event.button !== undefined && event.button !== 0))
+      return;
     updatePointer(event);
     if (!pointer.inside) return;
 
@@ -244,13 +240,22 @@ const canvas = document.getElementById("cosmicParticles");
       y: pointer.y,
       radius: 0,
       strength: event.pointerType === "touch" ? 2.5 : 2.1,
-      life: 1
+      life: 1,
     });
 
     if (gravityPulses.length > 3) gravityPulses.shift();
   }
 
-  function applyHaloField(particle, targetX, targetY, radius, pointerSpeed, velocityX, velocityY, delta) {
+  function applyHaloField(
+    particle,
+    targetX,
+    targetY,
+    radius,
+    pointerSpeed,
+    velocityX,
+    velocityY,
+    delta,
+  ) {
     const dx = particle.x - targetX;
     const dy = particle.y - targetY;
     const distanceSquared = dx * dx + dy * dy;
@@ -273,17 +278,11 @@ const canvas = document.getElementById("cosmicParticles");
     const tangentY = directionX * particle.orbitDirection;
     const orbitForce = 0.026 + Math.min(pointerSpeed * 0.003, 0.045);
 
-    particle.vx += (
-      -directionX * radialForce +
-      tangentX * orbitForce +
-      velocityX * 0.018
-    ) * edgeWeight * delta;
+    particle.vx +=
+      (-directionX * radialForce + tangentX * orbitForce + velocityX * 0.018) * edgeWeight * delta;
 
-    particle.vy += (
-      -directionY * radialForce +
-      tangentY * orbitForce +
-      velocityY * 0.018
-    ) * edgeWeight * delta;
+    particle.vy +=
+      (-directionY * radialForce + tangentY * orbitForce + velocityY * 0.018) * edgeWeight * delta;
   }
 
   function updateParticles(timestamp, delta) {
@@ -315,7 +314,7 @@ const canvas = document.getElementById("cosmicParticles");
           pointer.speed,
           pointer.velocityX,
           pointer.velocityY,
-          delta
+          delta,
         );
       }
 
@@ -374,9 +373,7 @@ const canvas = document.getElementById("cosmicParticles");
       return;
     }
 
-    const delta = previousFrame
-      ? clamp((timestamp - previousFrame) / 16.67, 0.5, 2)
-      : 1;
+    const delta = previousFrame ? clamp((timestamp - previousFrame) / 16.67, 0.5, 2) : 1;
 
     previousFrame = timestamp;
     lastTimestamp = timestamp;
@@ -401,9 +398,8 @@ const canvas = document.getElementById("cosmicParticles");
     const nextWidth = Math.max(1, Math.round(host.clientWidth));
     const nextHeight = Math.max(1, Math.round(window.innerHeight - 40));
     const nextPixelRatio = Math.min(window.devicePixelRatio || 1, 1.35);
-    const sizeChanged = nextWidth !== width ||
-      nextHeight !== height ||
-      nextPixelRatio !== pixelRatio;
+    const sizeChanged =
+      nextWidth !== width || nextHeight !== height || nextPixelRatio !== pixelRatio;
 
     if (!sizeChanged) {
       // The bitmap and particle coordinates remain valid when the canvas moves between views.
@@ -460,9 +456,13 @@ const canvas = document.getElementById("cosmicParticles");
 
   window.addEventListener("pointermove", updatePointer, { passive: true });
   window.addEventListener("pointerdown", addGravityPulse, { passive: true });
-  window.addEventListener("pointerup", (event) => {
-    if (event.pointerType === "touch") onPointerLeave();
-  }, { passive: true });
+  window.addEventListener(
+    "pointerup",
+    (event) => {
+      if (event.pointerType === "touch") onPointerLeave();
+    },
+    { passive: true },
+  );
   window.addEventListener("pointercancel", onPointerLeave, { passive: true });
   window.addEventListener("blur", onPointerLeave);
   window.addEventListener("resize", resizeCanvas, { passive: true });
@@ -481,7 +481,7 @@ const canvas = document.getElementById("cosmicParticles");
   viewObserver.observe(document.body, {
     subtree: true,
     attributes: true,
-    attributeFilter: ["class"]
+    attributeFilter: ["class"],
   });
 
   if (typeof reducedMotion.addEventListener === "function") {

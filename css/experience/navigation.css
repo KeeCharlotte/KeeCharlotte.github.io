@@ -1,46 +1,148 @@
 /* Cross-page navigation and keyboard navigation layout. */
 
-.topbar{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.topbar {
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
 
-.brand{border:0;padding:0;background:transparent;color:var(--text);font-family:var(--serif);font-size:20px;font-weight:700;cursor:pointer}
+.brand {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
 
-.topbar-note,.eyebrow,.section-label{color:var(--muted);font-family:var(--mono);font-size:14px;font-weight:450;letter-spacing:.13em}
+.topbar-note,
+.eyebrow,
+.section-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 450;
+  letter-spacing: 0.13em;
+}
 
-.topbar-note{text-transform:none}
+.topbar-note {
+  text-transform: none;
+}
 
-.back-link{display:inline-flex;align-items:center;gap:8px;border:0;padding:10px 0;background:transparent;color:var(--muted);cursor:pointer;transition:color .2s ease,transform .2s ease}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  padding: 10px 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
 
-.back-link:hover,.back-link:focus-visible{color:var(--text);transform:translateX(-2px);outline:none}
+.back-link:hover,
+.back-link:focus-visible {
+  color: var(--text);
+  transform: translateX(-2px);
+  outline: none;
+}
 
-html { scroll-behavior: auto; scroll-padding-top: calc(var(--navigation-height) + 24px); }
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: calc(var(--navigation-height) + 24px);
+}
 
 /* Sticky navigation needs an unclipped ancestor. */
 
 .topbar {
-  position: sticky; top: 0; z-index: 30;
-  min-height: var(--navigation-height); gap: 16px;
-  background: var(--bg); border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: var(--navigation-height);
+  gap: 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
   box-shadow: 0 -20px 0 var(--bg);
 }
 
-.brand { display: inline-flex; align-items: center; min-height: 44px; }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 
-.back-link { min-height: 44px; padding: 10px 2px; font-size: 15px; line-height: 1.5; text-align: right; }
+.back-link {
+  min-height: 44px;
+  padding: 10px 2px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: right;
+}
 
-.skip-link { position: fixed; z-index: 100; top: 8px; left: 16px; padding: 12px 18px; background: var(--bg); border: 2px solid var(--rose); border-radius: 6px; transform: translateY(-180%); }
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 8px;
+  left: 16px;
+  padding: 12px 18px;
+  background: var(--bg);
+  border: 2px solid var(--rose);
+  border-radius: 6px;
+  transform: translateY(-180%);
+}
 
-.skip-link:focus { transform: none; }
+.skip-link:focus {
+  transform: none;
+}
 
-.breadcrumbs { padding: 22px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.breadcrumbs {
+  padding: 22px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
 
-.breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; list-style: none; margin: 0; padding: 0; }
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 
-.breadcrumbs li { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 
-.breadcrumbs li + li::before { content: '›'; color: var(--muted-dark); }
+.breadcrumbs li + li::before {
+  content: "›";
+  color: var(--muted-dark);
+}
 
-.breadcrumbs a { display: inline-flex; align-items: center; min-height: 36px; text-underline-offset: 4px; }
+.breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  text-underline-offset: 4px;
+}
 
-.breadcrumbs a:hover { color: var(--text); text-decoration: underline; }
+.breadcrumbs a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
 
-.breadcrumbs [aria-current='page'] { color: var(--text); }
+.breadcrumbs [aria-current="page"] {
+  color: var(--text);
+}

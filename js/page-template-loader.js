@@ -10,16 +10,18 @@ export const PageTemplateLoader = (() => {
     }
 
     const paths = [...new Set(templatePaths)];
-    const sources = await Promise.all(paths.map(async (path) => {
-      if (typeof path !== "string" || !path.startsWith("features/") || path.includes("..")) {
-        throw new Error("Invalid page template path: " + path);
-      }
-      const response = await fetch(path, { cache: "no-cache" });
-      if (!response.ok) {
-        throw new Error("Unable to load " + path + " (HTTP " + response.status + ")");
-      }
-      return { path, markup: await response.text() };
-    }));
+    const sources = await Promise.all(
+      paths.map(async (path) => {
+        if (typeof path !== "string" || !path.startsWith("features/") || path.includes("..")) {
+          throw new Error("Invalid page template path: " + path);
+        }
+        const response = await fetch(path, { cache: "no-cache" });
+        if (!response.ok) {
+          throw new Error("Unable to load " + path + " (HTTP " + response.status + ")");
+        }
+        return { path, markup: await response.text() };
+      }),
+    );
 
     const fragment = document.createDocumentFragment();
     const knownIds = new Set([...document.querySelectorAll("[id]")].map((element) => element.id));
@@ -29,7 +31,9 @@ export const PageTemplateLoader = (() => {
       const parsed = new DOMParser().parseFromString(markup, "text/html");
       const roots = [...parsed.body.children];
       if (roots.length !== 1 || !roots[0].classList.contains("view") || !roots[0].id) {
-        throw new Error(path + " must contain exactly one root element with class \"view\" and a stable id");
+        throw new Error(
+          path + ' must contain exactly one root element with class "view" and a stable id',
+        );
       }
 
       const view = roots[0];

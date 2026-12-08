@@ -22,7 +22,7 @@
 網站由根目錄的 index.html 啟動：
 
 1. **載入網站外殼：** index.html 提供文件結構、CSS 載入清單、#page-root 容器，以及唯一的 JavaScript ES Module 入口。
-2. **載入功能入口：** js/bootstrap.js 明確匯入 Home、About、Ability、Projects、Fiction、Cognition、Discipline、Survival Skills 等功能的 page.js。
+2. **載入功能入口：** js/bootstrap.js 讀取 `features/manifest.json`，驗證 Feature 設定後，依照各項 `entry` 動態匯入功能入口，並依照 `styles` 載入功能 CSS。Manifest 是執行期 Feature 入口與樣式的唯一註冊來源；bootstrap 不逐一硬編碼功能名稱。
 3. **註冊功能：** 功能入口匯入自身資料，向 ContentCatalog 登記內容，並使用 PageRegistry 登記 route type 對應的 renderer 與 HTML 模板。
 4. **載入模板：** PageTemplateLoader.mount() 取得所有已註冊模板，檢查基本結構後掛載至 #page-root。
 5. **啟動互動協調：** Experience.start() 安裝導覽與頁面體驗事件，再啟動 Router。
@@ -286,7 +286,7 @@ scripts/check.mjs 是統一入口，實際檢查已依照責任拆分：
 
 本地安裝及執行：
 
-    npm install
+    npm ci
     npx playwright install chromium firefox webkit
     npm run check
     npm run lint
@@ -328,9 +328,9 @@ GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態、
 2. 在 features/<feature>/ 建立功能入口、必要的資料模組、HTML 模板與 styles.css。
 3. 若新增全站分類，在 CategoryRegistry 加入穩定 slug、顯示資訊及 route contract。
 4. 為內容資料加入穩定 slug、非空 routeLabel 與功能驗證器。
-5. 在功能入口匯入資料，註冊 renderer 及模板路徑。
-6. 在 js/bootstrap.js 匯入新功能入口。
-7. 在 index.html 的 Feature 樣式區段加入新功能的 styles.css。
+5. 確認資料所有權與必要的 metadata／entry 驗證規則；沒有內容資料的功能不需要建立空白 data.js。
+6. 在 `features/manifest.json` 登記 Feature 的唯一 ID、入口路徑、樣式路徑、route types，以及適用的內容分類或樹狀分類。入口與樣式路徑均以 Manifest 所在目錄為基準，並由 bootstrap 載入。
+7. 在 Feature 入口 `page.js` 匯入所需資料模組，使用 `PageRegistry.register()` 註冊 renderer，並以 `PageRegistry.registerTemplate()` 登記各 route type 的 HTML 模板。不得為了新增 Feature 而將功能入口或 Feature CSS 硬編碼至 `js/bootstrap.js` 或 `index.html`。
 8. 模板及動態 renderer 以 data-route 或 data-nav="parent" 明確表達導覽意圖。
 9. 詳細頁若要使用閱讀目錄，主內容使用 data-reading-page；不應列入目錄的章節使用 data-reading-exclude。
 10. 在對應的 scripts/checks/ 與 tests/e2e/ 補上資料、路由及使用流程驗證。
@@ -338,15 +338,15 @@ GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態、
 
 不得為了方便而讓新功能直接引用既有功能的 renderer、資料或私有 CSS class。若確實有跨功能需求，應先確認是否存在穩定的共用契約。
 
-## 十、仍存在的改善空間
+## 十、已驗證能力與剩餘改善空間
 
-目前主要的結構性問題已修復，剩餘工作以擴大驗證範圍及避免未來擴張造成新耦合為主：
+目前的主要結構已具備自動化品質檢查；以下項目是已知的驗證界線或未來可依需求改善的部分：
 
-1. **跨瀏覽器驗證：** 目前 E2E 以 Chromium 為基礎；若網站使用者環境或互動需求增加，應加入 Firefox 與 WebKit。
-2. **視覺回歸測試：** 現在有響應式溢位檢查，但沒有基準截圖與像素差異比較。若頁面視覺頻繁變更，應建立穩定的視覺測試情境。
-3. **無障礙稽核：** 已有語意連結、skip link 及焦點樣式，但尚未完成完整鍵盤流程、ARIA 與螢幕閱讀器稽核。
-4. **測試情境仍需明確維護：** Manifest 已集中入口、樣式與 route types；端對端測試仍保留具體網址與操作旅程，因為它們是測試情境，不是執行期註冊資料。新增路由時仍須補上相應測試。
-5. **模板採啟動時一次載入：** 目前所有 Feature 模板在啟動時掛載，對目前頁面數量可接受；若模板或內容顯著增加，再依效能測量結果考慮延遲載入。
+1. **跨瀏覽器驗證：** E2E 已在 Chromium、Firefox 與 WebKit 執行，但仍不代表涵蓋所有作業系統、瀏覽器版本及實體裝置。
+2. **視覺回歸測試：** 目前有行動版水平溢位檢查，但沒有基準截圖與像素差異比較。若頁面視覺變更頻繁，再建立穩定的視覺測試情境。
+3. **無障礙稽核：** axe-core 已對代表性路由執行 WCAG A/AA 自動掃描，但目前明確停用 `color-contrast` 規則，且自動掃描不能取代完整鍵盤流程、ARIA、螢幕閱讀器與人工色彩對比稽核。
+4. **測試情境仍需明確維護：** Manifest 集中入口、樣式與 route types；端對端測試保留具體網址與操作旅程，因為它們是測試情境，不是執行期註冊資料。新增路由時仍須補上相應測試。
+5. **模板採啟動時一次載入：** 目前所有 Feature 模板在啟動時掛載，對目前頁面數量可接受；只有在效能測量顯示載入成本已成為問題時，才考慮延遲載入。
 
 這些項目不構成推倒現有架構的理由，而是可依網站規模、真實使用情況與效能證據逐步改善的範圍。
 
@@ -355,7 +355,8 @@ GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態、
 - `npm run check`：執行架構、資料契約、模板與路由檢查。
 - `npm run lint`：執行 ESLint 靜態品質檢查。
 - `npm run format`：使用 Prettier 格式化 JavaScript、CSS、HTML、JSON 與 YAML。
-- `npm run format:check`：檢查 Feature Manifest 與工具設定格式。
+- `npm run format:check`：檢查與 `npm run format` 相同範圍的 JavaScript、CSS、HTML、JSON 與 YAML。
+- `npm ci`：依照版本控制中的 `package-lock.json` 安裝可重現的開發與測試依賴；變更依賴時必須一併提交更新後的 lockfile。
 - `npm run test:e2e`：執行 Chromium、Firefox 與 WebKit 端對端測試。
 - `@axe-core/playwright`：對代表性路由執行 WCAG A/AA 自動語意檢查；自動掃描不能取代人工稽核。
 

@@ -1,27 +1,69 @@
 import { defineConfig } from "eslint/config";
 
 const readonlyGlobals = [
-  "AbortController", "Array", "Boolean", "Buffer", "Date", "DOMParser", "Element",
-  "Error", "Event", "fetch", "File", "FormData", "globalThis", "history", "Image",
-  "JSON", "Map", "Math", "MutationObserver", "navigator", "Node", "Number", "Object",
-  "performance", "Promise", "process", "queueMicrotask", "Range", "RegExp",
-  "requestAnimationFrame", "cancelAnimationFrame", "requestIdleCallback", "matchMedia", "ResizeObserver", "Set", "setTimeout",
-  "clearTimeout", "clearInterval", "String", "URL", "URLSearchParams", "WeakMap",
-  "WeakSet", "window", "document", "location", "console", "crypto", "structuredClone"
+  "AbortController",
+  "Array",
+  "Boolean",
+  "Buffer",
+  "Date",
+  "DOMParser",
+  "Element",
+  "Error",
+  "Event",
+  "fetch",
+  "File",
+  "FormData",
+  "globalThis",
+  "history",
+  "Image",
+  "JSON",
+  "Map",
+  "Math",
+  "MutationObserver",
+  "navigator",
+  "Node",
+  "Number",
+  "Object",
+  "performance",
+  "Promise",
+  "process",
+  "queueMicrotask",
+  "Range",
+  "RegExp",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+  "requestIdleCallback",
+  "matchMedia",
+  "ResizeObserver",
+  "Set",
+  "setTimeout",
+  "clearTimeout",
+  "clearInterval",
+  "String",
+  "URL",
+  "URLSearchParams",
+  "WeakMap",
+  "WeakSet",
+  "window",
+  "document",
+  "location",
+  "console",
+  "crypto",
+  "structuredClone",
 ];
 
 const globals = Object.fromEntries(readonlyGlobals.map((name) => [name, "readonly"]));
 
 export default defineConfig([
   {
-    ignores: ["node_modules/**", "playwright-report/**", "test-results/**", "coverage/**"]
+    ignores: ["node_modules/**", "playwright-report/**", "test-results/**", "coverage/**"],
   },
   {
     files: ["**/*.js", "**/*.mjs"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
-      globals
+      globals,
     },
     rules: {
       "constructor-super": "error",
@@ -60,10 +102,10 @@ export default defineConfig([
       "require-yield": "error",
       "use-isnan": "error",
       "valid-typeof": "error",
-      "no-undef": "warn",
-      "no-unused-vars": ["warn", { "args": "none", "caughtErrors": "none" }],
-      "prefer-const": "warn",
-      eqeqeq: ["warn", "always"]
-    }
-  }
+      "no-undef": "error",
+      "no-unused-vars": ["error", { args: "none", caughtErrors: "none" }],
+      "prefer-const": "error",
+      eqeqeq: ["error", "always"],
+    },
+  },
 ]);

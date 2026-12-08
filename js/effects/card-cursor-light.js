@@ -1,6 +1,6 @@
 export function initCardCursorLight() {
   "use strict";
-const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   if (!finePointer.matches) return;
 
   const cardSelector = [
@@ -12,7 +12,7 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     ".cognition-theme-card",
     ".survival-major-node",
     ".survival-reference",
-    ".github-button"
+    ".github-button",
   ].join(",");
 
   let activeSurface = null;
@@ -35,9 +35,10 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     pendingPointer = null;
     if (!pointer) return;
 
-    const surface = pointer.target && typeof pointer.target.closest === "function"
-      ? pointer.target.closest(cardSelector)
-      : null;
+    const surface =
+      pointer.target && typeof pointer.target.closest === "function"
+        ? pointer.target.closest(cardSelector)
+        : null;
 
     if (!surface) {
       clearActiveSurface();
@@ -66,16 +67,15 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   function onPointerMove(event) {
     const target = event.target;
-    const surface = target && typeof target.closest === "function"
-      ? target.closest(cardSelector)
-      : null;
+    const surface =
+      target && typeof target.closest === "function" ? target.closest(cardSelector) : null;
 
     if (!surface && !activeSurface) return;
 
     pendingPointer = {
       clientX: event.clientX,
       clientY: event.clientY,
-      target
+      target,
     };
 
     if (!animationFrame) {

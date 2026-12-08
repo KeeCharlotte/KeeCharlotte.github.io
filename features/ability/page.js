@@ -14,18 +14,20 @@ function renderAbilityIndex() {
     const grid = document.createElement("div");
     grid.className = "category-grid";
 
-    definitions.filter((category) => category.group === groupName).forEach((category) => {
-      const button = document.createElement("button");
-      button.className = "category" + (category.available ? " available" : "");
-      button.type = "button";
-      button.dataset.route = "#ability/" + encodeURIComponent(category.slug);
-      button.append(
-        makeText("span", "category-title", category.title),
-        makeText("span", "category-dot", "")
-      );
-      button.lastElementChild.setAttribute("aria-hidden", "true");
-      grid.appendChild(button);
-    });
+    definitions
+      .filter((category) => category.group === groupName)
+      .forEach((category) => {
+        const button = document.createElement("button");
+        button.className = "category" + (category.available ? " available" : "");
+        button.type = "button";
+        button.dataset.route = "#ability/" + encodeURIComponent(category.slug);
+        button.append(
+          makeText("span", "category-title", category.title),
+          makeText("span", "category-dot", ""),
+        );
+        button.lastElementChild.setAttribute("aria-hidden", "true");
+        grid.appendChild(button);
+      });
 
     group.appendChild(grid);
     root.appendChild(group);
@@ -34,7 +36,9 @@ function renderAbilityIndex() {
   const columns = [...root.querySelectorAll(".category-grid")].map((grid) => [...grid.children]);
   const ordered = [];
   for (let row = 0; row < Math.max(0, ...columns.map((column) => column.length)); row++) {
-    columns.forEach((column) => { if (column[row]) ordered.push(column[row]); });
+    columns.forEach((column) => {
+      if (column[row]) ordered.push(column[row]);
+    });
   }
   root.replaceChildren(...ordered);
 }

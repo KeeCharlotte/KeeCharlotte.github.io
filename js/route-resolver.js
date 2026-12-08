@@ -21,7 +21,7 @@ export const RouteResolver = (() => {
       sectionSlug: section?.slug || "",
       entrySlug: "",
       trail,
-      parent: trail.length > 1 ? trail[trail.length - 2] : null
+      parent: trail.length > 1 ? trail[trail.length - 2] : null,
     };
   }
 
@@ -67,17 +67,38 @@ export const RouteResolver = (() => {
               const sectionTrail = appendTrail(categoryTrail, sectionRoute, section.routeLabel);
               const requestedEntry = parts[3] || "";
               if (!requestedEntry) {
-                result = fallback(routeRules.section, sectionRoute, sectionTrail, category, section);
+                result = fallback(
+                  routeRules.section,
+                  sectionRoute,
+                  sectionTrail,
+                  category,
+                  section,
+                );
               } else {
-                const entry = ContentCatalog.getSectionEntry(category.slug, section.slug, requestedEntry);
+                const entry = ContentCatalog.getSectionEntry(
+                  category.slug,
+                  section.slug,
+                  requestedEntry,
+                );
                 if (!entry || parts.length > 4) {
-                  result = fallback(routeRules.section, sectionRoute, sectionTrail, category, section);
+                  result = fallback(
+                    routeRules.section,
+                    sectionRoute,
+                    sectionTrail,
+                    category,
+                    section,
+                  );
                 } else {
                   const detailRoute = sectionRoute + "/" + encode(entry.slug);
                   result = {
-                    ...fallback(routeRules.detail, detailRoute,
-                      appendTrail(sectionTrail, detailRoute, entryLabel(entry)), category, section),
-                    entrySlug: entry.slug
+                    ...fallback(
+                      routeRules.detail,
+                      detailRoute,
+                      appendTrail(sectionTrail, detailRoute, entryLabel(entry)),
+                      category,
+                      section,
+                    ),
+                    entrySlug: entry.slug,
                   };
                 }
               }
@@ -99,9 +120,13 @@ export const RouteResolver = (() => {
             } else {
               const detailRoute = baseRoute + "/" + encode(entry.slug);
               result = {
-                ...fallback(routeRules.detail, detailRoute,
-                  appendTrail(categoryTrail, detailRoute, entryLabel(entry)), category),
-                entrySlug: entry.slug
+                ...fallback(
+                  routeRules.detail,
+                  detailRoute,
+                  appendTrail(categoryTrail, detailRoute, entryLabel(entry)),
+                  category,
+                ),
+                entrySlug: entry.slug,
               };
             }
           }
@@ -116,7 +141,7 @@ export const RouteResolver = (() => {
       ...result,
       section: sectionAnchor,
       hash: canonicalHash,
-      parent: result.trail.length > 1 ? result.trail[result.trail.length - 2] : null
+      parent: result.trail.length > 1 ? result.trail[result.trail.length - 2] : null,
     };
   }
 

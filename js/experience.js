@@ -15,9 +15,11 @@ export const Experience = (() => {
   const reading = createReadingExperience();
   const attachListeners = attachExperienceListeners({
     remember: () => remember(),
-    onUserInput: () => { inputVersion += 1; },
+    onUserInput: () => {
+      inputVersion += 1;
+    },
     updateChapterPosition: reading.updatePosition,
-    updateTocVisibility: reading.updateVisibility
+    updateTocVisibility: reading.updateVisibility,
   });
 
   let generation = 0;
@@ -31,7 +33,7 @@ export const Experience = (() => {
     const snapshot = {
       x: window.scrollX,
       y: window.scrollY,
-      focusId: view?.contains(focus) && focus.id ? focus.id : entry.focusId
+      focusId: view?.contains(focus) && focus.id ? focus.id : entry.focusId,
     };
     const saved = { ...entry, ...snapshot };
     memory.set(entry.id, saved);
@@ -88,7 +90,7 @@ export const Experience = (() => {
         document.querySelector(".view.active h1")?.focus({ preventScroll: true });
         window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         remember();
-      }
+      },
     });
   }
 

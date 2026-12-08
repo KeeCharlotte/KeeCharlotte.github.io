@@ -7,9 +7,9 @@
   },
   "scripts": {
     "check": "node scripts/check.mjs",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings=0",
     "format": "prettier --write \"**/*.{js,mjs,json,css,html,yml}\"",
-    "format:check": "prettier --check \"features/manifest.json\" \"package.json\" \".prettierrc.json\"",
+    "format:check": "prettier --check \"**/*.{js,mjs,json,css,html,yml}\"",
     "test:e2e": "playwright test",
     "test:e2e:chromium": "playwright test --project=chromium"
   },

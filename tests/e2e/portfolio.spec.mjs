@@ -16,7 +16,7 @@ const routes = [
   ["#ability/games", "categoryPage"],
   ["#ability/games/civilization-rebuilt", "projectPage"],
   ["#ability/software", "categoryPage"],
-  ["#ability/software/ledgertrail", "projectPage"]
+  ["#ability/software/ledgertrail", "projectPage"],
 ];
 
 async function expectRoute(page, hash, viewId) {
@@ -75,13 +75,30 @@ test("semantic navigation, parent navigation and browser history work", async ({
   await expect(page).toHaveURL(/#ability\/fiction$/);
 });
 
-test("every feature-owned index link opens its detail page and returns to its parent", async ({ page }) => {
+test("every feature-owned index link opens its detail page and returns to its parent", async ({
+  page,
+}) => {
   const journeys = [
-    ["#ability/fiction", "#fictionPage", "#ability/fiction/unreachable-sincerity", "#fictionDetailPage"],
-    ["#ability/cognition", "#cognitionPage", "#ability/cognition/personality-destiny", "#cognitionDetailPage"],
-    ["#ability/discipline", "#disciplinePage", "#ability/discipline/2022-08-2022-11", "#disciplinePeriodPage"],
+    [
+      "#ability/fiction",
+      "#fictionPage",
+      "#ability/fiction/unreachable-sincerity",
+      "#fictionDetailPage",
+    ],
+    [
+      "#ability/cognition",
+      "#cognitionPage",
+      "#ability/cognition/personality-destiny",
+      "#cognitionDetailPage",
+    ],
+    [
+      "#ability/discipline",
+      "#disciplinePage",
+      "#ability/discipline/2022-08-2022-11",
+      "#disciplinePeriodPage",
+    ],
     ["#ability/games", "#categoryPage", "#ability/games/civilization-rebuilt", "#projectPage"],
-    ["#ability/software", "#categoryPage", "#ability/software/ledgertrail", "#projectPage"]
+    ["#ability/software", "#categoryPage", "#ability/software/ledgertrail", "#projectPage"],
   ];
 
   for (const [categoryRoute, indexView, detailRoute, detailView] of journeys) {
@@ -101,9 +118,15 @@ test("every feature-owned index link opens its detail page and returns to its pa
   await page.goto("/#ability");
   await page.locator("#abilityPage a[href='#ability/survival-skills']").click();
   await expect(page.locator("#survivalPage")).toBeVisible();
-  await page.locator("#survivalPage a[href='#ability/survival-skills/situation-assessment']").click();
+  await page
+    .locator("#survivalPage a[href='#ability/survival-skills/situation-assessment']")
+    .click();
   await expect(page.locator("#survivalCategoryPage")).toBeVisible();
-  await page.locator("#survivalCategoryPage a[href='#ability/survival-skills/situation-assessment/priority']").click();
+  await page
+    .locator(
+      "#survivalCategoryPage a[href='#ability/survival-skills/situation-assessment/priority']",
+    )
+    .click();
   await expect(page).toHaveURL(/#ability\/survival-skills\/situation-assessment\/priority$/);
   await expect(page.locator("#survivalDetailPage")).toBeVisible();
   await page.locator("#survivalDetailPage a.back-link").click();
@@ -119,7 +142,7 @@ test("deep reading pages expose chapter navigation without breaking anchors", as
     ["#ability/discipline/2022-08-2022-11", "disciplinePeriodPage"],
     ["#ability/cognition/worldview", "cognitionDetailPage"],
     ["#ability/games/civilization-rebuilt", "projectPage"],
-    ["#ability/software/ledgertrail", "projectPage"]
+    ["#ability/software/ledgertrail", "projectPage"],
   ];
 
   for (const [hash, viewId] of deepReadingRoutes) {
@@ -175,15 +198,17 @@ test("mobile layouts do not create horizontal page overflow", async ({ page }) =
     ["#ability/survival-skills/situation-assessment/priority", "survivalDetailPage"],
     ["#ability/games", "categoryPage"],
     ["#ability/games/civilization-rebuilt", "projectPage"],
-    ["#ability/software/ledgertrail", "projectPage"]
+    ["#ability/software/ledgertrail", "projectPage"],
   ];
 
   for (const [hash, viewId] of mobileRoutes) {
     await expectRoute(page, hash, viewId);
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
-      document: document.documentElement.scrollWidth
+      document: document.documentElement.scrollWidth,
     }));
-    expect(dimensions.document, hash + " horizontal overflow").toBeLessThanOrEqual(dimensions.viewport + 1);
+    expect(dimensions.document, hash + " horizontal overflow").toBeLessThanOrEqual(
+      dimensions.viewport + 1,
+    );
   }
 });

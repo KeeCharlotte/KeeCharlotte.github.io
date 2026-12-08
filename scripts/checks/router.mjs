@@ -15,7 +15,9 @@ const location = { hash: "#home" };
 const listeners = Object.create(null);
 const fakeHistory = {
   scrollRestoration: "auto",
-  get state() { return historyEntries[historyIndex]?.state ?? null; },
+  get state() {
+    return historyEntries[historyIndex]?.state ?? null;
+  },
   replaceState(state, _title, url) {
     const hash = String(url || location.hash || "#home");
     historyEntries[historyIndex] = { hash, state };
@@ -34,17 +36,19 @@ const fakeHistory = {
     location.hash = historyEntries[historyIndex].hash;
     listeners.popstate?.({});
     listeners.hashchange?.({});
-  }
+  },
 };
 
 globalThis.window = {
   location,
   history: fakeHistory,
-  addEventListener(type, listener) { listeners[type] = listener; }
+  addEventListener(type, listener) {
+    listeners[type] = listener;
+  },
 };
 globalThis.document = {
   activeElement: { id: "test-control" },
-  addEventListener() {}
+  addEventListener() {},
 };
 
 const renders = [];
@@ -62,13 +66,28 @@ function remember(persist) {
 }
 
 Router.start({
-  render(info, saved, initial) { renders.push({ route: info.route, savedY: saved?.y ?? null, initial }); },
-  remember() { remember(true); },
-  rememberPrevious() { remember(false); },
-  getSaved(route) { return lastVisit.get(route); },
-  getSavedById(id) { return savedById.get(id); },
-  onSection() { sectionCalls += 1; return true; },
-  onSameRoute() { sameRouteCalls += 1; }
+  render(info, saved, initial) {
+    renders.push({ route: info.route, savedY: saved?.y ?? null, initial });
+  },
+  remember() {
+    remember(true);
+  },
+  rememberPrevious() {
+    remember(false);
+  },
+  getSaved(route) {
+    return lastVisit.get(route);
+  },
+  getSavedById(id) {
+    return savedById.get(id);
+  },
+  onSection() {
+    sectionCalls += 1;
+    return true;
+  },
+  onSameRoute() {
+    sameRouteCalls += 1;
+  },
 });
 
 Router.navigate("#about");
@@ -84,10 +103,20 @@ const returnedToParent = Router.getCurrentEntry().route === "#about" && historyI
 
 location.hash = "#unknown";
 listeners.hashchange?.({});
-check("Router 對閱讀章節與同頁導覽使用 replace 而非 push",
-  countBeforeSection === countAfterSection && countAfterSameRoute === countBeforeSection &&
-  sectionCalls === 1 && sameRouteCalls === 1);
-check("Router 返回父頁時恢復先前的捲動狀態",
-  returnedToParent && parentRender.route === "#about" && parentRender.savedY === 144);
-check("Router 會將外部變更的無效網址正規化",
-  Router.getCurrentEntry().route === "#home" && location.hash === "#home" && historyEntries.length === 3);
+check(
+  "Router 對閱讀章節與同頁導覽使用 replace 而非 push",
+  countBeforeSection === countAfterSection &&
+    countAfterSameRoute === countBeforeSection &&
+    sectionCalls === 1 &&
+    sameRouteCalls === 1,
+);
+check(
+  "Router 返回父頁時恢復先前的捲動狀態",
+  returnedToParent && parentRender.route === "#about" && parentRender.savedY === 144,
+);
+check(
+  "Router 會將外部變更的無效網址正規化",
+  Router.getCurrentEntry().route === "#home" &&
+    location.hash === "#home" &&
+    historyEntries.length === 3,
+);

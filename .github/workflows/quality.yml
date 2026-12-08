@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - 'preview/**'
+      - "preview/**"
   pull_request:
   workflow_dispatch:
 
@@ -23,8 +23,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install development tools
-        run: npm install --no-save --package-lock=false
+        run: npm ci
       - name: Run static, contract, lint and format checks
         run: |
           npm run check
@@ -43,8 +44,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install development and browser test tools
-        run: npm install --no-save --package-lock=false
+        run: npm ci
       - name: Install Chromium, Firefox, WebKit and operating-system dependencies
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Run browser integration tests

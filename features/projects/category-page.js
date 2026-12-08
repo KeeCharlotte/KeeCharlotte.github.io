@@ -23,7 +23,7 @@ function renderCategoryPage(categorySlug) {
     empty.className = "empty-card";
     empty.append(
       makeText("h3", "", "No projects yet"),
-      makeText("p", "", "This section is currently empty. More works will be added in the future")
+      makeText("p", "", "This section is currently empty. More works will be added in the future"),
     );
     list.appendChild(empty);
     return true;
@@ -33,7 +33,8 @@ function renderCategoryPage(categorySlug) {
     const card = document.createElement("button");
     card.className = "project-work" + (project.status === "Completed" ? " completed" : "");
     card.type = "button";
-    card.dataset.route = "#ability/" + encodeURIComponent(category.slug) + "/" + encodeURIComponent(project.slug);
+    card.dataset.route =
+      "#ability/" + encodeURIComponent(category.slug) + "/" + encodeURIComponent(project.slug);
     card.dataset.addArrow = "true";
 
     const heading = document.createElement("span");
@@ -51,15 +52,23 @@ function renderCategoryPage(categorySlug) {
     const description = document.createElement("span");
     description.className = "project-work-description";
     description.append(
-      makeText("span", "project-work-description-en", project.summaryEn || project.descriptionEn || ""),
-      makeText("span", "project-work-description-zh", project.summaryZh || project.descriptionZh || "")
+      makeText(
+        "span",
+        "project-work-description-en",
+        project.summaryEn || project.descriptionEn || "",
+      ),
+      makeText(
+        "span",
+        "project-work-description-zh",
+        project.summaryZh || project.descriptionZh || "",
+      ),
     );
 
     const start = document.createElement("span");
     start.className = "project-work-start";
     start.append(
       makeText("span", "project-meta-label", "Start"),
-      makeText("span", "project-meta-value", project.start || "—")
+      makeText("span", "project-meta-value", project.start || "—"),
     );
     const status = makeText("span", "project-status", project.status || "");
     const metaGroup = document.createElement("span");

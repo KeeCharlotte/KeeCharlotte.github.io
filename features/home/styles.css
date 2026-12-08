@@ -1,39 +1,121 @@
 /* Home page — portal layout and page-specific adjustments. */
 
-.portal-main{min-height:calc(100vh - 160px);display:grid;align-content:center;padding:56px 0 86px}
+.portal-main {
+  min-height: calc(100vh - 160px);
+  display: grid;
+  align-content: center;
+  padding: 56px 0 86px;
+}
 
+.portal-title {
+  margin: 0;
+  font-size: clamp(58px, 8vw, 106px);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--text);
+}
 
-.portal-title{margin:0;font-size:clamp(58px,8vw,106px);line-height:.95;letter-spacing:-.025em;font-family:var(--serif);font-weight:700;color:var(--text)}
+.portal-lede {
+  max-width: 670px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: clamp(14px, 1.5vw, 18px);
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+}
 
-.portal-lede{max-width:670px;margin:16px 0 0;color:var(--muted);font-family:var(--mono);font-size:clamp(14px,1.5vw,18px);line-height:1.7;letter-spacing:.06em}
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 52px;
+}
 
-.portal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:52px}
+.portal-card {
+  min-height: 176px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 32px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    transform 0.28s var(--ease),
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
 
-.portal-card{min-height:176px;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:32px;border:2px solid var(--line-strong);border-radius:var(--radius-card);background:var(--card);cursor:pointer;text-align:left;transition:transform .28s var(--ease),background .25s ease,border-color .25s ease}
+.portal-card:hover,
+.portal-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--rose);
+  background: var(--card-hover);
+  outline: none;
+}
 
-.portal-card:hover,.portal-card:focus-visible{transform:translateY(-3px);border-color:var(--rose);background:var(--card-hover);outline:none}
+.portal-dot {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--rose-soft);
+  border-radius: 50%;
+}
 
-.portal-dot{flex:0 0 auto;width:12px;height:12px;border:2px solid var(--rose-soft);border-radius:50%}
-
-.portal-card:hover .portal-dot,.portal-card:focus-visible .portal-dot{border-color:var(--rose);background:var(--rose)}
+.portal-card:hover .portal-dot,
+.portal-card:focus-visible .portal-dot {
+  border-color: var(--rose);
+  background: var(--rose);
+}
 
 #portalPage .topbar {
-  position: relative; min-height: 74px; gap: 24px;
-  background: transparent; border: 0; box-shadow: none;
+  position: relative;
+  min-height: 74px;
+  gap: 24px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 /* Keep the original home layout, without reintroducing narrow-screen overflow. */
 
-.portal-main { grid-template-columns: minmax(0, 1fr); }
+.portal-main {
+  grid-template-columns: minmax(0, 1fr);
+}
 
-.portal-main > div { min-width: 0; }
+.portal-main > div {
+  min-width: 0;
+}
 
-.portal-title { font-size: clamp(40px, 8vw, 106px); }
+.portal-title {
+  font-size: clamp(40px, 8vw, 106px);
+}
 
 @media (max-width: 760px) {
-  #portalPage .topbar { min-height: 64px; }
-  .portal-main { min-height: calc(100vh - 128px); padding: 42px 0 58px; }
-  .portal-lede { font-size: 15px; letter-spacing: .03em; }
-  .portal-grid { grid-template-columns: 1fr; gap: 16px; margin-top: 38px; }
-  .portal-card { min-height: 140px; padding: 26px; }
+  #portalPage .topbar {
+    min-height: 64px;
+  }
+  .portal-main {
+    min-height: calc(100vh - 128px);
+    padding: 42px 0 58px;
+  }
+  .portal-lede {
+    font-size: 15px;
+    letter-spacing: 0.03em;
+  }
+  .portal-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 38px;
+  }
+  .portal-card {
+    min-height: 140px;
+    padding: 26px;
+  }
 }

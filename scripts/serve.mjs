@@ -17,7 +17,7 @@ const mimeTypes = {
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
   ".woff": "font/woff",
-  ".woff2": "font/woff2"
+  ".woff2": "font/woff2",
 };
 
 const server = createServer(async (request, response) => {
@@ -49,7 +49,7 @@ const server = createServer(async (request, response) => {
     response.writeHead(200, {
       "Content-Type": mimeTypes[extname(filePath).toLowerCase()] || "application/octet-stream",
       "Cache-Control": "no-cache",
-      "X-Content-Type-Options": "nosniff"
+      "X-Content-Type-Options": "nosniff",
     });
     response.end(request.method === "HEAD" ? undefined : content);
   } catch (error) {
