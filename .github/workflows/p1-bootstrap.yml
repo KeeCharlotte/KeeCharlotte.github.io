@@ -19,7 +19,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Generate the npm lockfile
         run: npm install --package-lock-only --ignore-scripts
       - name: Install the exact locked dependency tree
