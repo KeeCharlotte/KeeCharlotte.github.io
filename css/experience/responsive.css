@@ -1,20 +1,52 @@
 /* 僅放置真正跨功能共用的響應式與無障礙規則。 */
 
 @media (max-width: 760px) {
-  :root { --navigation-height: 60px; }
-  body { padding: 10px; }
-  .view { min-height: calc(100vh - 20px); border-radius: 20px; }
-  .shell { width: min(100% - 32px, 1352px); }
-  .topbar { min-height: 64px; gap: 12px; }
-  .topbar-note { display: none; }
-  .back-link { max-width: 56%; font-size: 14px; }
-  .breadcrumbs { padding-top: 12px; }
-  .breadcrumbs li { display: none; }
-  .breadcrumbs li:nth-last-child(3), .breadcrumbs li:nth-last-child(2) { display: inline-flex; }
-  .breadcrumbs li:nth-last-child(3)::before { content: none; }
-  .breadcrumbs li:nth-last-child(2):first-child::before { content: none; }
-  .subpage-hero { padding-top: 32px; }
-  .subpage-intro { font-size: 16px; }
+  :root {
+    --navigation-height: 60px;
+  }
+  body {
+    padding: 10px;
+  }
+  .view {
+    min-height: calc(100vh - 20px);
+    border-radius: 20px;
+  }
+  .shell {
+    width: min(100% - 32px, 1352px);
+  }
+  .topbar {
+    min-height: 64px;
+    gap: 12px;
+  }
+  .topbar-note {
+    display: none;
+  }
+  .back-link {
+    max-width: 56%;
+    font-size: 14px;
+  }
+  .breadcrumbs {
+    padding-top: 12px;
+  }
+  .breadcrumbs li {
+    display: none;
+  }
+  .breadcrumbs li:nth-last-child(3),
+  .breadcrumbs li:nth-last-child(2) {
+    display: inline-flex;
+  }
+  .breadcrumbs li:nth-last-child(3)::before {
+    content: none;
+  }
+  .breadcrumbs li:nth-last-child(2):first-child::before {
+    content: none;
+  }
+  .subpage-hero {
+    padding-top: 32px;
+  }
+  .subpage-intro {
+    font-size: 16px;
+  }
 }
 
 /* Global focus and reduced-motion overrides. */
@@ -24,10 +56,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -27,8 +27,9 @@ export function walkFiles(directory) {
 }
 
 export function localImports(source) {
-  return [...source.matchAll(/^\s*import\s+(?:[^'"]*?\sfrom\s+)?["']([^"']+)["'];?\s*$/gm)]
-    .map((match) => match[1]);
+  return [...source.matchAll(/^\s*import\s+(?:[^'"]*?\sfrom\s+)?["']([^"']+)["'];?\s*$/gm)].map(
+    (match) => match[1],
+  );
 }
 
 export function finish() {

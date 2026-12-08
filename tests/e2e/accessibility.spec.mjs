@@ -13,7 +13,7 @@ const routes = [
   ["#ability/survival-skills/situation-assessment", "survivalCategoryPage"],
   ["#ability/games", "categoryPage"],
   ["#ability/games/civilization-rebuilt", "projectPage"],
-  ["#ability/software/ledgertrail", "projectPage"]
+  ["#ability/software/ledgertrail", "projectPage"],
 ];
 
 test("representative routes pass automated WCAG A/AA semantic checks", async ({ page }) => {
@@ -32,7 +32,7 @@ test("representative routes pass automated WCAG A/AA semantic checks", async ({ 
         id: violation.id,
         impact: violation.impact,
         description: violation.description,
-        nodes: violation.nodes.map((node) => node.target)
+        nodes: violation.nodes.map((node) => node.target),
       }));
 
     expect(seriousViolations, "Accessibility violations on " + hash).toEqual([]);

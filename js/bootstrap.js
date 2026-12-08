@@ -67,9 +67,9 @@ async function loadFeatures() {
           link.addEventListener(
             "error",
             () => reject(new Error("Unable to load stylesheet: " + stylesheet)),
-            { once: true }
+            { once: true },
           );
-        })
+        }),
       );
       styleAnchor.before(link);
     }
@@ -96,8 +96,7 @@ async function startApplication() {
     if (status) {
       status.setAttribute("role", "alert");
       status.textContent =
-        "The portfolio could not be loaded. Refresh the page or try again later. " +
-        error.message;
+        "The portfolio could not be loaded. Refresh the page or try again later. " + error.message;
     }
   }
 }

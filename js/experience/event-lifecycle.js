@@ -2,7 +2,7 @@ export function attachExperienceListeners({
   remember,
   onUserInput,
   updateChapterPosition,
-  updateTocVisibility
+  updateTocVisibility,
 }) {
   let attached = false;
   let scrollFrame = 0;
@@ -27,16 +27,20 @@ export function attachExperienceListeners({
       window.addEventListener(type, onUserInput, { passive: true, capture: true });
     });
 
-    window.addEventListener("scroll", () => {
-      if (!scrollFrame) {
-        scrollFrame = requestAnimationFrame(() => {
-          scrollFrame = 0;
-          updateChapterPosition();
-        });
-      }
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => remember(), 180);
-    }, { passive: true });
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!scrollFrame) {
+          scrollFrame = requestAnimationFrame(() => {
+            scrollFrame = 0;
+            updateChapterPosition();
+          });
+        }
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => remember(), 180);
+      },
+      { passive: true },
+    );
 
     window.addEventListener("pagehide", () => remember());
     document.addEventListener("visibilitychange", () => {

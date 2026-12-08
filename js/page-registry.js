@@ -9,7 +9,7 @@ export const PageRegistry = (() => {
     const type = String(routeType || "").trim();
     if (!type) throw new TypeError("Page route type must be a non-empty string");
     if (typeof renderer !== "function") {
-      throw new TypeError("Page renderer for \"" + type + "\" must be a function");
+      throw new TypeError('Page renderer for "' + type + '" must be a function');
     }
     if (renderers.has(type)) {
       throw new Error("Page renderer already registered for route type: " + type);
@@ -56,5 +56,12 @@ export const PageRegistry = (() => {
     return [...renderers.keys()].sort();
   }
 
-  return Object.freeze({ register, registerTemplate, render, list, listTemplates, listTemplateRoutes });
+  return Object.freeze({
+    register,
+    registerTemplate,
+    render,
+    list,
+    listTemplates,
+    listTemplateRoutes,
+  });
 })();

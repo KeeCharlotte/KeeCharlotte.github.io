@@ -19,25 +19,23 @@ export const Router = (() => {
 
   function makeEntry(route, from = null, saved = null) {
     return {
-      id: globalThis.crypto?.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2),
+      id:
+        globalThis.crypto?.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2),
       route,
       from,
       x: saved?.x || 0,
       y: saved?.y || 0,
-      focusId: saved?.focusId || ""
+      focusId: saved?.focusId || "",
     };
   }
 
   function writeState(hash = window.location.hash || "#home") {
-    window.history.replaceState(
-      { ...window.history.state, portfolio: currentEntry },
-      "",
-      hash
-    );
+    window.history.replaceState({ ...window.history.state, portfolio: currentEntry }, "", hash);
   }
 
   function updateCurrentEntry(snapshot) {
-    if (!currentEntry || resolve(window.location.hash || "#home").route !== currentEntry.route) return false;
+    if (!currentEntry || resolve(window.location.hash || "#home").route !== currentEntry.route)
+      return false;
     currentEntry = { ...currentEntry, ...snapshot };
     writeState();
     return true;
@@ -86,8 +84,10 @@ export const Router = (() => {
   }
 
   function locationChanged() {
-    if (window.location.hash === renderedHash &&
-        window.history.state?.portfolio?.id === currentEntry?.id) {
+    if (
+      window.location.hash === renderedHash &&
+      window.history.state?.portfolio?.id === currentEntry?.id
+    ) {
       busy = false;
       return;
     }
@@ -95,9 +95,7 @@ export const Router = (() => {
     lifecycle.rememberPrevious?.();
     const info = resolve(window.location.hash || "#home");
     const state = window.history.state?.portfolio;
-    const saved = state?.route === info.route
-      ? lifecycle.getSavedById?.(state.id) || state
-      : null;
+    const saved = state?.route === info.route ? lifecycle.getSavedById?.(state.id) || state : null;
     currentEntry = saved ? { ...saved } : makeEntry(info.route);
     writeState(info.hash);
     render(info, saved);
@@ -105,10 +103,19 @@ export const Router = (() => {
 
   function onLinkClick(event) {
     const anchor = event.target.closest("a");
-    if (!anchor || !anchor.dataset.route || event.defaultPrevented ||
-        event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || anchor.target === "_blank" ||
-        anchor.hasAttribute("download")) return;
+    if (
+      !anchor ||
+      !anchor.dataset.route ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      anchor.target === "_blank" ||
+      anchor.hasAttribute("download")
+    )
+      return;
     event.preventDefault();
     navigate(anchor.dataset.route, anchor.dataset.up === "true", anchor);
   }
@@ -124,9 +131,7 @@ export const Router = (() => {
 
     const initial = resolve(window.location.hash || "#home");
     const previous = window.history.state?.portfolio;
-    currentEntry = previous?.route === initial.route
-      ? { ...previous }
-      : makeEntry(initial.route);
+    currentEntry = previous?.route === initial.route ? { ...previous } : makeEntry(initial.route);
     writeState(initial.hash);
     render(initial, previous?.route === initial.route ? previous : null, true);
   }
@@ -135,7 +140,7 @@ export const Router = (() => {
     resolve,
     start,
     navigate,
-    getCurrentEntry: () => currentEntry ? { ...currentEntry } : null,
-    updateCurrentEntry
+    getCurrentEntry: () => (currentEntry ? { ...currentEntry } : null),
+    updateCurrentEntry,
   };
 })();

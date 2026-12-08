@@ -1,14 +1,48 @@
 /* About page. */
-.about-panel{border:2px solid var(--line);border-radius:var(--radius-card);background:var(--card)}
+.about-panel {
+  border: 2px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
 
-.about-panel p{color:var(--muted);line-height:1.7}
+.about-panel p {
+  color: var(--muted);
+  line-height: 1.7;
+}
 
-.about-stage{min-height:calc(100vh - 140px);display:grid;align-content:center;padding:54px 0 86px}
+.about-stage {
+  min-height: calc(100vh - 140px);
+  display: grid;
+  align-content: center;
+  padding: 54px 0 86px;
+}
 
-.about-panel{padding:clamp(34px,5vw,64px)}
+.about-panel {
+  padding: clamp(34px, 5vw, 64px);
+}
 
-.about-panel h1{margin:0;font-size:clamp(56px,8vw,94px);line-height:.98;letter-spacing:-.02em;font-family:var(--serif);font-weight:700;color:var(--text)}
+.about-panel h1 {
+  margin: 0;
+  font-size: clamp(56px, 8vw, 94px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--text);
+}
 
-.about-panel p{max-width:650px;margin:20px 0 0;font-size:17px}
+.about-panel p {
+  max-width: 650px;
+  margin: 20px 0 0;
+  font-size: 17px;
+}
 
-.coming-soon{display:inline-flex;margin-top:28px;color:var(--rose);font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:none}
+.coming-soon {
+  display: inline-flex;
+  margin-top: 28px;
+  color: var(--rose);
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
