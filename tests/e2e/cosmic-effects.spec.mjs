@@ -20,10 +20,10 @@ test(
     await expect(page.locator("#cosmicParticles")).toHaveAttribute("aria-hidden", "true");
 
     const layers = await page.locator("#portalPage").evaluate((view) => {
-      const before = getComputedStyle(view, "::before");
-      const after = getComputedStyle(view, "::after");
-      const canvas = getComputedStyle(view.querySelector(".cosmic-particles"));
-      const content = getComputedStyle(view.querySelector(".shell"));
+      const before = window.getComputedStyle(view, "::before");
+      const after = window.getComputedStyle(view, "::after");
+      const canvas = window.getComputedStyle(view.querySelector(".cosmic-particles"));
+      const content = window.getComputedStyle(view.querySelector(".shell"));
 
       return {
         haze: before.backgroundImage,
