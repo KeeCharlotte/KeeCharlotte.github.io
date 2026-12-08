@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "id": "home",
+      "entry": "./home/page.js",
+      "styles": [
+        "./home/styles.css"
+      ],
+      "routeTypes": [
+        "home"
+      ],
+      "categories": [],
+      "sectionCategories": []
+    },
+    {
+      "id": "about",
+      "entry": "./about/page.js",
+      "styles": [
+        "./about/styles.css"
+      ],
+      "routeTypes": [
+        "about"
+      ],
+      "categories": [],
+      "sectionCategories": []
+    },
+    {
+      "id": "ability",
+      "entry": "./ability/page.js",
+      "styles": [
+        "./ability/styles.css"
+      ],
+      "routeTypes": [
+        "ability"
+      ],
+      "categories": [],
+      "sectionCategories": []
+    },
+    {
+      "id": "projects",
+      "entry": "./projects/page.js",
+      "styles": [
+        "./projects/styles.css"
+      ],
+      "routeTypes": [
+        "category",
+        "project-detail"
+      ],
+      "categories": [
+        "games",
+        "software"
+      ],
+      "sectionCategories": []
+    },
+    {
+      "id": "fiction",
+      "entry": "./fiction/page.js",
+      "styles": [
+        "./fiction/styles.css"
+      ],
+      "routeTypes": [
+        "fiction-index",
+        "fiction-detail"
+      ],
+      "categories": [
+        "fiction"
+      ],
+      "sectionCategories": []
+    },
+    {
+      "id": "cognition",
+      "entry": "./cognition/page.js",
+      "styles": [
+        "./cognition/styles.css"
+      ],
+      "routeTypes": [
+        "cognition-index",
+        "cognition-detail"
+      ],
+      "categories": [
+        "cognition"
+      ],
+      "sectionCategories": []
+    },
+    {
+      "id": "discipline",
+      "entry": "./discipline/page.js",
+      "styles": [
+        "./discipline/styles.css"
+      ],
+      "routeTypes": [
+        "discipline-index",
+        "discipline-detail"
+      ],
+      "categories": [
+        "discipline"
+      ],
+      "sectionCategories": []
+    },
+    {
+      "id": "survival-skills",
+      "entry": "./survival-skills/page.js",
+      "styles": [
+        "./survival-skills/styles.css"
+      ],
+      "routeTypes": [
+        "survival-index",
+        "survival-category",
+        "survival-detail"
+      ],
+      "categories": [],
+      "sectionCategories": [
+        "survival-skills"
+      ]
+    }
+  ]
+}
