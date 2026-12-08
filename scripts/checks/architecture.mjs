@@ -11,28 +11,71 @@ const cssFiles = [...walkFiles("css").filter((path) => path.endsWith(".css")), .
 const appJsFiles = [...walkFiles("js"), ...walkFiles("shared"), ...featureFiles]
   .filter((path) => path.endsWith(".js")).sort();
 
+const featureManifest = JSON.parse(readText("features/manifest.json"));
+const features = featureManifest.features;
 const stylesheetPaths = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
   .map((match) => match[1].split("?")[0]);
-const expectedStylesheets = [
+const expectedStaticStylesheets = [
   "css/base.css",
-  "features/home/styles.css",
-  "features/about/styles.css",
-  "features/ability/styles.css",
-  "features/projects/styles.css",
-  "features/discipline/styles.css",
-  "features/fiction/styles.css",
-  "features/cognition/styles.css",
-  "features/survival-skills/styles.css",
   "css/experience/navigation.css",
   "css/experience/reading.css",
   "css/experience/responsive.css",
   "css/effects/cosmic-particles.css",
   "css/effects/card-cursor-light.css"
 ];
-check("CSS 載入順序符合 base → feature → experience → effects", JSON.stringify(stylesheetPaths) === JSON.stringify(expectedStylesheets), stylesheetPaths.join(" → "));
-check("index.html 宣告的所有樣式檔都存在", stylesheetPaths.every((path) => existsSync(resolve(root, path))));
-check("每個 Feature 樣式表都列入 index.html", featureStyles.every((path) => stylesheetPaths.includes(path)), featureStyles.filter((path) => !stylesheetPaths.includes(path)).join(", "));
-check("每個 Feature 模板都在 index.html 之外", templateFiles.length === 14 && html.includes('id="page-root"') && !/<div id="[^"]+" class="view[^"]*">/.test(html));
+const manifestStylePaths = features
+  .flatMap((feature) =>
+    feature.styles.map((path) => "features/" + path.replace(/^\.\//, ""))
+  )
+  .sort();
+const manifestEntryPaths = features.map(
+  (feature) => "features/" + feature.entry.replace(/^\.\//, "")
+);
+const manifestRouteTypes = features.flatMap((feature) => feature.routeTypes);
+const discoveredFeatureIds = [...new Set(featureFiles.map((path) => path.split("/")[1]))]
+  .filter((id) => id && id !== "manifest.json")
+  .sort();
+
+check(
+  "Feature Manifest 的 ID 唯一且涵蓋所有 Feature 目錄",
+  new Set(features.map((feature) => feature.id)).size === features.length &&
+    JSON.stringify(features.map((feature) => feature.id).sort()) ===
+      JSON.stringify(discoveredFeatureIds)
+);
+const missingManifestPaths = [...manifestEntryPaths, ...manifestStylePaths]
+  .filter((path) => !existsSync(resolve(root, path)));
+check(
+  "Feature Manifest 的入口與樣式路徑都存在",
+  missingManifestPaths.length === 0,
+  missingManifestPaths.join(", ")
+);
+check(
+  "Feature Manifest 的 route type 沒有重複",
+  new Set(manifestRouteTypes).size === manifestRouteTypes.length
+);
+const unmanagedFeatureStyles = featureStyles.filter((path) => !manifestStylePaths.includes(path));
+const missingFeatureStyles = manifestStylePaths.filter((path) => !featureStyles.includes(path));
+check(
+  "Feature CSS 由 Feature Manifest 完整管理",
+  unmanagedFeatureStyles.length === 0 && missingFeatureStyles.length === 0,
+  [...unmanagedFeatureStyles.map((path) => "unregistered: " + path),
+    ...missingFeatureStyles.map((path) => "missing: " + path)].join(", ")
+);
+check(
+  "index.html 的靜態 CSS 載入順序符合 base → experience → effects",
+  JSON.stringify(stylesheetPaths) === JSON.stringify(expectedStaticStylesheets),
+  stylesheetPaths.join(" → ")
+);
+check(
+  "index.html 宣告的所有靜態樣式檔都存在",
+  stylesheetPaths.every((path) => existsSync(resolve(root, path)))
+);
+check(
+  "每個 route type 都有 Feature 所有的 HTML 模板",
+  templateFiles.length === manifestRouteTypes.length &&
+    html.includes('id="page-root"') &&
+    !/<div id="[^"]+" class="view[^"]*">/.test(html)
+);
 check("網站只有一個 ES Module 入口", (html.match(/<script\b/g) || []).length === 1 && /<script\s+type="module"\s+src="js\/bootstrap\.js/.test(html));
 
 const visited = new Set();
@@ -54,6 +97,7 @@ function visit(path) {
   }
 }
 visit("js/bootstrap.js");
+manifestEntryPaths.forEach(visit);
 check("所有 ES Module 匯入路徑都存在", unresolved.length === 0, unresolved.join("; "));
 check("所有執行模組都能從 bootstrap 到達", appJsFiles.every((path) => visited.has(path)), appJsFiles.filter((path) => !visited.has(path)).join(", "));
 check("執行程式沒有未宣告的外部套件", external.length === 0, external.join("; "));
@@ -129,17 +173,52 @@ check("Projects 的資訊卡外觀由 Projects 自己擁有",
 
 const sharedCss = ["css/base.css", "css/experience/reading.css", "css/experience/responsive.css"]
   .map(readText).join("\n");
-check("全站共用 CSS 不再直接定義功能專屬布局",
-  !/\\.discipline-manifesto|\\.cognition-manifesto|\\.survival-lede|\\.fiction-work|\\.project-work|\\.survival-(?:major|subnode|reference)|\\.period-meta-bar|\\.period-heading|\\.secondary-zh|\\.portal-title|\\.about-panel/.test(sharedCss));
+const forbiddenSharedSelector = /\.(?:discipline-manifesto|cognition-manifesto|survival-lede|fiction-work|project-work|survival-(?:major-node|subnode|reference)|period-meta-bar|period-heading|secondary-zh|portal-title|about-panel)(?=\s|[,:{>+~]|$)/;
+const forbiddenSharedSelectorSamples = [
+  ".discipline-manifesto { color: red; }",
+  ".cognition-manifesto > p { color: red; }",
+  ".survival-lede:hover { color: red; }",
+  ".fiction-work { color: red; }",
+  ".project-work { color: red; }",
+  ".survival-major-node { color: red; }",
+  ".period-meta-bar { color: red; }",
+  ".period-heading { color: red; }",
+  ".secondary-zh { color: red; }",
+  ".portal-title { color: red; }",
+  ".about-panel { color: red; }"
+];
+check(
+  "CSS 所有權檢查器能辨識禁止的 Feature selector",
+  forbiddenSharedSelectorSamples.every((sample) => forbiddenSharedSelector.test(sample)) &&
+    !forbiddenSharedSelector.test(".archive-section { color: red; }")
+);
+check(
+  "全站共用 CSS 不再直接定義功能專屬布局",
+  !forbiddenSharedSelector.test(sharedCss)
+);
 
 const obsoleteSurvivalSelectors = [
-  /\.survival-purpose(?:\\s|[,:{>+~])/,
-  /\.survival-section-head(?:\\s|[,:{>+~])/,
-  /\.survival-branches(?:\\s|[,:{>+~])/,
-  /\.survival-node(?:\\s|[,:{>+~])/,
-  /\.survival-detail-grid(?:\\s|[,:{>+~])/,
-  /\.survival-next-grid(?:\\s|[,:{>+~])/
+  /\.survival-purpose(?=\s|[,:{>+~]|$)/,
+  /\.survival-section-head(?=\s|[,:{>+~]|$)/,
+  /\.survival-branches(?=\s|[,:{>+~]|$)/,
+  /\.survival-node(?=\s|[,:{>+~]|$)/,
+  /\.survival-detail-grid(?=\s|[,:{>+~]|$)/,
+  /\.survival-next-grid(?=\s|[,:{>+~]|$)/
 ];
+const obsoleteSelectorSamples = [
+  ".survival-purpose { }",
+  ".survival-section-head:hover { }",
+  ".survival-branches > div { }",
+  ".survival-node { }",
+  ".survival-detail-grid { }",
+  ".survival-next-grid { }"
+];
+check(
+  "舊版 Survival Skills selector 檢查器能辨識空白與偽類",
+  obsoleteSurvivalSelectors.every((pattern, index) =>
+    pattern.test(obsoleteSelectorSamples[index])
+  ) && !obsoleteSurvivalSelectors.some((pattern) => pattern.test(".survival-node-new { }"))
+);
 const obsoleteSurvivalHits = cssFiles.flatMap((path) =>
   obsoleteSurvivalSelectors.filter((pattern) => pattern.test(readText(path))).map((pattern) => path + ": " + pattern)
 );

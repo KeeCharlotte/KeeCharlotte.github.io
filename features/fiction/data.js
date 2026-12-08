@@ -6,7 +6,7 @@ export const fictionEntries = {
   "unreachable-sincerity": {
     "routeLabel": "無法觸及的真心",
     "title": "無法觸及的真心",
-    "titleEn": "Unreachable Sincerity", "status": "Completed", "start": "Mar 2022", "completion": "Jun 2022", "writingTime": "4 Months", "ariaLabel": "無法觸及的真心, completed",
+    "titleEn": "Unreachable Sincerity", "status": "Completed", "start": "Mar 2022", "completion": "Jun 2022", "writingTime": "4 Months",
     "subtitle": "Unreachable Sincerity",
     "period": "Mar 2022 — Jun 2022",
     "detail": {
@@ -44,14 +44,14 @@ export const fictionEntries = {
   "interference-of-fate-and-time": {
     "routeLabel": "時空干涉",
     "title": "時空干涉",
-    "titleEn": "Interference of Fate and Time", "status": "Unfinished", "start": "Jun 2022", "completion": "—", "writingTime": "—", "ariaLabel": "時空干涉, unfinished",
+    "titleEn": "Interference of Fate and Time", "status": "Unfinished", "start": "Jun 2022", "completion": "—", "writingTime": "—",
     "subtitle": "Interference of Fate and Time",
     "period": "Jun 2022"
   },
   "universe-no-99": {
     "routeLabel": "九十九號宇宙",
     "title": "九十九號宇宙",
-    "titleEn": "Universe No. 99", "status": "Unfinished", "start": "—", "completion": "—", "writingTime": "—", "ariaLabel": "九十九號宇宙, unfinished",
+    "titleEn": "Universe No. 99", "status": "Unfinished", "start": "—", "completion": "—", "writingTime": "—",
     "subtitle": "Universe No. 99",
     "period": "—"
   }

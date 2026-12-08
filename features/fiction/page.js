@@ -140,7 +140,7 @@ function renderFictionIndex() {
     const route = "#ability/fiction/" + encodeURIComponent(work.slug);
     return '<button class="fiction-work' + (completed ? " completed" : "") +
       '" type="button" data-route="' + escapeHtml(route) + '" data-add-arrow="true"' +
-      ' aria-label="' + escapeHtml(work.ariaLabel || (work.title + ", " + work.status)) + '">' +
+      '>' +
       '<span class="fiction-title"><span class="fiction-work-title">' +
       escapeHtml(work.title) + '</span><span class="fiction-title-en">' +
       escapeHtml(work.titleEn || work.subtitle || "") +

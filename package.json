@@ -1,0 +1,22 @@
+{
+  "name": "keecharlotte-portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{js,mjs,json,css,html,yml}\"",
+    "format:check": "prettier --check \"features/manifest.json\" \"package.json\" \".prettierrc.json\"",
+    "test:e2e": "playwright test",
+    "test:e2e:chromium": "playwright test --project=chromium"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2"
+  }
+}

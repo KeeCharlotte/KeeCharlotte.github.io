@@ -1,18 +1,23 @@
 import { existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { check, readText, walkFiles, root } from "./shared.mjs";
 
 const html = readText("index.html");
 const templateFiles = walkFiles("features").filter((path) => path.endsWith(".html")).sort();
 const markup = templateFiles.map(readText).join("\n");
+const featureManifest = JSON.parse(readText("features/manifest.json"));
+const expectedTemplateCount = featureManifest.features.reduce(
+  (count, feature) => count + feature.routeTypes.length,
+  0
+);
 const allMarkup = html + "\n" + markup;
 const templateRoots = templateFiles.map((path) => ({
   path,
   source: readText(path),
   roots: (readText(path).match(/<div id="[^"]+" class="view[^"]*">/g) || []).length
 }));
-check("14 個 Feature 模板各自只有一個 view 根元素",
-  templateRoots.length === 14 && templateRoots.every((item) => item.roots === 1),
+check("每個 route type 都有一個 Feature 模板，且只有一個 view 根元素",
+  templateRoots.length === expectedTemplateCount && templateRoots.every((item) => item.roots === 1),
   templateRoots.filter((item) => item.roots !== 1).map((item) => item.path).join(", "));
 
 const inlineScripts = templateFiles.filter((path) => /<script\b/i.test(readText(path)));

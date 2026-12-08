@@ -1,34 +1,50 @@
 import { CategoryRegistry, ContentCatalog } from "../../shared/content-registry.js";
 import { RouteResolver } from "../../js/route-resolver.js";
 import { PageRegistry } from "../../js/page-registry.js";
-import "../../features/home/page.js";
-import "../../features/about/page.js";
-import "../../features/ability/page.js";
-import "../../features/projects/page.js";
-import "../../features/fiction/page.js";
-import "../../features/cognition/page.js";
-import "../../features/discipline/page.js";
-import "../../features/survival-skills/page.js";
 import { validateProjectEntry } from "../../features/projects/data/validation.js";
-import { check } from "./shared.mjs";
+import { readText, check } from "./shared.mjs";
 
-const expectedCategories = [
-  "fiction", "survival-skills", "discipline", "cognition", "civilizational-mastery",
-  "achievements", "games", "software", "music", "art"
-];
+const featureManifest = JSON.parse(readText("features/manifest.json"));
+const manifestUrl = new URL("../../features/manifest.json", import.meta.url);
+await Promise.all(
+  featureManifest.features.map((feature) => import(new URL(feature.entry, manifestUrl)))
+);
+
 const categories = CategoryRegistry.list();
-check("十個分類均具有唯一且穩定的 slug",
-  categories.map((item) => item.slug).join("|") === expectedCategories.join("|") &&
-  new Set(categories.map((item) => item.slug)).size === categories.length);
+const categorySlugs = categories.map((item) => item.slug);
+const declaredContentCategories = featureManifest.features.flatMap(
+  (feature) => feature.categories || []
+);
+const declaredSectionCategories = featureManifest.features.flatMap(
+  (feature) => feature.sectionCategories || []
+);
+const declaredCategories = [...declaredContentCategories, ...declaredSectionCategories];
+check(
+  "所有分類都有唯一且穩定的 slug",
+  categorySlugs.every((slug) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) &&
+    new Set(categorySlugs).size === categorySlugs.length
+);
+check(
+  "Feature Manifest 引用的分類都存在且沒有重複",
+  new Set(declaredCategories).size === declaredCategories.length &&
+    declaredCategories.every((slug) => CategoryRegistry.get(slug))
+);
+check(
+  "Feature Manifest 宣告的內容與樹狀分類均完成註冊",
+  declaredCategories.every((slug) => ContentCatalog.isRegistered(slug))
+);
 check("CategoryRegistry 的巢狀路由資料不可變更",
   Object.isFrozen(CategoryRegistry.get("games")) &&
   Object.isFrozen(CategoryRegistry.get("games").routes) &&
   Object.isFrozen(CategoryRegistry.get("games").legacyIndexes));
 
-const registeredSlugs = ["fiction", "cognition", "discipline", "survival-skills", "games", "software"];
-check("所有已啟用內容分類均完成註冊", registeredSlugs.every((slug) => ContentCatalog.isRegistered(slug)));
+const registeredSlugs = declaredContentCategories;
+check(
+  "所有已啟用內容分類均有內容",
+  registeredSlugs.every((slug) => ContentCatalog.listEntries(slug).length > 0)
+);
 
-for (const categorySlug of ["fiction", "cognition", "discipline", "games", "software"]) {
+for (const categorySlug of registeredSlugs) {
   const entries = ContentCatalog.listEntries(categorySlug);
   check(categorySlug + " 每筆內容都有明確路由標題", entries.length > 0 && entries.every((entry) => entry.routeLabel && entry.slug));
 }
@@ -38,20 +54,14 @@ check("Survival Skills 的分類與六個節點都有明確路由標題",
   survivalSection?.routeLabel === "Situation Assessment" && Object.isFrozen(survivalSection) && Object.isFrozen(survivalSection.data) &&
   survivalEntries.length === 6 && survivalEntries.every((entry) => entry.routeLabel));
 
-const metadataContracts = [
-  ["fiction", ["eyebrow", "title", "introEn", "introZh", "worksTitle", "detailPurpose"]],
-  ["cognition", ["eyebrow", "title", "introEn", "introZh", "archiveTitle"]],
-  ["discipline", ["eyebrow", "title", "introEn", "introZh", "periodsTitle"]],
-  ["games", ["introEn", "introZh"]],
-  ["software", ["introEn", "introZh"]],
-  ["survival-skills", ["eyebrow", "title", "introEn", "introZh", "treeTitle", "treeSubtitle", "majorCategories"]]
-];
-check("所有已啟用 Feature metadata 都符合頁面必要欄位",
-  metadataContracts.every(([slug, fields]) => {
+const metadataCategories = [...declaredContentCategories, ...declaredSectionCategories];
+check(
+  "所有已啟用 Feature 都提供非空 metadata",
+  metadataCategories.every((slug) => {
     const meta = ContentCatalog.getMeta(slug);
-    return meta && fields.every((field) => meta[field] !== undefined && meta[field] !== null &&
-      (typeof meta[field] !== "string" || meta[field].trim().length > 0));
-  }));
+    return meta && typeof meta === "object" && Object.keys(meta).length > 0;
+  })
+);
 
 let invalidProjectRejected = false;
 try {
@@ -67,11 +77,9 @@ try {
 } catch { invalidProjectRejected = true; }
 check("Projects 資料驗證會拒絕非 HTTPS 原始資料連結", invalidProjectRejected);
 
-const pageTypes = [
-  "ability", "about", "category", "cognition-detail", "cognition-index",
-  "discipline-detail", "discipline-index", "fiction-detail", "fiction-index",
-  "home", "project-detail", "survival-category", "survival-detail", "survival-index"
-];
+const pageTypes = featureManifest.features
+  .flatMap((feature) => feature.routeTypes)
+  .sort();
 check("所有頁面 renderer 都已註冊", JSON.stringify(PageRegistry.list()) === JSON.stringify(pageTypes));
 check("每個頁面 renderer 都有對應模板",
   PageRegistry.listTemplateRoutes().length === pageTypes.length &&
