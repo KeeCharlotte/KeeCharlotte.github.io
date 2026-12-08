@@ -328,7 +328,7 @@ GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態、
 2. 在 features/<feature>/ 建立功能入口、必要的資料模組、HTML 模板與 styles.css。
 3. 若新增全站分類，在 CategoryRegistry 加入穩定 slug、顯示資訊及 route contract。
 4. 為內容資料加入穩定 slug、非空 routeLabel 與功能驗證器。
-5. 在功能入口匯入資料，註冊 renderer 及模板路徑。
+5. 確認資料所有權與必要的 metadata／entry 驗證規則；沒有內容資料的功能不需要建立空白 data.js。
 6. 在 `features/manifest.json` 登記 Feature 的唯一 ID、入口路徑、樣式路徑、route types，以及適用的內容分類或樹狀分類。入口與樣式路徑均以 Manifest 所在目錄為基準，並由 bootstrap 載入。
 7. 在 Feature 入口 `page.js` 匯入所需資料模組，使用 `PageRegistry.register()` 註冊 renderer，並以 `PageRegistry.registerTemplate()` 登記各 route type 的 HTML 模板。不得為了新增 Feature 而將功能入口或 Feature CSS 硬編碼至 `js/bootstrap.js` 或 `index.html`。
 8. 模板及動態 renderer 以 data-route 或 data-nav="parent" 明確表達導覽意圖。
