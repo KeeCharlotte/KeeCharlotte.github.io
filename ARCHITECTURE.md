@@ -11,7 +11,8 @@
 - 每個功能擁有自己的 renderer、內容資料、HTML 模板與 CSS。
 - 多個功能真正共用的基礎能力放在 shared/。
 - 路由、頁面註冊、模板載入及使用者互動協調放在 js/。
-- js/bootstrap.js 是唯一的組合入口，明確載入各功能。
+- features/manifest.json 是 Feature 的唯一註冊來源，列出入口、樣式、route types 與內容分類。
+- js/bootstrap.js 是唯一組合入口，依照 Manifest 載入功能模組與 CSS。
 - 測試程式與網站執行程式分開，不讓測試依賴混入網站執行環境。
 
 選擇這種架構的原因是目前網站規模不需要框架與建置鏈，但已需要明確的功能所有權、依賴限制及回歸測試。架構目標不是追求最少檔案或最多抽象，而是讓修改範圍可以預測、模組責任容易理解，並能以自動化驗證降低修改風險。
@@ -101,7 +102,8 @@ Projects 的遊戲與軟體資料量較大，因此放在 features/projects/data
 
 ### 4.1 應用程式基礎設施：js/
 
-- bootstrap.js：明確匯入各功能入口，負責組合啟動順序。
+- bootstrap.js：讀取 Feature Manifest，載入各功能入口及 CSS，並協調啟動順序。
+- features/manifest.json：集中登記 Feature 入口、樣式、route types 與內容分類。
 - PageRegistry：保存 route type、renderer 與模板路徑的對應。
 - PageTemplateLoader：載入模板，檢查根元素、重複 ID、禁止元素及 inline event handler。
 - RouteResolver：解析公開網址，產生標準化路由描述及導覽階層。
@@ -243,7 +245,7 @@ ContentCatalog.register() 會先複製來源資料，再深層凍結保存內容
 
 ## 七、CSS 所有權與載入順序
 
-index.html 是全站 CSS 載入清單，載入順序會影響 cascade：
+Feature CSS 由 features/manifest.json 統一登記，bootstrap 將其載入於 base 與 experience 樣式之間。index.html 只載入非 Feature 樣式，載入順序仍會影響 cascade：
 
 1. css/base.css：設計變數、瀏覽器基礎樣式與真正跨功能重用的基本元素。
 2. features/<feature>/styles.css：每個功能自己的頁面、元件與響應式樣式。
@@ -258,7 +260,7 @@ CSS 所有權原則：
 - Discipline 專屬的期間資訊、標題與中文副標樣式由 Discipline 自己管理。
 - Fiction、Projects 與 Discipline 共用的 `.archive-section`、`.archive-section-title`、`.archive-summary` 由 `css/base.css` 管理，不屬於其中任何單一功能。
 - 不應讓一個 Feature 的 stylesheet 替另一個 Feature 定義專屬樣式。
-- CSS 由 index.html 直接載入，不使用 CSS @import，讓瀏覽器可平行下載並維持明確的載入順序。
+- base、experience 與 effects CSS 由 index.html 載入；Feature CSS 由 Manifest 管理。不使用 CSS @import，並維持明確載入順序。
 
 scripts/checks/architecture.mjs 會驗證樣式表清單、Feature 樣式註冊及部分高風險的跨功能 selector。這是有明確邊界的靜態檢查，並非完整 CSS parser，也不能取代瀏覽器畫面驗證。
 
@@ -280,13 +282,16 @@ scripts/check.mjs 是統一入口，實際檢查已依照責任拆分：
 
 ### 8.2 真實瀏覽器端到端測試
 
-網站使用 Playwright Test 與 Chromium 執行瀏覽器測試。測試不只確認檔案可以匯入，而是實際載入網站、掛載模板、執行 renderer，再透過瀏覽器互動驗證結果。
+網站使用 Playwright Test 在 Chromium、Firefox 與 WebKit 執行瀏覽器測試。測試不只確認檔案可以匯入，而是實際載入網站、掛載模板、執行 renderer，再透過瀏覽器互動驗證結果。
 
 本地安裝及執行：
 
-    npm install --no-save --package-lock=false @playwright/test@1.65.2
-    npx playwright install chromium
-    npx playwright test
+    npm install
+    npx playwright install chromium firefox webkit
+    npm run check
+    npm run lint
+    npm run format:check
+    npm run test:e2e
 
 測試伺服器由 scripts/serve.mjs 提供，使用 playwright.config.mjs 啟動。測試案例位於 tests/e2e/portfolio.spec.mjs，目前覆蓋：
 
@@ -295,18 +300,19 @@ scripts/check.mjs 是統一入口，實際檢查已依照責任拆分：
 - 從首頁進入分類、打開詳細頁、返回父層及瀏覽器前進／返回。
 - 長文閱讀頁的章節錨點與目錄連結。
 - 鍵盤焦點與語意連結。
+- axe-core WCAG A/AA 自動語意檢查（代表性路由）。
 - 390px 行動版視窗下，主要頁面是否出現水平溢位。
 - 瀏覽器執行期錯誤與同源資源載入失敗。
 
-GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態及資料完整性檢查，通過後再安裝 Chromium 並執行瀏覽器整合測試。測試失敗時會上傳 Playwright trace、影片與截圖供追查。
+GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態、資料完整性、ESLint 與 Prettier 檢查，通過後再安裝 Chromium、Firefox 與 WebKit 並執行瀏覽器整合測試。測試失敗時會上傳 Playwright trace、影片與截圖供追查。
 
 ### 8.3 驗證能力的界線
 
 目前測試比先前完整，但仍不代表所有視覺和無障礙問題都已自動消除：
 
-- 瀏覽器 E2E 目前以 Chromium 為主，尚未涵蓋 Firefox 與 WebKit。
+- E2E 已涵蓋 Chromium、Firefox 與 WebKit；仍不代表涵蓋所有作業系統、裝置與瀏覽器版本。
 - 手機測試會檢查主要路由及水平溢位，但尚未建立像素級視覺回歸基準。
-- 鍵盤測試會驗證焦點流程及可見焦點樣式，但尚未進行完整 WCAG／螢幕閱讀器稽核。
+- 已加入 axe-core 的 WCAG A/AA 自動語意檢查與基本鍵盤測試，但仍未完成完整人工 WCAG／螢幕閱讀器稽核。
 - CSS 靜態檢查是針對目前架構的規則與高風險 selector，不是完整 CSS 語意分析器。
 - 資料 entry 有功能驗證器，但部分 metadata 欄位仍未建立完整 schema。
 
@@ -339,12 +345,21 @@ GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態及
 1. **跨瀏覽器驗證：** 目前 E2E 以 Chromium 為基礎；若網站使用者環境或互動需求增加，應加入 Firefox 與 WebKit。
 2. **視覺回歸測試：** 現在有響應式溢位檢查，但沒有基準截圖與像素差異比較。若頁面視覺頻繁變更，應建立穩定的視覺測試情境。
 3. **無障礙稽核：** 已有語意連結、skip link 及焦點樣式，但尚未完成完整鍵盤流程、ARIA 與螢幕閱讀器稽核。
-4. **功能清單仍有明確重複設定：** 新增 Feature 時，需要同步更新 bootstrap、CSS 載入清單及測試。這種集中式組合目前可控，檢查程式會驗證部分對應關係；若功能數量顯著增加，再考慮建立單一 Feature Manifest。
+4. **測試情境仍需明確維護：** Manifest 已集中入口、樣式與 route types；端對端測試仍保留具體網址與操作旅程，因為它們是測試情境，不是執行期註冊資料。新增路由時仍須補上相應測試。
 5. **模板採啟動時一次載入：** 目前所有 Feature 模板在啟動時掛載，對目前頁面數量可接受；若模板或內容顯著增加，再依效能測量結果考慮延遲載入。
 
 這些項目不構成推倒現有架構的理由，而是可依網站規模、真實使用情況與效能證據逐步改善的範圍。
 
-## 十一、架構決策原則
+## 十一、開發品質工具
+
+- `npm run check`：執行架構、資料契約、模板與路由檢查。
+- `npm run lint`：執行 ESLint 靜態品質檢查。
+- `npm run format`：使用 Prettier 格式化 JavaScript、CSS、HTML、JSON 與 YAML。
+- `npm run format:check`：檢查 Feature Manifest 與工具設定格式。
+- `npm run test:e2e`：執行 Chromium、Firefox 與 WebKit 端對端測試。
+- `@axe-core/playwright`：對代表性路由執行 WCAG A/AA 自動語意檢查；自動掃描不能取代人工稽核。
+
+## 十二、架構決策原則
 
 - 不以引入 React、Vue 或其他框架作為架構成熟的指標。
 - 不為了檔案數量、目錄整齊或形式一致而過度拆分。
@@ -353,4 +368,4 @@ GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態及
 - 新增抽象前，先確認它是否真正降低重複、耦合或驗證成本。
 - 架構文件必須反映實際程式碼；尚未完成的能力只能列為改善項目，不可寫成已經具備。
 
-**目前結論：** 本網站已形成具備 Feature 所有權、明確導覽契約、資料唯讀保護、分層樣式及真實瀏覽器回歸測試的 Feature-first Modular Monolith。現階段沒有必要推倒重做或引入前端框架；接下來的重點應放在跨瀏覽器、視覺回歸與無障礙驗證，而非繼續為了架構形式拆檔。
+**目前結論：** 本網站已形成具備 Feature Manifest、Feature 所有權、明確導覽契約、資料唯讀保護、分層樣式、跨瀏覽器回歸測試及自動無障礙檢查的 Feature-first Modular Monolith。現階段沒有必要推倒重做或引入前端框架；接下來的重點應放在跨瀏覽器、視覺回歸與無障礙驗證，而非繼續為了架構形式拆檔。

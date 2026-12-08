@@ -10,10 +10,8 @@ function appendProjectAlias(title, project, includeChinese = false) {
   const aliasText = project?.engineeringName || (includeChinese ? project?.nameZh : "");
   if (!title || !aliasText || title.querySelector("[data-project-alias]")) return;
   const alias = makeText("span", "project-work-zh", aliasText);
+  alias.classList.add("project-work-alias");
   alias.dataset.projectAlias = "true";
-  alias.style.display = "block";
-  alias.style.marginTop = "6px";
-  alias.style.fontFamily = "var(--sans)";
   title.append(document.createTextNode(" "), alias);
 }
 

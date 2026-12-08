@@ -60,9 +60,10 @@ check(
   JSON.stringify(stylesheetPaths) === JSON.stringify(expectedStaticStylesheets),
   stylesheetPaths.join(" → ")
 );
-check("CSS 載入順序符合 base → feature → experience → effects", JSON.stringify(stylesheetPaths) === JSON.stringify(expectedStylesheets), stylesheetPaths.join(" → "));
-check("index.html 宣告的所有樣式檔都存在", stylesheetPaths.every((path) => existsSync(resolve(root, path))));
-check("每個 Feature 樣式表都列入 index.html", featureStyles.every((path) => stylesheetPaths.includes(path)), featureStyles.filter((path) => !stylesheetPaths.includes(path)).join(", "));
+check(
+  "index.html 宣告的所有靜態樣式檔都存在",
+  stylesheetPaths.every((path) => existsSync(resolve(root, path)))
+);
 check(
   "每個 route type 都有 Feature 所有的 HTML 模板",
   templateFiles.length === manifestRouteTypes.length &&

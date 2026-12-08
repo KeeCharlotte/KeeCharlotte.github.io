@@ -42,10 +42,8 @@ function renderCategoryPage(categorySlug) {
     const aliasText = project.engineeringName || project.nameZh || "";
     if (aliasText) {
       const alias = makeText("span", "project-work-zh", aliasText);
+      alias.classList.add("project-work-alias");
       alias.dataset.projectAlias = "true";
-      alias.style.display = "block";
-      alias.style.marginTop = "6px";
-      alias.style.fontFamily = "var(--sans)";
       title.append(document.createTextNode(" "), alias);
     }
     heading.appendChild(title);
