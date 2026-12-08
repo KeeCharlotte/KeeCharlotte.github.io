@@ -148,7 +148,9 @@ test("keyboard navigation retains visible focus and semantic links", async ({ pa
   await page.keyboard.press("Tab");
   await expect(skipLink).toBeFocused();
   await expect(skipLink).toHaveAttribute("href", "#ability");
-  await expect(skipLink).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+  await expect(skipLink).toHaveCSS("transform", "none");
+  await expect(skipLink).toHaveCSS("border-top-style", "solid");
+  await expect(skipLink).toHaveCSS("border-top-width", "2px");
 
   const firstCategory = page.locator("#abilityPage a[href^='#ability/']").first();
   await expect(firstCategory).toHaveAttribute("href", /^#ability\//);
