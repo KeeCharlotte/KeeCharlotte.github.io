@@ -28,6 +28,7 @@ export function initCosmicParticles() {
   };
   const halo = { x: -1000, y: -1000, ready: false };
   const gravityPulses = [];
+  const shootingStars = [];
   const buckets = Array.from({ length: 3 }, () => Array.from({ length: palette.length }, () => []));
 
   let host = null;
@@ -39,6 +40,7 @@ export function initCosmicParticles() {
   let previousFrame = 0;
   let lastTimestamp = 0;
   let resizeObserver = null;
+  let nextShootingStarAt = 0;
 
   const random = (min, max) => Math.random() * (max - min) + min;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -100,6 +102,8 @@ export function initCosmicParticles() {
     }
 
     resetPointerState();
+    shootingStars.length = 0;
+    nextShootingStarAt = performance.now() + random(3800, 6500);
   }
 
   function positionCanvas() {
@@ -186,8 +190,49 @@ export function initCosmicParticles() {
       }
     }
 
+    if (animated) drawShootingStars();
+
     context.globalAlpha = 1;
     context.globalCompositeOperation = "source-over";
+  }
+
+  function drawShootingStars() {
+    if (shootingStars.length === 0) return;
+
+    context.save();
+    context.lineCap = "round";
+
+    for (const star of shootingStars) {
+      const fadeIn = smooth(star.age / 110);
+      const fadeOut = smooth((star.duration - star.age) / 220);
+      const alpha = Math.min(fadeIn, fadeOut);
+      if (alpha <= 0.01) continue;
+
+      const speed = Math.hypot(star.vx, star.vy) || 1;
+      const directionX = star.vx / speed;
+      const directionY = star.vy / speed;
+      const tailX = star.x - directionX * star.tailLength;
+      const tailY = star.y - directionY * star.tailLength;
+      const trail = context.createLinearGradient(tailX, tailY, star.x, star.y);
+
+      trail.addColorStop(0, "rgba(164, 190, 255, 0)");
+      trail.addColorStop(0.72, `rgba(184, 206, 255, ${0.2 * alpha})`);
+      trail.addColorStop(1, `rgba(245, 248, 255, ${0.86 * alpha})`);
+
+      context.strokeStyle = trail;
+      context.lineWidth = 1.25;
+      context.beginPath();
+      context.moveTo(tailX, tailY);
+      context.lineTo(star.x, star.y);
+      context.stroke();
+
+      context.fillStyle = `rgba(250, 252, 255, ${0.92 * alpha})`;
+      context.beginPath();
+      context.arc(star.x, star.y, 1.35, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    context.restore();
   }
 
   function updatePointer(event) {
@@ -366,6 +411,43 @@ export function initCosmicParticles() {
     pointer.speed = Math.hypot(pointer.velocityX, pointer.velocityY);
   }
 
+  function updateShootingStars(timestamp, delta) {
+    if (shootingStars.length === 0 && timestamp >= nextShootingStarAt) {
+      const angle = random(0.28, 0.55);
+      const direction = Math.random() < 0.5 ? -1 : 1;
+      const speed = random(7.5, 9.5);
+
+      shootingStars.push({
+        x: random(width * 0.1, width * 0.9),
+        y: random(height * 0.06, height * 0.44),
+        vx: Math.cos(angle) * speed * direction,
+        vy: Math.sin(angle) * speed,
+        age: 0,
+        duration: random(520, 760),
+        tailLength: random(72, 112),
+      });
+
+      // A single short streak appears only occasionally; no timer or extra RAF loop is used.
+      nextShootingStarAt = timestamp + random(19000, 28000);
+    }
+
+    for (let index = shootingStars.length - 1; index >= 0; index -= 1) {
+      const star = shootingStars[index];
+      star.age += delta * 16.67;
+      star.x += star.vx * delta;
+      star.y += star.vy * delta;
+
+      if (
+        star.age >= star.duration ||
+        star.x < -star.tailLength ||
+        star.x > width + star.tailLength ||
+        star.y > height + star.tailLength
+      ) {
+        shootingStars.splice(index, 1);
+      }
+    }
+  }
+
   function tick(timestamp) {
     animationFrame = 0;
     if (!shouldAnimate()) {
@@ -378,6 +460,7 @@ export function initCosmicParticles() {
     previousFrame = timestamp;
     lastTimestamp = timestamp;
     updateParticles(timestamp, delta);
+    updateShootingStars(timestamp, delta);
     drawParticles(timestamp, true);
     animationFrame = requestAnimationFrame(tick);
   }
@@ -433,6 +516,8 @@ export function initCosmicParticles() {
 
     stopAnimation();
     resetPointerState();
+    shootingStars.length = 0;
+    nextShootingStarAt = performance.now() + random(3800, 6500);
     host = nextHost;
     host.insertBefore(canvas, host.firstChild);
 
