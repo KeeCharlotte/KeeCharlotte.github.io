@@ -25,7 +25,7 @@ const expectedStaticStylesheets = [
 ];
 const manifestStylePaths = features
   .flatMap((feature) =>
-    feature.styles.map((path) => "features/" + feature.id + "/" + path.replace(/^\.\//, ""))
+    feature.styles.map((path) => "features/" + path.replace(/^\.\//, ""))
   )
   .sort();
 const manifestEntryPaths = features.map(
@@ -42,18 +42,24 @@ check(
     JSON.stringify(features.map((feature) => feature.id).sort()) ===
       JSON.stringify(discoveredFeatureIds)
 );
+const missingManifestPaths = [...manifestEntryPaths, ...manifestStylePaths]
+  .filter((path) => !existsSync(resolve(root, path)));
 check(
   "Feature Manifest 的入口與樣式路徑都存在",
-  manifestEntryPaths.every((path) => existsSync(resolve(root, path))) &&
-    manifestStylePaths.every((path) => existsSync(resolve(root, path)))
+  missingManifestPaths.length === 0,
+  missingManifestPaths.join(", ")
 );
 check(
   "Feature Manifest 的 route type 沒有重複",
   new Set(manifestRouteTypes).size === manifestRouteTypes.length
 );
+const unmanagedFeatureStyles = featureStyles.filter((path) => !manifestStylePaths.includes(path));
+const missingFeatureStyles = manifestStylePaths.filter((path) => !featureStyles.includes(path));
 check(
   "Feature CSS 由 Feature Manifest 完整管理",
-  JSON.stringify(featureStyles) === JSON.stringify(manifestStylePaths)
+  unmanagedFeatureStyles.length === 0 && missingFeatureStyles.length === 0,
+  [...unmanagedFeatureStyles.map((path) => "unregistered: " + path),
+    ...missingFeatureStyles.map((path) => "missing: " + path)].join(", ")
 );
 check(
   "index.html 的靜態 CSS 載入順序符合 base → experience → effects",
@@ -167,7 +173,7 @@ check("Projects 的資訊卡外觀由 Projects 自己擁有",
 
 const sharedCss = ["css/base.css", "css/experience/reading.css", "css/experience/responsive.css"]
   .map(readText).join("\n");
-const forbiddenSharedSelector = /\.(?:discipline-manifesto|cognition-manifesto|survival-lede|fiction-work|project-work|survival-(?:major|subnode|reference)|period-meta-bar|period-heading|secondary-zh|portal-title|about-panel)(?=\s|[,:{>+~]|$)/;
+const forbiddenSharedSelector = /\.(?:discipline-manifesto|cognition-manifesto|survival-lede|fiction-work|project-work|survival-(?:major-node|subnode|reference)|period-meta-bar|period-heading|secondary-zh|portal-title|about-panel)(?=\s|[,:{>+~]|$)/;
 const forbiddenSharedSelectorSamples = [
   ".discipline-manifesto { color: red; }",
   ".cognition-manifesto > p { color: red; }",
