@@ -1,0 +1,1 @@
+Temporary trigger for reading the canonical Prettier YAML output. Remove before merge.
