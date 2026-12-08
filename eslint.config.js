@@ -60,10 +60,10 @@ export default defineConfig([
       "require-yield": "error",
       "use-isnan": "error",
       "valid-typeof": "error",
-      "no-undef": "warn",
-      "no-unused-vars": ["warn", { "args": "none", "caughtErrors": "none" }],
-      "prefer-const": "warn",
-      eqeqeq: ["warn", "always"]
+      "no-undef": "error",
+      "no-unused-vars": ["error", { "args": "none", "caughtErrors": "none" }],
+      "prefer-const": "error",
+      eqeqeq: ["error", "always"]
     }
   }
 ]);
