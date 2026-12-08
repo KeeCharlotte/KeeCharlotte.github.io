@@ -218,16 +218,16 @@ check(
 );
 check(
   "跨功能共用的 archive 元件由 base.css 擁有",
-  readText("css/base.css").includes(".archive-section{") &&
-    readText("css/base.css").includes(".archive-section-title{") &&
-    readText("css/base.css").includes(".archive-summary{") &&
+  /\.archive-section\s*\{/.test(readText("css/base.css")) &&
+    /\.archive-section-title\s*\{/.test(readText("css/base.css")) &&
+    /\.archive-summary\s*\{/.test(readText("css/base.css")) &&
     !readText("features/discipline/styles.css").includes(".archive-section") &&
     !readText("features/discipline/styles.css").includes(".archive-summary"),
 );
 check(
   "Projects 的資訊卡外觀由 Projects 自己擁有",
-  readText("features/projects/styles.css").includes(".info-card{") &&
-    readText("features/projects/styles.css").includes(".empty-card{") &&
+  /\.info-card\s*\{/.test(readText("features/projects/styles.css")) &&
+    /\.empty-card\s*\{/.test(readText("features/projects/styles.css")) &&
     !readText("features/about/styles.css").includes(".info-card") &&
     !readText("features/about/styles.css").includes(".empty-card"),
 );
