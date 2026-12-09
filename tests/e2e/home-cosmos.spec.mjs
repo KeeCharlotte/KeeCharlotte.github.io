@@ -19,80 +19,82 @@ test("home keeps exactly the two existing primary destinations and copy", async 
   );
 });
 
-test("both existing actions remain visible across desktop, tablet and short mobile viewports", async ({
-  page,
-}) => {
-  const viewports = [
-    { width: 1440, height: 900 },
-    { width: 1280, height: 720 },
-    { width: 1024, height: 600 },
-    { width: 768, height: 640 },
-    { width: 390, height: 844 },
-    { width: 390, height: 640 },
-    { width: 360, height: 568 },
-  ];
+test(
+  "both existing actions remain visible across desktop, tablet and short mobile viewports",
+  async ({ page }) => {
+    const viewports = [
+      { width: 1440, height: 900 },
+      { width: 1280, height: 720 },
+      { width: 1024, height: 600 },
+      { width: 768, height: 640 },
+      { width: 390, height: 844 },
+      { width: 390, height: 640 },
+      { width: 360, height: 568 },
+    ];
 
-  for (const viewport of viewports) {
-    await page.setViewportSize(viewport);
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      await page.goto("/#home");
+
+      const cards = page.locator("#portalPage nav[aria-label='Portfolio sections'] .portal-card");
+      await expect(cards).toHaveCount(2);
+      await expect(cards.nth(0)).toBeInViewport();
+      await expect(cards.nth(1)).toBeInViewport();
+
+      const bounds = await cards.evaluateAll((elements) =>
+        elements.map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { top: rect.top, bottom: rect.bottom };
+        }),
+      );
+      expect(bounds.every(({ top, bottom }) => top >= 0 && bottom <= viewport.height)).toBe(true);
+    }
+  },
+);
+
+test(
+  "the planet is CSS decoration, not a broken external image or another navigation target",
+  async ({ page }) => {
     await page.goto("/#home");
 
-    const cards = page.locator("#portalPage nav[aria-label='Portfolio sections'] .portal-card");
-    await expect(cards).toHaveCount(2);
-    await expect(cards.nth(0)).toBeInViewport();
-    await expect(cards.nth(1)).toBeInViewport();
+    const planet = page.locator("#portalPage .portal-celestial");
+    await expect(planet).toHaveAttribute("aria-hidden", "true");
+    await expect(planet).toHaveCSS("pointer-events", "none");
+    await expect(planet.locator("svg, img, a, button")).toHaveCount(0);
+    await expect(planet.locator(".portal-planet")).toHaveCount(1);
+    await expect(planet.locator(".portal-orbit")).toHaveCount(3);
+    await expect(planet.locator(".portal-orbit-node")).toHaveCount(0);
+    await expect(
+      page.locator("#portalPage nav[aria-label='Portfolio sections'] .portal-dot"),
+    ).toHaveCount(2);
 
-    const bounds = await cards.evaluateAll((elements) =>
-      elements.map((element) => {
-        const rect = element.getBoundingClientRect();
-        return { top: rect.top, bottom: rect.bottom };
-      }),
-    );
-    expect(bounds.every(({ top, bottom }) => top >= 0 && bottom <= viewport.height)).toBe(true);
-  }
-});
+    const visualState = await planet.locator(".portal-planet").evaluate((element) => {
+      const style = window.getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      return {
+        backgroundImage: style.backgroundImage,
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+    expect(visualState.backgroundImage).toContain("radial-gradient");
+    expect(visualState.width).toBeGreaterThan(80);
+    expect(visualState.height).toBeGreaterThan(80);
 
-test("the planet is CSS decoration, not a broken external image or another navigation target", async ({
-  page,
-}) => {
-  await page.goto("/#home");
+    const stacking = await page.locator("#portalPage").evaluate((view) => ({
+      planet: Number(window.getComputedStyle(view.querySelector(".portal-celestial")).zIndex),
+      navigation: Number(window.getComputedStyle(view.querySelector(".portal-grid")).zIndex),
+    }));
+    expect(stacking.navigation).toBeGreaterThan(stacking.planet);
 
-  const planet = page.locator("#portalPage .portal-celestial");
-  await expect(planet).toHaveAttribute("aria-hidden", "true");
-  await expect(planet).toHaveCSS("pointer-events", "none");
-  await expect(planet.locator("svg, img, a, button")).toHaveCount(0);
-  await expect(planet.locator(".portal-planet")).toHaveCount(1);
-  await expect(planet.locator(".portal-orbit")).toHaveCount(3);
-  await expect(planet.locator(".portal-orbit-node")).toHaveCount(0);
-  await expect(
-    page.locator("#portalPage nav[aria-label='Portfolio sections'] .portal-dot"),
-  ).toHaveCount(2);
+    await page.locator("#portalPage .portal-card[data-route='#ability']").click();
+    await expect(page).toHaveURL(/#ability$/);
 
-  const visualState = await planet.locator(".portal-planet").evaluate((element) => {
-    const style = window.getComputedStyle(element);
-    const rect = element.getBoundingClientRect();
-    return {
-      backgroundImage: style.backgroundImage,
-      width: rect.width,
-      height: rect.height,
-    };
-  });
-  expect(visualState.backgroundImage).toContain("radial-gradient");
-  expect(visualState.width).toBeGreaterThan(80);
-  expect(visualState.height).toBeGreaterThan(80);
-
-  const stacking = await page.locator("#portalPage").evaluate((view) => ({
-    planet: Number(window.getComputedStyle(view.querySelector(".portal-celestial")).zIndex),
-    navigation: Number(window.getComputedStyle(view.querySelector(".portal-grid")).zIndex),
-  }));
-  expect(stacking.navigation).toBeGreaterThan(stacking.planet);
-
-  await page.locator("#portalPage .portal-card[data-route='#ability']").click();
-  await expect(page).toHaveURL(/#ability$/);
-
-  await page.goto("/#home");
-  await page.locator("#portalPage .portal-card[data-route='#about']").click();
-  await expect(page).toHaveURL(/#about$/);
-});
+    await page.goto("/#home");
+    await page.locator("#portalPage .portal-card[data-route='#about']").click();
+    await expect(page).toHaveURL(/#about$/);
+  },
+);
 
 test("homepage loads all same-origin resources without missing assets", async ({ page }) => {
   const failures = [];
@@ -107,7 +109,10 @@ test("homepage loads all same-origin resources without missing assets", async ({
   });
   page.on("requestfailed", (request) => {
     if (request.url().startsWith("http://127.0.0.1:4173/")) {
-      failures.push({ url: request.url(), error: request.failure()?.errorText || "request failed" });
+      failures.push({
+        url: request.url(),
+        error: request.failure()?.errorText || "request failed",
+      });
     }
   });
 
