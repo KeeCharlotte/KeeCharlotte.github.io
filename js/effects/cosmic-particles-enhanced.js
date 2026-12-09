@@ -15,7 +15,6 @@ export function initCosmicParticles() {
   ];
   const layerAlpha = [0.38, 0.66, 0.92];
   const layerSpeed = [0.42, 0.76, 1.18];
-  const twinkleRanges = [[0.045, 0.07], [0.06, 0.1], [0.08, 0.13]];
   const pointer = {
     x: -1000,
     y: -1000,
@@ -67,7 +66,12 @@ export function initCosmicParticles() {
       colorIndex = 2;
     }
 
-    const twinkleAmount = random(...twinkleRanges[layer]);
+    let twinkleAmount = random(0.08, 0.13);
+    if (layer === 0) {
+      twinkleAmount = random(0.045, 0.07);
+    } else if (layer === 1) {
+      twinkleAmount = random(0.06, 0.1);
+    }
 
     const particle = {
       x,
