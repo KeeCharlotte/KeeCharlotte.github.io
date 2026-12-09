@@ -36,6 +36,11 @@ test("interactive content cards use glass surfaces without layout shifts", async
     const card = page.locator(selector).first();
     await expect(card).toBeVisible();
 
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(() => card.evaluate((element) => window.getComputedStyle(element).backgroundColor))
+      .toBe("rgba(26, 20, 32, 0.95)");
+
     const before = await card.evaluate((element) => {
       const style = window.getComputedStyle(element);
       const rect = element.getBoundingClientRect();
@@ -57,7 +62,6 @@ test("interactive content cards use glass surfaces without layout shifts", async
     expect(before.shadow).not.toBe("none");
     expect(before.backdropFilter).toContain("blur(7px)");
 
-    await page.mouse.move(0, 0);
     const rimBefore = await card.evaluate((element) => {
       const style = window.getComputedStyle(element, "::before");
       return { background: style.backgroundImage, opacity: style.opacity };
