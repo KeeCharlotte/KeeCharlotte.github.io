@@ -21,18 +21,8 @@
   --radius-outer: 28px;
   --radius-card: 12px;
   --ease: cubic-bezier(0.2, 0.72, 0.2, 1);
-  --glass-card-surface: linear-gradient(
-    145deg,
-    rgba(34, 27, 42, 0.95) 0%,
-    rgba(27, 21, 34, 0.94) 52%,
-    rgba(22, 29, 42, 0.95) 100%
-  );
-  --glass-card-surface-hover: linear-gradient(
-    145deg,
-    rgba(42, 33, 52, 0.97) 0%,
-    rgba(31, 24, 40, 0.96) 52%,
-    rgba(25, 35, 51, 0.97) 100%
-  );
+  --glass-card-surface: rgba(26, 20, 32, 0.95);
+  --glass-card-surface-hover: rgba(30, 23, 37, 0.97);
   --glass-card-border: rgba(141, 123, 178, 0.42);
   --glass-card-border-hover: rgba(171, 153, 207, 0.72);
   --glass-card-shadow: 0 12px 30px rgba(2, 5, 14, 0.3);
