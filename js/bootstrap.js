@@ -6,7 +6,7 @@ import { initCosmicParticles } from "./effects/cosmic-particles-enhanced.js";
 import { initCardCursorLight } from "./effects/card-cursor-light.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261209-nebula-glass-v1";
+const FEATURE_STYLE_VERSION = "20261209-calm-cosmos-v2";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });

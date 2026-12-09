@@ -97,8 +97,8 @@
 .survival-subnode,
 .survival-priority-node,
 .project-work {
-  -webkit-backdrop-filter: blur(var(--glass-card-blur)) saturate(155%);
-  backdrop-filter: blur(var(--glass-card-blur)) saturate(155%);
+  -webkit-backdrop-filter: blur(var(--glass-card-blur)) saturate(132%);
+  backdrop-filter: blur(var(--glass-card-blur)) saturate(132%);
 }
 
 @property --glass-orbit-angle {
@@ -194,8 +194,8 @@
   .survival-subnode,
   .survival-priority-node,
   .project-work {
-    -webkit-backdrop-filter: blur(5px) saturate(145%);
-    backdrop-filter: blur(5px) saturate(145%);
+    -webkit-backdrop-filter: blur(5px) saturate(125%);
+    backdrop-filter: blur(5px) saturate(125%);
   }
 }
 

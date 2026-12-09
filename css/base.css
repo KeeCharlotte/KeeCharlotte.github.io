@@ -21,22 +21,12 @@
   --radius-outer: 28px;
   --radius-card: 12px;
   --ease: cubic-bezier(0.2, 0.72, 0.2, 1);
-  --glass-card-surface: linear-gradient(
-    135deg,
-    rgba(153, 135, 191, 0.34) 0%,
-    rgba(51, 43, 68, 0.46) 48%,
-    rgba(29, 49, 72, 0.4) 100%
-  );
-  --glass-card-surface-hover: linear-gradient(
-    135deg,
-    rgba(169, 149, 207, 0.42) 0%,
-    rgba(60, 50, 80, 0.54) 48%,
-    rgba(39, 63, 91, 0.48) 100%
-  );
-  --glass-card-border: rgba(222, 214, 247, 0.34);
-  --glass-card-border-hover: rgba(244, 238, 255, 0.76);
-  --glass-card-shadow: 0 12px 30px rgba(2, 5, 14, 0.22);
-  --glass-card-shadow-hover: 0 15px 34px rgba(2, 5, 14, 0.3);
+  --glass-card-surface: rgba(26, 20, 32, 0.95);
+  --glass-card-surface-hover: rgba(30, 23, 37, 0.97);
+  --glass-card-border: rgba(141, 123, 178, 0.42);
+  --glass-card-border-hover: rgba(171, 153, 207, 0.72);
+  --glass-card-shadow: 0 12px 30px rgba(2, 5, 14, 0.3);
+  --glass-card-shadow-hover: 0 15px 34px rgba(2, 5, 14, 0.38);
   --glass-card-blur: 7px;
 }
 
@@ -106,11 +96,9 @@ a {
 @keyframes viewIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
