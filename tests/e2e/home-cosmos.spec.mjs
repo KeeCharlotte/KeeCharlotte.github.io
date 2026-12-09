@@ -109,21 +109,24 @@ test("adaptive profiles reduce measurable particle and canvas budgets", async ({
       reducedMotion: profile.reducedMotion,
     });
     const page = await context.newPage();
-    await page.addInitScript(({ cores, memory }) => {
-      Object.defineProperty(navigator, "hardwareConcurrency", {
-        configurable: true,
-        get: () => cores,
-      });
-      Object.defineProperty(navigator, "deviceMemory", {
-        configurable: true,
-        get: () => memory,
-      });
-    }, { cores: profile.cores, memory: profile.memory });
+    await page.addInitScript(
+      ({ cores, memory }) => {
+        Object.defineProperty(navigator, "hardwareConcurrency", {
+          configurable: true,
+          get: () => cores,
+        });
+        Object.defineProperty(navigator, "deviceMemory", {
+          configurable: true,
+          get: () => memory,
+        });
+      },
+      { cores: profile.cores, memory: profile.memory },
+    );
 
     await page.goto("/#home");
     const canvas = page.locator("#cosmicParticles");
     await expect(canvas).toHaveAttribute("data-effect-tier", profile.tier);
-    await expect(canvas).toHaveAttribute("data-particle-count", /\d+/);
+    await expect(canvas).toHaveAttribute("data-particle-count", /\\d+/);
     await expect(canvas).toHaveAttribute("data-pixel-ratio", String(profile.pixelRatio));
 
     metrics.push(
