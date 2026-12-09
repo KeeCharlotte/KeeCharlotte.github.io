@@ -293,3 +293,26 @@
     padding: 34px 0 40px;
   }
 }
+
+/* Glass finish for existing period rows; outline keeps the original box size. */
+.period-item {
+  background: var(--glass-card-surface);
+  outline: 1px solid var(--glass-card-border);
+  outline-offset: -1px;
+  box-shadow: var(--glass-card-shadow);
+  transition:
+    background 0.2s ease,
+    padding 0.25s var(--ease),
+    outline-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.period-item:hover,
+.period-item:focus-visible {
+  padding-left: 2px;
+  padding-right: 2px;
+  background: var(--glass-card-surface-hover);
+  outline: 1px solid var(--glass-card-border-hover);
+  outline-offset: -1px;
+  box-shadow: var(--glass-card-shadow-hover);
+}
