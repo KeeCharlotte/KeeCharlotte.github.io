@@ -28,9 +28,7 @@ test("cosmic haze combines nebula texture with static emission layers", async ({
   expect(nebula.pointerEvents).toBe("none");
 });
 
-test("interactive content cards use glass surfaces without layout shifts", async ({
-  page,
-}) => {
+test("interactive content cards use glass surfaces without layout shifts", async ({ page }) => {
   for (const [route, selector] of cardRoutes) {
     await page.goto("/" + route);
     await expect(page.locator("#app-status")).toHaveCount(0);
