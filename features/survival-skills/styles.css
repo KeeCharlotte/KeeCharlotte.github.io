@@ -263,9 +263,12 @@
   bottom: -22px;
   left: 50%;
   width: 1px;
-  background-image:
-    linear-gradient(var(--line-strong), var(--line-strong)),
-    linear-gradient(var(--line-strong), var(--line-strong));
+  background: linear-gradient(
+    to bottom,
+    var(--line-strong) 0 22px,
+    transparent 22px calc(100% - 22px),
+    var(--line-strong) calc(100% - 22px)
+  );
   background-repeat: no-repeat;
   background-position: top center, bottom center;
   background-size: 1px 22px, 1px 22px;
