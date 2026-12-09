@@ -1,5 +1,3 @@
-const TIER_NAMES = new Set(["full", "balanced", "static"]);
-
 function listenToMediaQuery(query, listener) {
   if (typeof query.addEventListener === "function") {
     query.addEventListener("change", listener);
