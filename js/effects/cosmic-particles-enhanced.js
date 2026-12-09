@@ -125,6 +125,7 @@ export function initCosmicParticles() {
     for (let index = 0; index < targetCount; index += 1) {
       particles.push(createParticle());
     }
+    canvas.dataset.particleCount = String(particles.length);
 
     resetPointerState();
     shootingStars.length = 0;
@@ -530,6 +531,7 @@ export function initCosmicParticles() {
     height = nextHeight;
     pixelRatio = nextPixelRatio;
     lastDensityTier = performanceTier;
+    canvas.dataset.pixelRatio = String(pixelRatio);
 
     canvas.style.height = height + "px";
     canvas.width = Math.round(width * pixelRatio);

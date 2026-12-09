@@ -93,3 +93,50 @@ test("ambient planet motion is limited to the visible home view", async ({ page 
   await expect(page.locator("#abilityPage")).toBeVisible();
   await expect(home).toHaveAttribute("data-effects-motion", "off");
 });
+
+test("adaptive profiles reduce measurable particle and canvas budgets", async ({ browser }) => {
+  const profiles = [
+    { tier: "full", cores: 8, memory: 8, reducedMotion: "no-preference", pixelRatio: 1.35 },
+    { tier: "balanced", cores: 4, memory: 4, reducedMotion: "no-preference", pixelRatio: 1.15 },
+    { tier: "static", cores: 8, memory: 8, reducedMotion: "reduce", pixelRatio: 1 },
+  ];
+  const metrics = [];
+
+  for (const profile of profiles) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      deviceScaleFactor: 2,
+      reducedMotion: profile.reducedMotion,
+    });
+    const page = await context.newPage();
+    await page.addInitScript(({ cores, memory }) => {
+      Object.defineProperty(navigator, "hardwareConcurrency", {
+        configurable: true,
+        get: () => cores,
+      });
+      Object.defineProperty(navigator, "deviceMemory", {
+        configurable: true,
+        get: () => memory,
+      });
+    }, { cores: profile.cores, memory: profile.memory });
+
+    await page.goto("/#home");
+    const canvas = page.locator("#cosmicParticles");
+    await expect(canvas).toHaveAttribute("data-effect-tier", profile.tier);
+    await expect(canvas).toHaveAttribute("data-particle-count", /\\d+/);
+    await expect(canvas).toHaveAttribute("data-pixel-ratio", String(profile.pixelRatio));
+
+    metrics.push(
+      await canvas.evaluate((element) => ({
+        particles: Number(element.dataset.particleCount),
+        pixelRatio: Number(element.dataset.pixelRatio),
+      })),
+    );
+    await context.close();
+  }
+
+  expect(metrics[0].particles).toBeGreaterThan(metrics[1].particles);
+  expect(metrics[1].particles).toBeGreaterThan(metrics[2].particles);
+  expect(metrics[0].pixelRatio).toBeGreaterThan(metrics[1].pixelRatio);
+  expect(metrics[1].pixelRatio).toBeGreaterThan(metrics[2].pixelRatio);
+});
