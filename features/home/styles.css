@@ -79,7 +79,12 @@
   width: 70%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(137, 183, 219, 0.2), rgba(88, 131, 171, 0.07) 48%, transparent 72%);
+  background: radial-gradient(
+    circle,
+    rgba(137, 183, 219, 0.2),
+    rgba(88, 131, 171, 0.07) 48%,
+    transparent 72%
+  );
   transform: translate(-50%, -50%);
   filter: blur(8px);
 }
