@@ -64,7 +64,7 @@ test("reduced motion suppresses shooting stars", async ({ page }) => {
   expect(gradientCalls).toBe(0);
 });
 
-test("colored stars include vivid white, blue, red and orange tones in the existing canvas", async ({
+test("star particles use a vivid white, blue, red and orange palette", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -92,7 +92,7 @@ test("nebula texture is a local optimized image asset", async ({ page }) => {
   expect(response.headers()["content-type"]).toContain("image/jpeg");
 });
 
-test("stellar particle radii subtly twinkle inside the existing canvas loop", async ({ page }) => {
+test("stellar particle radii subtly twinkle", async ({ page }) => {
   await page.clock.install();
   await page.addInitScript(() => {
     const prototype = window.CanvasRenderingContext2D.prototype;

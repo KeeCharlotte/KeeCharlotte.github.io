@@ -15,6 +15,11 @@ export function initCosmicParticles() {
   ];
   const layerAlpha = [0.38, 0.66, 0.92];
   const layerSpeed = [0.42, 0.76, 1.18];
+  const twinkleRanges = [
+    [0.045, 0.07],
+    [0.06, 0.1],
+    [0.08, 0.13],
+  ];
   const pointer = {
     x: -1000,
     y: -1000,
@@ -57,7 +62,16 @@ export function initCosmicParticles() {
       layer === 0 ? random(0.34, 0.76) : layer === 1 ? random(0.48, 1.02) : random(0.7, 1.38);
 
     const colorRoll = Math.random();
-    const colorIndex = colorRoll < 0.4 ? 0 : colorRoll < 0.74 ? 1 : colorRoll < 0.87 ? 2 : 3;
+    let colorIndex = 3;
+    if (colorRoll < 0.4) {
+      colorIndex = 0;
+    } else if (colorRoll < 0.74) {
+      colorIndex = 1;
+    } else if (colorRoll < 0.87) {
+      colorIndex = 2;
+    }
+
+    const twinkleAmount = random(...twinkleRanges[layer]);
 
     const particle = {
       x,
@@ -69,12 +83,7 @@ export function initCosmicParticles() {
       alpha: random(0.72, 1.08),
       phase: random(0, Math.PI * 2),
       pulseRate: random(0.45, 1.35),
-      twinkleAmount:
-        layer === 0
-          ? random(0.045, 0.07)
-          : layer === 1
-            ? random(0.06, 0.1)
-            : random(0.08, 0.13),
+      twinkleAmount,
       flowSeed: random(0, Math.PI * 2),
       orbitDirection: Math.random() < 0.5 ? -1 : 1,
       haloRadius: random(38, 52),
