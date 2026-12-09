@@ -40,7 +40,7 @@ test("both existing actions are visible in the first viewport", async ({ page })
         return { top: rect.top, bottom: rect.bottom };
       }),
     );
-    expect(bounds.every(({ top, bottom }) => top >= 0 && bottom <= window.innerHeight)).toBe(true);
+    expect(bounds.every(({ top, bottom }) => top >= 0 && bottom <= viewport.height)).toBe(true);
   }
 });
 
