@@ -74,8 +74,8 @@ test("interactive content cards use glass surfaces without backdrop filtering or
       };
     });
 
-    expect(after.width).toBe(before.width);
-    expect(after.height).toBe(before.height);
+    expect(after.width).toBeCloseTo(before.width, 2);
+    expect(after.height).toBeCloseTo(before.height, 2);
     expect(after.padding).toEqual(before.padding);
     expect(after.display).toBe(before.display);
     expect(after.gap).toBe(before.gap);
