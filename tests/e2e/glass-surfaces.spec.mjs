@@ -41,7 +41,7 @@ test("interactive content cards use glass surfaces without layout shifts", async
       const rect = element.getBoundingClientRect();
 
       return {
-        background: style.backgroundImage,
+        background: style.backgroundColor,
         shadow: style.boxShadow,
         backdropFilter: style.backdropFilter,
         width: rect.width,
@@ -53,7 +53,7 @@ test("interactive content cards use glass surfaces without layout shifts", async
       };
     });
 
-    expect(before.background).toContain("linear-gradient");
+    expect(before.background).toContain("26, 20, 32");
     expect(before.shadow).not.toBe("none");
     expect(before.backdropFilter).toContain("blur(7px)");
 
