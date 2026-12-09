@@ -4,9 +4,10 @@ import { PageTemplateLoader } from "./page-template-loader.js";
 import { Experience } from "./experience.js";
 import { initCosmicParticles } from "./effects/cosmic-particles-enhanced.js";
 import { initCardCursorLight } from "./effects/card-cursor-light.js";
+import { createVisualEffectsManager } from "./effects/visual-effects-manager.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261209-calm-cosmos-v2";
+const FEATURE_STYLE_VERSION = "20261209-home-planet-v1";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
@@ -90,7 +91,13 @@ async function startApplication() {
     status?.remove();
 
     // Effects attach only after their target page elements exist.
-    initCosmicParticles();
+    const particles = initCosmicParticles();
+    const effectsManager = createVisualEffectsManager();
+    effectsManager.register((state) => {
+      particles?.setPerformanceTier(state.tier);
+      particles?.setMotionAllowed(state.motionAllowed);
+    });
+    effectsManager.start();
     initCardCursorLight();
     document.documentElement.dataset.pagesMounted = String(mounted.count);
   } catch (error) {
