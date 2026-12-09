@@ -90,7 +90,7 @@ function renderSurvivalCategory(categorySlug, sectionSlug) {
         escapeHtml(section.slug) +
         "/" +
         escapeHtml(node.slug) +
-        '" data-add-arrow="true"><span class="survival-node-num">' +
+        '" data-add-arrow="true"><span class="survival-subnode-connectors" aria-hidden="true"></span><span class="survival-node-num">' +
         escapeHtml(node.num) +
         '</span><span class="survival-node-en">' +
         escapeHtml(node.titleEn) +

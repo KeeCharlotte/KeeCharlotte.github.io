@@ -1,13 +1,18 @@
-/* Lightweight pointer-local card lighting.
-   Kept separate from page atmosphere and navigation effects. */
+/*
+ * Pointer-local card lighting and shared frosted-glass finish.
+ * The rim uses one masked conic-gradient pseudo-element; cursor lighting stays on ::after.
+ */
 
 .portal-card,
 .category,
 .project-card,
+.project-work,
 .fiction-work,
 .period-item,
 .cognition-theme-card,
 .survival-major-node,
+.survival-subnode,
+.survival-priority-node,
 .survival-reference,
 .github-button {
   position: relative;
@@ -17,10 +22,13 @@
 .portal-card::after,
 .category::after,
 .project-card::after,
+.project-work::after,
 .fiction-work::after,
 .period-item::after,
 .cognition-theme-card::after,
 .survival-major-node::after,
+.survival-subnode::after,
+.survival-priority-node::after,
 .survival-reference::after,
 .github-button::after {
   content: "";
@@ -42,23 +50,34 @@
 .portal-card > *,
 .category > *,
 .project-card > *,
+.project-work > *,
 .fiction-work > *,
 .period-item > *,
 .cognition-theme-card > *,
 .survival-major-node > *,
+.survival-subnode > *,
+.survival-priority-node > *,
 .survival-reference > *,
 .github-button > * {
   position: relative;
-  z-index: 1;
+  z-index: 3;
+}
+
+.survival-subnode > .survival-subnode-connectors {
+  position: absolute;
+  z-index: 0;
 }
 
 .portal-card.cursor-light-active::after,
 .category.cursor-light-active::after,
 .project-card.cursor-light-active::after,
+.project-work.cursor-light-active::after,
 .fiction-work.cursor-light-active::after,
 .period-item.cursor-light-active::after,
 .cognition-theme-card.cursor-light-active::after,
 .survival-major-node.cursor-light-active::after,
+.survival-subnode.cursor-light-active::after,
+.survival-priority-node.cursor-light-active::after,
 .survival-reference.cursor-light-active::after,
 .github-button.cursor-light-active::after {
   opacity: 1;
@@ -68,14 +87,138 @@
   opacity: 0;
 }
 
+/* Blur is limited to the existing navigation-card surfaces, never the full view. */
+.portal-card,
+.category,
+.fiction-work,
+.period-item,
+.cognition-theme-card,
+.survival-major-node,
+.survival-subnode,
+.survival-priority-node,
+.project-work {
+  -webkit-backdrop-filter: blur(var(--glass-card-blur)) saturate(155%);
+  backdrop-filter: blur(var(--glass-card-blur)) saturate(155%);
+}
+
+@property --glass-orbit-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes glass-border-orbit {
+  to {
+    --glass-orbit-angle: 1turn;
+  }
+}
+
+/* Two opposite cool-white / blue-violet glints orbit the existing card outline. */
+.portal-card::before,
+.category::before,
+.fiction-work::before,
+.period-item::before,
+.cognition-theme-card::before,
+.survival-major-node::before,
+.survival-subnode::before,
+.survival-priority-node::before,
+.project-work::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 1.35px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--glass-orbit-angle),
+    transparent 0deg 26deg,
+    rgba(180, 157, 255, 0.18) 31deg,
+    rgba(215, 201, 255, 0.9) 36deg,
+    rgba(255, 255, 255, 1) 40deg,
+    rgba(167, 205, 255, 0.96) 44deg,
+    transparent 52deg 204deg,
+    rgba(147, 183, 255, 0.16) 209deg,
+    rgba(198, 220, 255, 0.94) 215deg,
+    rgba(255, 251, 245, 1) 219deg,
+    rgba(156, 178, 255, 0.88) 224deg,
+    transparent 233deg 360deg
+  );
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portal-card:hover::before,
+  .category:hover::before,
+  .fiction-work:hover::before,
+  .period-item:hover::before,
+  .cognition-theme-card:hover::before,
+  .survival-major-node:hover::before,
+  .survival-subnode:hover::before,
+  .survival-priority-node:hover::before,
+  .project-work:hover::before {
+    opacity: 1;
+    animation: glass-border-orbit 5.2s linear infinite;
+  }
+}
+
+.portal-card:focus-visible::before,
+.category:focus-visible::before,
+.fiction-work:focus-visible::before,
+.period-item:focus-visible::before,
+.cognition-theme-card:focus-visible::before,
+.survival-major-node:focus-visible::before,
+.survival-subnode:focus-visible::before,
+.survival-priority-node:focus-visible::before,
+.project-work:focus-visible::before {
+  opacity: 1;
+  animation: glass-border-orbit 5.2s linear infinite;
+}
+
+@media (max-width: 760px) {
+  .portal-card,
+  .category,
+  .fiction-work,
+  .period-item,
+  .cognition-theme-card,
+  .survival-major-node,
+  .survival-subnode,
+  .survival-priority-node,
+  .project-work {
+    -webkit-backdrop-filter: blur(5px) saturate(145%);
+    backdrop-filter: blur(5px) saturate(145%);
+  }
+}
+
 @media (hover: none), (pointer: coarse) {
+  .portal-card::before,
+  .category::before,
+  .fiction-work::before,
+  .period-item::before,
+  .cognition-theme-card::before,
+  .survival-major-node::before,
+  .survival-subnode::before,
+  .survival-priority-node::before,
+  .project-work::before,
   .portal-card::after,
   .category::after,
   .project-card::after,
+  .project-work::after,
   .fiction-work::after,
   .period-item::after,
   .cognition-theme-card::after,
   .survival-major-node::after,
+  .survival-subnode::after,
+  .survival-priority-node::after,
   .survival-reference::after,
   .github-button::after {
     display: none;
@@ -83,18 +226,36 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portal-card::after,
-  .category::after,
-  .project-card::after,
-  .fiction-work::after,
-  .period-item::after,
-  .cognition-theme-card::after,
-  .survival-major-node::after,
-  .survival-reference::after,
-  .github-button::after {
-    transition: none;
+  .portal-card::before,
+  .category::before,
+  .fiction-work::before,
+  .period-item::before,
+  .cognition-theme-card::before,
+  .survival-major-node::before,
+  .survival-subnode::before,
+  .survival-priority-node::before,
+  .project-work::before {
+    animation: none !important;
+  }
+
+  .portal-card:hover::before,
+  .category:hover::before,
+  .fiction-work:hover::before,
+  .period-item:hover::before,
+  .cognition-theme-card:hover::before,
+  .survival-major-node:hover::before,
+  .survival-subnode:hover::before,
+  .survival-priority-node:hover::before,
+  .project-work:hover::before,
+  .portal-card:focus-visible::before,
+  .category:focus-visible::before,
+  .fiction-work:focus-visible::before,
+  .period-item:focus-visible::before,
+  .cognition-theme-card:focus-visible::before,
+  .survival-major-node:focus-visible::before,
+  .survival-subnode:focus-visible::before,
+  .survival-priority-node:focus-visible::before,
+  .project-work:focus-visible::before {
+    opacity: 1;
   }
 }
-
-/* Survival subnodes use both pseudo-elements for their tree connector lines.
-   They are intentionally excluded so the original diagram geometry is untouched. */

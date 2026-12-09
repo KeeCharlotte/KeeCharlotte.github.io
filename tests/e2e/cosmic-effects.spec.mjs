@@ -33,6 +33,7 @@ test("cosmic overlays stay behind site content", async ({ page }) => {
     };
   });
 
+  expect(layers.haze).toContain("cosmic-nebula.jpg");
   expect(layers.haze).toContain("radial-gradient");
   expect(layers.vignette).toContain("radial-gradient");
   expect(layers.hazePointerEvents).toBe("none");
@@ -61,4 +62,32 @@ test("reduced motion suppresses shooting stars", async ({ page }) => {
 
   const gradientCalls = await page.evaluate(() => window.__cosmicGradientCalls);
   expect(gradientCalls).toBe(0);
+});
+
+test("colored stars include cool and warm spectral tones in the existing canvas", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const originalFill = window.CanvasRenderingContext2D.prototype.fill;
+    window.__cosmicFillStyles = [];
+    window.CanvasRenderingContext2D.prototype.fill = function (...args) {
+      window.__cosmicFillStyles.push(String(this.fillStyle));
+      return originalFill.apply(this, args);
+    };
+  });
+
+  await page.goto("/#home");
+  await expect(page.locator("#cosmicParticles")).toBeVisible();
+
+  const fillStyles = await page.evaluate(() => window.__cosmicFillStyles);
+  expect(fillStyles.some((value) => value.includes("245, 247, 255"))).toBe(true);
+  expect(fillStyles.some((value) => value.includes("177, 214, 255"))).toBe(true);
+  expect(fillStyles.some((value) => value.includes("255, 194, 143"))).toBe(true);
+  expect(fillStyles.some((value) => value.includes("247, 139, 142"))).toBe(true);
+  expect(await page.locator("canvas.cosmic-particles").count()).toBe(1);
+});
+test("nebula texture is a local optimized image asset", async ({ page }) => {
+  const response = await page.request.get("/assets/cosmic-nebula.jpg");
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]).toContain("image/jpeg");
 });

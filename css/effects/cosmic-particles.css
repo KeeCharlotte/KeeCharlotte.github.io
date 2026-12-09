@@ -1,7 +1,6 @@
 /*
- * Shared ambient particle layer for every portfolio view.
- * The canvas is moved into whichever .view is active; page content remains
- * above it and all interaction stays in the dedicated effects module.
+ * Shared cosmic environment: a static nebula-dust plate, a restrained emission
+ * wash and the existing Canvas star field. All ambient layers remain non-interactive.
  */
 .view {
   position: relative;
@@ -19,24 +18,29 @@
 }
 
 .view::before {
-  background:
+  background-image:
     radial-gradient(
-      ellipse 76% 68% at 16% 18%,
-      rgba(153, 127, 223, 0.29) 0%,
-      rgba(105, 87, 164, 0.16) 38%,
-      transparent 74%
+      ellipse 54% 48% at 18% 22%,
+      rgba(160, 126, 224, 0.18) 0%,
+      rgba(104, 89, 167, 0.08) 46%,
+      transparent 78%
     ),
     radial-gradient(
-      ellipse 68% 62% at 86% 72%,
-      rgba(74, 139, 207, 0.25) 0%,
-      rgba(47, 82, 139, 0.14) 42%,
-      transparent 76%
+      ellipse 46% 42% at 84% 74%,
+      rgba(91, 157, 218, 0.17) 0%,
+      rgba(55, 95, 153, 0.07) 48%,
+      transparent 80%
     ),
-    radial-gradient(ellipse 48% 38% at 55% 0%, rgba(152, 107, 174, 0.12) 0%, transparent 76%);
+    url("../../assets/cosmic-nebula.jpg?v=20261209-nebula-glass-v1");
+  background-position: center, center, center;
+  background-size: cover, cover, cover;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.86;
 }
 
 .view::after {
-  background: radial-gradient(ellipse at center, transparent 48%, rgba(4, 5, 13, 0.19) 100%);
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(4, 5, 13, 0.23) 100%);
 }
 
 .view > .cosmic-particles {
@@ -48,7 +52,7 @@
   width: 100%;
   height: 100vh;
   pointer-events: none;
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
 .view > .shell {
@@ -62,11 +66,11 @@
   }
 
   .view::before {
-    opacity: 0.88;
+    opacity: 0.78;
   }
 
   .view::after {
-    background: radial-gradient(ellipse at center, transparent 52%, rgba(4, 5, 13, 0.14) 100%);
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(4, 5, 13, 0.16) 100%);
   }
 }
 
