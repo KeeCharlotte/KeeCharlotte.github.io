@@ -152,7 +152,10 @@ test("stellar particle radii subtly twinkle", async ({ page }) => {
   const twinkles = groups.some(
     (samples) =>
       samples.length > 20 &&
-      samples[0].some((radius, index) => Math.abs(radius - samples[samples.length - 1][index]) > 0.001),
+      samples[0].some(
+        (radius, index) =>
+          Math.abs(radius - samples[samples.length - 1][index]) > 0.001,
+      ),
   );
 
   expect(twinkles).toBe(true);
