@@ -19,7 +19,32 @@ test("home keeps exactly the two existing primary destinations and copy", async 
   );
 });
 
-test("planet and orbital decoration stay non-interactive behind the two choices", async ({
+test("both existing actions are visible in the first viewport", async ({ page }) => {
+  const viewports = [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#home");
+
+    const cards = page.locator("#portalPage nav[aria-label='Portfolio sections'] .portal-card");
+    await expect(cards).toHaveCount(2);
+    await expect(cards.nth(0)).toBeInViewport();
+    await expect(cards.nth(1)).toBeInViewport();
+
+    const bounds = await cards.evaluateAll((elements) =>
+      elements.map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom };
+      }),
+    );
+    expect(bounds.every(({ top, bottom }) => top >= 0 && bottom <= window.innerHeight)).toBe(true);
+  }
+});
+
+test("the planet is CSS decoration, not a broken external image or another navigation target", async ({
   page,
 }) => {
   await page.goto("/#home");
@@ -27,6 +52,9 @@ test("planet and orbital decoration stay non-interactive behind the two choices"
   const planet = page.locator("#portalPage .portal-celestial");
   await expect(planet).toHaveAttribute("aria-hidden", "true");
   await expect(planet).toHaveCSS("pointer-events", "none");
+  await expect(planet.locator("svg, img, a, button")).toHaveCount(0);
+  await expect(planet.locator(".portal-planet")).toHaveCount(1);
+  await expect(planet.locator(".portal-orbit")).toHaveCount(3);
   await expect(planet.locator(".portal-orbit-node")).toHaveCount(0);
   await expect(
     page.locator("#portalPage nav[aria-label='Portfolio sections'] .portal-dot"),
