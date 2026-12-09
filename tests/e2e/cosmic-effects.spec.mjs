@@ -64,9 +64,7 @@ test("reduced motion suppresses shooting stars", async ({ page }) => {
   expect(gradientCalls).toBe(0);
 });
 
-test("star particles use a vivid white, blue, red and orange palette", async ({
-  page,
-}) => {
+test("particles use vivid white, blue, red and orange", async ({ page }) => {
   await page.addInitScript(() => {
     const originalFill = window.CanvasRenderingContext2D.prototype.fill;
     window.__cosmicFillStyles = [];
@@ -86,6 +84,7 @@ test("star particles use a vivid white, blue, red and orange palette", async ({
   expect(fillStyles.some((value) => value.includes("255, 112, 116"))).toBe(true);
   expect(await page.locator("canvas.cosmic-particles").count()).toBe(1);
 });
+
 test("nebula texture is a local optimized image asset", async ({ page }) => {
   const response = await page.request.get("/assets/cosmic-nebula.jpg");
   expect(response.ok()).toBe(true);
