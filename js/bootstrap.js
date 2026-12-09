@@ -7,7 +7,7 @@ import { initCardCursorLight } from "./effects/card-cursor-light.js";
 import { createVisualEffectsManager } from "./effects/visual-effects-manager.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261209-home-v2";
+const FEATURE_STYLE_VERSION = "20261209-home-v3";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
