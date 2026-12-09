@@ -155,8 +155,7 @@ test("stellar particle radii subtly twinkle", async ({ page }) => {
     (samples) =>
       samples.length > 20 &&
       samples[0].some(
-        (radius, index) =>
-          Math.abs(radius - samples[samples.length - 1][index]) > 0.001,
+        (radius, index) => Math.abs(radius - samples[samples.length - 1][index]) > 0.001,
       ),
   );
 
