@@ -92,7 +92,6 @@ test("nebula texture is a local optimized image asset", async ({ page }) => {
   expect(response.headers()["content-type"]).toContain("image/jpeg");
 });
 
-
 test("stellar particle radii subtly twinkle inside the existing canvas loop", async ({ page }) => {
   await page.clock.install();
   await page.addInitScript(() => {

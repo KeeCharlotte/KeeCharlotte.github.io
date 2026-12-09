@@ -38,8 +38,8 @@
   border-radius: inherit;
   background: radial-gradient(
     260px circle at var(--cursor-light-x, 50%) var(--cursor-light-y, 50%),
-    rgba(177, 151, 235, 0.075),
-    rgba(140, 115, 198, 0.025) 34%,
+    rgba(177, 151, 235, 0.15),
+    rgba(140, 115, 198, 0.055) 34%,
     transparent 72%
   );
   opacity: 0;
@@ -98,7 +98,7 @@
 .survival-priority-node,
 .project-work {
   -webkit-backdrop-filter: blur(var(--glass-card-blur)) saturate(132%);
-  backdrop-filter: blur(var(--glass-card-blur)) saturate(155%);
+  backdrop-filter: blur(var(--glass-card-blur)) saturate(132%);
 }
 
 @property --glass-orbit-angle {
@@ -134,14 +134,14 @@
     from var(--glass-orbit-angle),
     transparent 0deg 26deg,
     rgba(180, 157, 255, 0.18) 31deg,
-    rgba(215, 201, 255, 0.78) 36deg,
-    rgba(255, 255, 255, 0.9) 40deg,
-    rgba(167, 205, 255, 0.84) 44deg,
+    rgba(215, 201, 255, 0.9) 36deg,
+    rgba(255, 255, 255, 1) 40deg,
+    rgba(167, 205, 255, 0.96) 44deg,
     transparent 52deg 204deg,
     rgba(147, 183, 255, 0.16) 209deg,
-    rgba(198, 220, 255, 0.84) 215deg,
-    rgba(255, 251, 245, 0.9) 219deg,
-    rgba(156, 178, 255, 0.78) 224deg,
+    rgba(198, 220, 255, 0.94) 215deg,
+    rgba(255, 251, 245, 1) 219deg,
+    rgba(156, 178, 255, 0.88) 224deg,
     transparent 233deg 360deg
   );
   opacity: 0;
@@ -194,8 +194,8 @@
   .survival-subnode,
   .survival-priority-node,
   .project-work {
-    -webkit-backdrop-filter: blur(5px) saturate(145%);
-    backdrop-filter: blur(5px) saturate(145%);
+    -webkit-backdrop-filter: blur(5px) saturate(125%);
+    backdrop-filter: blur(5px) saturate(125%);
   }
 }
 

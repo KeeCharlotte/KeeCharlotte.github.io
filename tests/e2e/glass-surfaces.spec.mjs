@@ -114,7 +114,6 @@ test("Survival Skills branch connectors stay outside content flow", async ({ pag
   expect(state.width).toBe(1);
 });
 
-
 test("inner-page topbar stays clean after route changes and scroll", async ({ page }) => {
   await page.goto("/#ability");
   const view = page.locator("#abilityPage");
