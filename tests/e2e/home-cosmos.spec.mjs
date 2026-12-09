@@ -126,7 +126,7 @@ test("adaptive profiles reduce measurable particle and canvas budgets", async ({
     await page.goto("/#home");
     const canvas = page.locator("#cosmicParticles");
     await expect(canvas).toHaveAttribute("data-effect-tier", profile.tier);
-    await expect(canvas).toHaveAttribute("data-particle-count", /\\d+/);
+    await expect(canvas).toHaveAttribute("data-particle-count", /\d+/);
     await expect(canvas).toHaveAttribute("data-pixel-ratio", String(profile.pixelRatio));
 
     metrics.push(
