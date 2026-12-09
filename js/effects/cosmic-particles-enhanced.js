@@ -40,6 +40,11 @@ export function initCosmicParticles() {
   let lastTimestamp = 0;
   let resizeObserver = null;
   let nextShootingStarAt = 0;
+  let performanceTier = "full";
+  let lastDensityTier = "full";
+  let motionAllowed = false;
+
+  canvas.dataset.effectTier = performanceTier;
 
   const random = (min, max) => Math.random() * (max - min) + min;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -110,13 +115,17 @@ export function initCosmicParticles() {
 
     const area = width * height;
     const isMobile = window.matchMedia("(max-width: 640px)").matches;
-    const targetCount = isMobile
+    const baseCount = isMobile
       ? clamp(Math.round(area / 1120), 320, 680)
       : clamp(Math.round(area / 610), 1550, 2900);
+    const densityScale =
+      performanceTier === "full" ? 1 : performanceTier === "balanced" ? 0.62 : 0.48;
+    const targetCount = Math.max(isMobile ? 180 : 800, Math.round(baseCount * densityScale));
 
     for (let index = 0; index < targetCount; index += 1) {
       particles.push(createParticle());
     }
+    canvas.dataset.particleCount = String(particles.length);
 
     resetPointerState();
     shootingStars.length = 0;
@@ -150,6 +159,7 @@ export function initCosmicParticles() {
       Boolean(host) &&
       host.classList.contains("active") &&
       !document.hidden &&
+      motionAllowed &&
       !reducedMotion.matches &&
       width > 0 &&
       height > 0
@@ -499,9 +509,15 @@ export function initCosmicParticles() {
 
     const nextWidth = Math.max(1, Math.round(host.clientWidth));
     const nextHeight = Math.max(1, Math.round(window.innerHeight - 40));
-    const nextPixelRatio = Math.min(window.devicePixelRatio || 1, 1.35);
+    const pixelRatioLimit =
+      performanceTier === "full" ? 1.35 : performanceTier === "balanced" ? 1.15 : 1;
+    const nextPixelRatio = Math.min(window.devicePixelRatio || 1, pixelRatioLimit);
+    const profileChanged = performanceTier !== lastDensityTier;
     const sizeChanged =
-      nextWidth !== width || nextHeight !== height || nextPixelRatio !== pixelRatio;
+      nextWidth !== width ||
+      nextHeight !== height ||
+      nextPixelRatio !== pixelRatio ||
+      profileChanged;
 
     if (!sizeChanged) {
       // The bitmap and particle coordinates remain valid when the canvas moves between views.
@@ -514,6 +530,8 @@ export function initCosmicParticles() {
     width = nextWidth;
     height = nextHeight;
     pixelRatio = nextPixelRatio;
+    lastDensityTier = performanceTier;
+    canvas.dataset.pixelRatio = String(pixelRatio);
 
     canvas.style.height = height + "px";
     canvas.width = Math.round(width * pixelRatio);
@@ -595,4 +613,20 @@ export function initCosmicParticles() {
   }
 
   attachToActiveView();
+
+  return {
+    setPerformanceTier(tier) {
+      if (!["full", "balanced", "static"].includes(tier) || tier === performanceTier) return;
+      performanceTier = tier;
+      canvas.dataset.effectTier = tier;
+      if (host) resizeCanvas();
+    },
+    setMotionAllowed(allowed) {
+      const next = Boolean(allowed);
+      if (next === motionAllowed) return;
+      motionAllowed = next;
+      if (!motionAllowed) resetPointerState();
+      syncAnimation();
+    },
+  };
 }
