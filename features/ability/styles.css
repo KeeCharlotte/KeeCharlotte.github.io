@@ -129,3 +129,25 @@
 .category-title {
   overflow-wrap: break-word;
 }
+
+/* Glass finish for category buttons; dimensions and text remain unchanged. */
+.category,
+.category.available {
+  background: var(--glass-card-surface);
+  border-color: var(--glass-card-border);
+  box-shadow: var(--glass-card-shadow);
+  transition:
+    transform 0.26s var(--ease),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.category:hover,
+.category:focus-visible,
+.category.available:hover,
+.category.available:focus-visible {
+  background: var(--glass-card-surface-hover);
+  border-color: var(--glass-card-border-hover);
+  box-shadow: var(--glass-card-shadow-hover);
+}

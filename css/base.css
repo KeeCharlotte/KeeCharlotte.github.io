@@ -21,6 +21,22 @@
   --radius-outer: 28px;
   --radius-card: 12px;
   --ease: cubic-bezier(0.2, 0.72, 0.2, 1);
+  --glass-card-surface: linear-gradient(
+    142deg,
+    rgba(76, 64, 104, 0.76) 0%,
+    rgba(38, 34, 56, 0.86) 52%,
+    rgba(24, 39, 60, 0.82) 100%
+  );
+  --glass-card-surface-hover: linear-gradient(
+    142deg,
+    rgba(91, 76, 123, 0.84) 0%,
+    rgba(45, 40, 67, 0.9) 52%,
+    rgba(29, 48, 72, 0.88) 100%
+  );
+  --glass-card-border: rgba(187, 173, 222, 0.46);
+  --glass-card-border-hover: rgba(216, 204, 244, 0.72);
+  --glass-card-shadow: 0 12px 30px rgba(2, 5, 14, 0.26);
+  --glass-card-shadow-hover: 0 16px 36px rgba(2, 5, 14, 0.34);
 }
 
 :root {

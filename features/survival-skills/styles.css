@@ -594,3 +594,28 @@
     font-size: 28px;
   }
 }
+
+/* Glass finish for the existing Survival Skills navigation buttons. */
+.survival-major-node,
+.survival-subnode,
+.survival-priority-node {
+  background: var(--glass-card-surface);
+  border-color: var(--glass-card-border);
+  box-shadow: var(--glass-card-shadow);
+  transition:
+    transform 0.24s var(--ease),
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.survival-major-node:hover,
+.survival-major-node:focus-visible,
+.survival-subnode:hover,
+.survival-subnode:focus-visible,
+.survival-priority-node:hover,
+.survival-priority-node:focus-visible {
+  background: var(--glass-card-surface-hover);
+  border-color: var(--glass-card-border-hover);
+  box-shadow: var(--glass-card-shadow-hover);
+}
