@@ -2,7 +2,7 @@
 import { PageRegistry } from "./page-registry.js";
 import { PageTemplateLoader } from "./page-template-loader.js";
 import { Experience } from "./experience.js";
-import { initCosmicParticles } from "./effects/cosmic-particles.js?v=20261209-nebula-glass-v1";
+import { initCosmicParticles } from "./effects/cosmic-particles-enhanced.js";
 import { initCardCursorLight } from "./effects/card-cursor-light.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
