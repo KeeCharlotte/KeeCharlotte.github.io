@@ -118,9 +118,9 @@ export function createVisualEffectsManager() {
     });
 
     const planet = document.querySelector(".portal-celestial");
-    if (planet && typeof IntersectionObserver !== "undefined") {
+    if (planet && typeof window.IntersectionObserver !== "undefined") {
       planetVisible = false;
-      planetObserver = new IntersectionObserver(
+      planetObserver = new window.IntersectionObserver(
         (entries) => {
           const entry = entries[0];
           if (entry) {
