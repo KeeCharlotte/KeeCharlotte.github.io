@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 async function instrumentCanvasGradients(page) {
   await page.addInitScript(() => {
-    const canvasContext = window.window.CanvasRenderingContext2D.prototype;
+    const canvasContext = window.CanvasRenderingContext2D.prototype;
     const original = canvasContext.createLinearGradient;
     window.__cosmicGradientCalls = 0;
     canvasContext.createLinearGradient = function (...args) {
@@ -87,6 +87,7 @@ test(
     expect(await page.locator("canvas.cosmic-particles").count()).toBe(1);
   },
 );
+
 test("nebula texture is a local optimized image asset", async ({ page }) => {
   const response = await page.request.get("/assets/cosmic-nebula.jpg");
   expect(response.ok()).toBe(true);
