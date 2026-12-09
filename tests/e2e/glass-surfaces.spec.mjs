@@ -11,7 +11,7 @@ const cardRoutes = [
   ["#ability/games", "#categoryPage .project-work"],
 ];
 
-test("cosmic haze is more visible while remaining a static background layer", async ({ page }) => {
+test("cosmic haze combines nebula texture with static emission layers", async ({ page }) => {
   await page.goto("/#home");
   await expect(page.locator("#app-status")).toHaveCount(0);
 
@@ -21,13 +21,14 @@ test("cosmic haze is more visible while remaining a static background layer", as
     pointerEvents: window.getComputedStyle(view, "::before").pointerEvents,
   }));
 
-  expect(nebula.background).toContain("rgba(153, 127, 223, 0.29)");
-  expect(nebula.background).toContain("rgba(74, 139, 207, 0.25)");
-  expect(nebula.opacity).toBe("1");
+  expect(nebula.background).toContain("cosmic-nebula.jpg");
+  expect(nebula.background).toContain("rgba(160, 126, 224, 0.18)");
+  expect(nebula.background).toContain("rgba(91, 157, 218, 0.17)");
+  expect(nebula.opacity).toBe("0.86");
   expect(nebula.pointerEvents).toBe("none");
 });
 
-test("interactive content cards use glass surfaces without backdrop filtering or layout shifts", async ({
+test("interactive content cards use glass surfaces without layout shifts", async ({
   page,
 }) => {
   for (const [route, selector] of cardRoutes) {
@@ -38,7 +39,7 @@ test("interactive content cards use glass surfaces without backdrop filtering or
     await expect(card).toBeVisible();
 
     const before = await card.evaluate((element) => {
-      const style = window.window.getComputedStyle(element);
+      const style = window.getComputedStyle(element);
       const rect = element.getBoundingClientRect();
 
       return {
@@ -69,7 +70,7 @@ test("interactive content cards use glass surfaces without backdrop filtering or
     await card.hover();
 
     const after = await card.evaluate((element) => {
-      const style = window.window.getComputedStyle(element);
+      const style = window.getComputedStyle(element);
       const rect = element.getBoundingClientRect();
 
       return {
