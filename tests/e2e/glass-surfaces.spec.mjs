@@ -56,7 +56,15 @@ test("interactive content cards use glass surfaces without backdrop filtering or
 
     expect(before.background).toContain("linear-gradient");
     expect(before.shadow).not.toBe("none");
-    expect(before.backdropFilter).toBe("none");
+    expect(before.backdropFilter).toContain("blur(");
+
+    await page.mouse.move(0, 0);
+    const rimBefore = await card.evaluate((element) => {
+      const style = window.getComputedStyle(element, "::before");
+      return { background: style.backgroundImage, opacity: style.opacity };
+    });
+    expect(rimBefore.background).toContain("conic-gradient");
+    expect(rimBefore.opacity).toBe("0");
 
     await card.hover();
 
@@ -80,5 +88,29 @@ test("interactive content cards use glass surfaces without backdrop filtering or
     expect(after.display).toBe(before.display);
     expect(after.gap).toBe(before.gap);
     expect(after.gridTemplateColumns).toBe(before.gridTemplateColumns);
+
+    const rimAfter = await card.evaluate((element) => {
+      const style = window.getComputedStyle(element, "::before");
+      return { opacity: style.opacity, animationName: style.animationName };
+    });
+    expect(rimAfter.opacity).toBe("1");
+    expect(rimAfter.animationName).toBe("glass-border-orbit");
   }
+});
+
+test("Survival Skills branch connectors stay outside content flow", async ({ page }) => {
+  await page.goto("/#ability/survival-skills/situation-assessment");
+  const node = page.locator("#survivalCategoryPage .survival-subnode").first();
+  await expect(node).toBeVisible();
+
+  const connector = node.locator(".survival-subnode-connectors");
+  await expect(connector).toHaveCount(1);
+  const state = await connector.evaluate((element) => ({
+    position: getComputedStyle(element).position,
+    pointerEvents: getComputedStyle(element).pointerEvents,
+    width: element.getBoundingClientRect().width,
+  }));
+  expect(state.position).toBe("absolute");
+  expect(state.pointerEvents).toBe("none");
+  expect(state.width).toBe(1);
 });

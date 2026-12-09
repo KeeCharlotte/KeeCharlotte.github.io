@@ -8,11 +8,12 @@ export function initCosmicParticles() {
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const palette = [
-    "rgba(213, 198, 255, 0.92)",
-    "rgba(174, 154, 244, 0.84)",
-    "rgba(239, 226, 255, 0.94)",
-    "rgba(144, 169, 241, 0.82)",
-    "rgba(225, 165, 226, 0.78)",
+    "rgba(245, 247, 255, 0.96)",
+    "rgba(177, 214, 255, 0.88)",
+    "rgba(136, 174, 255, 0.84)",
+    "rgba(220, 199, 255, 0.82)",
+    "rgba(255, 194, 143, 0.82)",
+    "rgba(247, 139, 142, 0.74)",
   ];
   const layerAlpha = [0.38, 0.66, 0.92];
   const layerSpeed = [0.42, 0.76, 1.18];
@@ -57,6 +58,20 @@ export function initCosmicParticles() {
     const size =
       layer === 0 ? random(0.34, 0.76) : layer === 1 ? random(0.48, 1.02) : random(0.7, 1.38);
 
+    const colorRoll = Math.random();
+    const colorIndex =
+      colorRoll < 0.42
+        ? 0
+        : colorRoll < 0.64
+          ? 1
+          : colorRoll < 0.78
+            ? 2
+            : colorRoll < 0.88
+              ? 3
+              : colorRoll < 0.96
+                ? 4
+                : 5;
+
     const particle = {
       x,
       y,
@@ -67,10 +82,12 @@ export function initCosmicParticles() {
       alpha: random(0.72, 1.08),
       phase: random(0, Math.PI * 2),
       pulseRate: random(0.45, 1.35),
+      twinkleAmount:
+        layer === 0 ? random(0.02, 0.05) : layer === 1 ? random(0.035, 0.08) : random(0.06, 0.13),
       flowSeed: random(0, Math.PI * 2),
       orbitDirection: Math.random() < 0.5 ? -1 : 1,
       haloRadius: random(38, 52),
-      colorIndex: Math.floor(Math.random() * palette.length),
+      colorIndex,
     };
 
     buckets[layer][particle.colorIndex].push(particle);
@@ -179,8 +196,10 @@ export function initCosmicParticles() {
           }
 
           const twinkle = animated
-            ? 0.91 + Math.sin(timestamp * 0.0011 * particle.pulseRate + particle.phase) * 0.09
-            : 0.96;
+            ? 1 +
+              Math.sin(timestamp * 0.00072 * particle.pulseRate + particle.phase) *
+                particle.twinkleAmount
+            : 1;
           const size = particle.size * twinkle * (1 + haloBand * 1.35);
           context.moveTo(particle.x + size, particle.y);
           context.arc(particle.x, particle.y, size, 0, Math.PI * 2);

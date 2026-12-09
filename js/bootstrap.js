@@ -2,11 +2,11 @@
 import { PageRegistry } from "./page-registry.js";
 import { PageTemplateLoader } from "./page-template-loader.js";
 import { Experience } from "./experience.js";
-import { initCosmicParticles } from "./effects/cosmic-particles.js";
+import { initCosmicParticles } from "./effects/cosmic-particles.js?v=20261209-nebula-glass-v1";
 import { initCardCursorLight } from "./effects/card-cursor-light.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261208-feature-manifest-1";
+const FEATURE_STYLE_VERSION = "20261209-nebula-glass-v1";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
@@ -43,7 +43,9 @@ async function loadFeatures() {
       throw new Error("Invalid or duplicate feature manifest entry");
     }
     featureIds.add(feature.id);
-    moduleLoads.push(import(new URL(feature.entry, FEATURE_MANIFEST_URL)));
+    const moduleUrl = new URL(feature.entry, FEATURE_MANIFEST_URL);
+    moduleUrl.searchParams.set("v", FEATURE_STYLE_VERSION);
+    moduleLoads.push(import(moduleUrl));
 
     for (const stylesheet of feature.styles) {
       if (

@@ -256,22 +256,19 @@
     background 0.2s ease;
 }
 
-.survival-subnode::before,
-.survival-subnode::after {
-  content: "";
+.survival-subnode-connectors {
   position: absolute;
+  z-index: 0;
+  top: -22px;
+  bottom: -22px;
   left: 50%;
   width: 1px;
-  height: 22px;
-  background: var(--line-strong);
-}
-
-.survival-subnode::before {
-  top: -22px;
-}
-
-.survival-subnode::after {
-  bottom: -22px;
+  background-image: linear-gradient(var(--line-strong), var(--line-strong)),
+    linear-gradient(var(--line-strong), var(--line-strong));
+  background-repeat: no-repeat;
+  background-position: top center, bottom center;
+  background-size: 1px 22px, 1px 22px;
+  pointer-events: none;
 }
 
 .survival-subnode:hover,
@@ -457,8 +454,7 @@
   }
   .survival-subbranches::before,
   .survival-subbranches::after,
-  .survival-subnode::before,
-  .survival-subnode::after {
+  .survival-subnode-connectors {
     display: none;
   }
 }
