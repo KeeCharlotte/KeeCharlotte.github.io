@@ -19,10 +19,17 @@ test("home keeps exactly the two existing primary destinations and copy", async 
   );
 });
 
-test("both existing actions are visible in the first viewport", async ({ page }) => {
+test("both existing actions remain visible across desktop, tablet and short mobile viewports", async ({
+  page,
+}) => {
   const viewports = [
-    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+    { width: 768, height: 640 },
     { width: 390, height: 844 },
+    { width: 390, height: 640 },
+    { width: 360, height: 568 },
   ];
 
   for (const viewport of viewports) {
@@ -60,6 +67,19 @@ test("the planet is CSS decoration, not a broken external image or another navig
     page.locator("#portalPage nav[aria-label='Portfolio sections'] .portal-dot"),
   ).toHaveCount(2);
 
+  const visualState = await planet.locator(".portal-planet").evaluate((element) => {
+    const style = window.getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return {
+      backgroundImage: style.backgroundImage,
+      width: rect.width,
+      height: rect.height,
+    };
+  });
+  expect(visualState.backgroundImage).toContain("radial-gradient");
+  expect(visualState.width).toBeGreaterThan(80);
+  expect(visualState.height).toBeGreaterThan(80);
+
   const stacking = await page.locator("#portalPage").evaluate((view) => ({
     planet: Number(window.getComputedStyle(view.querySelector(".portal-celestial")).zIndex),
     navigation: Number(window.getComputedStyle(view.querySelector(".portal-grid")).zIndex),
@@ -72,6 +92,30 @@ test("the planet is CSS decoration, not a broken external image or another navig
   await page.goto("/#home");
   await page.locator("#portalPage .portal-card[data-route='#about']").click();
   await expect(page).toHaveURL(/#about$/);
+});
+
+test("homepage loads all same-origin resources without missing assets", async ({ page }) => {
+  const failures = [];
+
+  page.on("response", (response) => {
+    if (
+      response.url().startsWith("http://127.0.0.1:4173/") &&
+      response.status() >= 400
+    ) {
+      failures.push({ url: response.url(), status: response.status() });
+    }
+  });
+  page.on("requestfailed", (request) => {
+    if (request.url().startsWith("http://127.0.0.1:4173/")) {
+      failures.push({ url: request.url(), error: request.failure()?.errorText || "request failed" });
+    }
+  });
+
+  await page.goto("/#home");
+  await expect(page.locator("#app-status")).toHaveCount(0);
+  await expect(page.locator("#portalPage")).toBeVisible();
+  await expect(page.locator("#portalPage .portal-planet")).toBeVisible();
+  expect(failures).toEqual([]);
 });
 
 test("reduced motion selects a static effect budget", async ({ page }) => {
