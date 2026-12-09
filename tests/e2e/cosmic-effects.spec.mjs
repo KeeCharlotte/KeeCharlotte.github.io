@@ -64,7 +64,9 @@ test("reduced motion suppresses shooting stars", async ({ page }) => {
   expect(gradientCalls).toBe(0);
 });
 
-test("colored stars include cool and warm spectral tones in the existing canvas", async ({ page }) => {
+test(
+  "colored stars include cool and warm spectral tones in the existing canvas",
+  async ({ page }) => {
   await page.addInitScript(() => {
     const originalFill = window.CanvasRenderingContext2D.prototype.fill;
     window.__cosmicFillStyles = [];
@@ -82,8 +84,9 @@ test("colored stars include cool and warm spectral tones in the existing canvas"
   expect(fillStyles.some((value) => value.includes("177, 214, 255"))).toBe(true);
   expect(fillStyles.some((value) => value.includes("255, 194, 143"))).toBe(true);
   expect(fillStyles.some((value) => value.includes("247, 139, 142"))).toBe(true);
-  expect(await page.locator("canvas.cosmic-particles").count()).toBe(1);
-});
+    expect(await page.locator("canvas.cosmic-particles").count()).toBe(1);
+  },
+);
 
 test("nebula texture is a local optimized image asset", async ({ page }) => {
   const response = await page.request.get("/assets/cosmic-nebula.jpg");
