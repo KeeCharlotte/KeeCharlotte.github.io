@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 async function instrumentCanvasGradients(page) {
   await page.addInitScript(() => {
-    const canvasContext = window.CanvasRenderingContext2D.prototype;
+    const canvasContext = window.window.CanvasRenderingContext2D.prototype;
     const original = canvasContext.createLinearGradient;
     window.__cosmicGradientCalls = 0;
     canvasContext.createLinearGradient = function (...args) {
@@ -66,9 +66,9 @@ test("reduced motion suppresses shooting stars", async ({ page }) => {
 
 test("colored stars include cool and warm spectral tones in the existing canvas", async ({ page }) => {
   await page.addInitScript(() => {
-    const originalFill = CanvasRenderingContext2D.prototype.fill;
+    const originalFill = window.CanvasRenderingContext2D.prototype.fill;
     window.__cosmicFillStyles = [];
-    CanvasRenderingContext2D.prototype.fill = function (...args) {
+    window.CanvasRenderingContext2D.prototype.fill = function (...args) {
       window.__cosmicFillStyles.push(String(this.fillStyle));
       return originalFill.apply(this, args);
     };

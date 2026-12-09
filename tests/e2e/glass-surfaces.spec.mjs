@@ -38,7 +38,7 @@ test("interactive content cards use glass surfaces without backdrop filtering or
     await expect(card).toBeVisible();
 
     const before = await card.evaluate((element) => {
-      const style = window.getComputedStyle(element);
+      const style = window.window.getComputedStyle(element);
       const rect = element.getBoundingClientRect();
 
       return {
@@ -69,7 +69,7 @@ test("interactive content cards use glass surfaces without backdrop filtering or
     await card.hover();
 
     const after = await card.evaluate((element) => {
-      const style = window.getComputedStyle(element);
+      const style = window.window.getComputedStyle(element);
       const rect = element.getBoundingClientRect();
 
       return {
@@ -106,8 +106,8 @@ test("Survival Skills branch connectors stay outside content flow", async ({ pag
   const connector = node.locator(".survival-subnode-connectors");
   await expect(connector).toHaveCount(1);
   const state = await connector.evaluate((element) => ({
-    position: getComputedStyle(element).position,
-    pointerEvents: getComputedStyle(element).pointerEvents,
+    position: window.getComputedStyle(element).position,
+    pointerEvents: window.getComputedStyle(element).pointerEvents,
     width: element.getBoundingClientRect().width,
   }));
   expect(state.position).toBe("absolute");
