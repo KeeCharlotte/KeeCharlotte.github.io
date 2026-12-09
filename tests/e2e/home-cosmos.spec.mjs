@@ -100,10 +100,7 @@ test("homepage loads all same-origin resources without missing assets", async ({
   const failures = [];
 
   page.on("response", (response) => {
-    if (
-      response.url().startsWith("http://127.0.0.1:4173/") &&
-      response.status() >= 400
-    ) {
+    if (response.url().startsWith("http://127.0.0.1:4173/") && response.status() >= 400) {
       failures.push({ url: response.url(), status: response.status() });
     }
   });
