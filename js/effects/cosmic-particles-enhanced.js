@@ -8,12 +8,10 @@ export function initCosmicParticles() {
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const palette = [
-    "rgba(245, 247, 255, 0.96)",
-    "rgba(177, 214, 255, 0.88)",
-    "rgba(136, 174, 255, 0.84)",
-    "rgba(220, 199, 255, 0.82)",
-    "rgba(255, 194, 143, 0.82)",
-    "rgba(247, 139, 142, 0.74)",
+    "rgba(246, 249, 255, 1)",
+    "rgba(102, 176, 255, 1)",
+    "rgba(255, 112, 116, 0.98)",
+    "rgba(255, 174, 92, 0.98)",
   ];
   const layerAlpha = [0.38, 0.66, 0.92];
   const layerSpeed = [0.42, 0.76, 1.18];
@@ -60,17 +58,7 @@ export function initCosmicParticles() {
 
     const colorRoll = Math.random();
     const colorIndex =
-      colorRoll < 0.42
-        ? 0
-        : colorRoll < 0.64
-          ? 1
-          : colorRoll < 0.78
-            ? 2
-            : colorRoll < 0.88
-              ? 3
-              : colorRoll < 0.96
-                ? 4
-                : 5;
+      colorRoll < 0.4 ? 0 : colorRoll < 0.74 ? 1 : colorRoll < 0.87 ? 2 : 3;
 
     const particle = {
       x,
@@ -83,7 +71,7 @@ export function initCosmicParticles() {
       phase: random(0, Math.PI * 2),
       pulseRate: random(0.45, 1.35),
       twinkleAmount:
-        layer === 0 ? random(0.02, 0.05) : layer === 1 ? random(0.035, 0.08) : random(0.06, 0.13),
+        layer === 0 ? random(0.045, 0.07) : layer === 1 ? random(0.06, 0.1) : random(0.08, 0.13),
       flowSeed: random(0, Math.PI * 2),
       orbitDirection: Math.random() < 0.5 ? -1 : 1,
       haloRadius: random(38, 52),

@@ -21,26 +21,26 @@
   background-image:
     radial-gradient(
       ellipse 54% 48% at 18% 22%,
-      rgba(160, 126, 224, 0.18) 0%,
-      rgba(104, 89, 167, 0.08) 46%,
+      rgba(135, 108, 184, 0.12) 0%,
+      rgba(82, 70, 120, 0.045) 46%,
       transparent 78%
     ),
     radial-gradient(
       ellipse 46% 42% at 84% 74%,
-      rgba(91, 157, 218, 0.17) 0%,
-      rgba(55, 95, 153, 0.07) 48%,
+      rgba(71, 118, 167, 0.11) 0%,
+      rgba(43, 73, 117, 0.04) 48%,
       transparent 80%
     ),
-    url("../../assets/cosmic-nebula.jpg?v=20261209-nebula-glass-v1");
+    url("../../assets/cosmic-nebula.jpg?v=20261209-calm-cosmos-v2");
   background-position: center, center, center;
   background-size: cover, cover, cover;
   background-repeat: no-repeat;
   mix-blend-mode: screen;
-  opacity: 0.86;
+  opacity: 0.42;
 }
 
 .view::after {
-  background: radial-gradient(ellipse at center, transparent 45%, rgba(4, 5, 13, 0.23) 100%);
+  background: radial-gradient(ellipse at center, transparent 36%, rgba(2, 3, 8, 0.42) 100%);
 }
 
 .view > .cosmic-particles {
@@ -52,7 +52,7 @@
   width: 100%;
   height: 100vh;
   pointer-events: none;
-  opacity: 0.94;
+  opacity: 0.92;
 }
 
 .view > .shell {
@@ -66,11 +66,11 @@
   }
 
   .view::before {
-    opacity: 0.78;
+    opacity: 0.36;
   }
 
   .view::after {
-    background: radial-gradient(ellipse at center, transparent 50%, rgba(4, 5, 13, 0.16) 100%);
+    background: radial-gradient(ellipse at center, transparent 42%, rgba(2, 3, 8, 0.34) 100%);
   }
 }
 
