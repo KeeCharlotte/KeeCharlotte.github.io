@@ -30,8 +30,6 @@ jobs:
         run: |
           npm run check
           npm run lint
-          npx prettier --write css/base.css features/survival-skills/styles.css tests/e2e/cosmic-effects.spec.mjs
-          git diff --unified=3 -- css/base.css features/survival-skills/styles.css tests/e2e/cosmic-effects.spec.mjs
           npm run format:check
 
   browser-e2e:
