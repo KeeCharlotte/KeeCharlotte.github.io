@@ -27,6 +27,10 @@ test("planet and orbital decoration stay non-interactive behind the two choices"
   const planet = page.locator("#portalPage .portal-celestial");
   await expect(planet).toHaveAttribute("aria-hidden", "true");
   await expect(planet).toHaveCSS("pointer-events", "none");
+  await expect(planet.locator(".portal-orbit-node")).toHaveCount(0);
+  await expect(
+    page.locator("#portalPage nav[aria-label='Portfolio sections'] .portal-dot"),
+  ).toHaveCount(2);
 
   const stacking = await page.locator("#portalPage").evaluate((view) => ({
     planet: Number(window.getComputedStyle(view.querySelector(".portal-celestial")).zIndex),
