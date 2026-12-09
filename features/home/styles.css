@@ -224,48 +224,17 @@
 }
 
 .portal-dot {
-  position: relative;
   flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  border: 1px solid rgba(190, 211, 231, 0.56);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--rose-soft);
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #d9e8f1 0, #91b2ce 38%, #36536d 78%);
-  box-shadow:
-    0 0 12px rgba(135, 181, 218, 0.34),
-    inset -3px -4px 7px rgba(9, 19, 32, 0.64);
-}
-
-.portal-dot::before {
-  content: "";
-  position: absolute;
-  inset: -7px -5px;
-  border: 1px solid rgba(173, 199, 222, 0.48);
-  border-radius: 50%;
-  transform: rotate(-28deg) scaleY(0.72);
-  transition: transform 0.42s var(--ease);
-}
-
-.portal-card:hover .portal-dot::before,
-.portal-card:focus-visible .portal-dot::before {
-  transform: rotate(-8deg) scaleY(0.72);
-}
-
-.portal-dot::after {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  background: rgba(230, 241, 249, 0.8);
-  box-shadow: 0 0 8px rgba(202, 226, 242, 0.72);
 }
 
 .portal-card:hover .portal-dot,
 .portal-card:focus-visible .portal-dot {
-  border-color: rgba(222, 237, 248, 0.92);
-  box-shadow:
-    0 0 18px rgba(135, 181, 218, 0.5),
-    inset -3px -4px 7px rgba(9, 19, 32, 0.58);
+  border-color: var(--rose);
+  background: var(--rose);
 }
 
 #portalPage .topbar {
