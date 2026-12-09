@@ -35,11 +35,9 @@
   );
   --glass-card-border: rgba(141, 123, 178, 0.42);
   --glass-card-border-hover: rgba(171, 153, 207, 0.72);
-  --glass-card-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+  --glass-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055),
     0 12px 30px rgba(2, 5, 14, 0.3);
-  --glass-card-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.085),
+  --glass-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.085),
     0 15px 34px rgba(2, 5, 14, 0.38);
   --glass-card-blur: 7px;
 }

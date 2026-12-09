@@ -134,7 +134,9 @@ test("stellar particle radii subtly twinkle inside the existing canvas loop", as
   expect(samples.length).toBeGreaterThan(20);
   expect(samples[0].length).toBe(samples[samples.length - 1].length);
   expect(
-    samples[0].some((star, index) => Math.abs(star[2] - samples[samples.length - 1][index][2]) > 0.001),
+    samples[0].some(
+      (star, index) => Math.abs(star[2] - samples[samples.length - 1][index][2]) > 0.001,
+    ),
   ).toBe(true);
   expect(await page.locator("canvas.cosmic-particles").count()).toBe(1);
 });
