@@ -48,6 +48,7 @@
   text-align: right;
   white-space: nowrap;
   flex: 0 0 auto;
+  margin-left: auto;
   cursor: pointer;
   transition:
     color 0.2s ease,
