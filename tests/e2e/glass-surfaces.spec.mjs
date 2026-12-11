@@ -161,7 +161,8 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
           "borderTopWidth",
           "borderBottomWidth",
         ].reduce(
-          (height, property) => height + (Number.parseFloat(surfaceStyle[property]) || 0),
+          (height, property) =>
+            height + (Number.parseFloat(surfaceStyle[property]) || 0),
           0,
         ),
         barHeight: element.getBoundingClientRect().height,
@@ -199,7 +200,8 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
         "borderTopWidth",
         "borderBottomWidth",
       ].reduce(
-        (height, property) => height + (Number.parseFloat(surfaceStyle[property]) || 0),
+        (height, property) =>
+          height + (Number.parseFloat(surfaceStyle[property]) || 0),
         0,
       ),
       barHeight: element.getBoundingClientRect().height,
