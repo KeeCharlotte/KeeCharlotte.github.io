@@ -152,7 +152,15 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
         surfacePosition: surfaceStyle.position,
         surfaceWidth: Number.parseFloat(surfaceStyle.width),
         expectedWidth: window.innerWidth - 40,
-        surfaceHeight: Number.parseFloat(surfaceStyle.height),
+        // Match the pseudo-element's border box to getBoundingClientRect() on the topbar.
+        // Computed height alone is the content box and excludes the 1px bottom border.
+        surfaceOuterHeight: [
+          "height",
+          "paddingTop",
+          "paddingBottom",
+          "borderTopWidth",
+          "borderBottomWidth",
+        ].reduce((height, property) => height + (Number.parseFloat(surfaceStyle[property]) || 0), 0),
         barHeight: element.getBoundingClientRect().height,
         surfaceTop: surfaceStyle.top,
         surfaceBottom: surfaceStyle.bottom,
@@ -165,7 +173,7 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
     expect(metrics.transform).toBe("none");
     expect(metrics.surfacePosition).toBe("absolute");
     expect(metrics.surfaceWidth).toBeCloseTo(metrics.expectedWidth, 1);
-    expect(metrics.surfaceHeight).toBeCloseTo(metrics.barHeight, 1);
+    expect(metrics.surfaceOuterHeight).toBeCloseTo(metrics.barHeight, 1);
     expect(metrics.surfaceTop).toBe("0px");
     expect(metrics.surfaceBottom).toBe("0px");
     expect(metrics.backdropFilter).toContain("blur(14px)");
@@ -181,13 +189,19 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
     return {
       surfaceWidth: Number.parseFloat(surfaceStyle.width),
       expectedWidth: window.innerWidth - 20,
-      surfaceHeight: Number.parseFloat(surfaceStyle.height),
+      surfaceOuterHeight: [
+        "height",
+        "paddingTop",
+        "paddingBottom",
+        "borderTopWidth",
+        "borderBottomWidth",
+      ].reduce((height, property) => height + (Number.parseFloat(surfaceStyle[property]) || 0), 0),
       barHeight: element.getBoundingClientRect().height,
     };
   });
 
   expect(mobileMetrics.surfaceWidth).toBeCloseTo(mobileMetrics.expectedWidth, 1);
-  expect(mobileMetrics.surfaceHeight).toBeCloseTo(mobileMetrics.barHeight, 1);
+  expect(mobileMetrics.surfaceOuterHeight).toBeCloseTo(mobileMetrics.barHeight, 1);
 
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/#ability");
