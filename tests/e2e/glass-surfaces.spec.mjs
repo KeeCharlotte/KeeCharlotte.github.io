@@ -152,19 +152,22 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
         surfacePosition: surfaceStyle.position,
         surfaceWidth: Number.parseFloat(surfaceStyle.width),
         expectedWidth: window.innerWidth - 40,
-        // Match the pseudo-element's border box to getBoundingClientRect() on the topbar.
-        // Computed height alone is the content box and excludes the 1px bottom border.
-        surfaceOuterHeight: [
-          "height",
-          "paddingTop",
-          "paddingBottom",
-          "borderTopWidth",
-          "borderBottomWidth",
-        ].reduce(
-          (height, property) =>
-            height + (Number.parseFloat(surfaceStyle[property]) || 0),
-          0,
-        ),
+        // Computed pseudo-element height excludes its 1px border.
+        // Include padding and borders to match the topbar border-box measurement.
+        const surfaceOuterHeight =
+          Number.parseFloat(surfaceStyle.height) +
+          Number.parseFloat(surfaceStyle.paddingTop) +
+          Number.parseFloat(surfaceStyle.paddingBottom) +
+          Number.parseFloat(surfaceStyle.borderTopWidth) +
+          Number.parseFloat(surfaceStyle.borderBottomWidth);
+        return {
+          position: barStyle.position,
+          boxShadow: barStyle.boxShadow,
+          transform: window.getComputedStyle(element.closest(".view")).transform,
+          surfacePosition: surfaceStyle.position,
+          surfaceWidth: Number.parseFloat(surfaceStyle.width),
+          expectedWidth: window.innerWidth - 40,
+          surfaceOuterHeight,
         barHeight: element.getBoundingClientRect().height,
         surfaceTop: surfaceStyle.top,
         surfaceBottom: surfaceStyle.bottom,
@@ -193,17 +196,12 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
     return {
       surfaceWidth: Number.parseFloat(surfaceStyle.width),
       expectedWidth: window.innerWidth - 20,
-      surfaceOuterHeight: [
-        "height",
-        "paddingTop",
-        "paddingBottom",
-        "borderTopWidth",
-        "borderBottomWidth",
-      ].reduce(
-        (height, property) =>
-          height + (Number.parseFloat(surfaceStyle[property]) || 0),
-        0,
-      ),
+      surfaceOuterHeight:
+        Number.parseFloat(surfaceStyle.height) +
+        Number.parseFloat(surfaceStyle.paddingTop) +
+        Number.parseFloat(surfaceStyle.paddingBottom) +
+        Number.parseFloat(surfaceStyle.borderTopWidth) +
+        Number.parseFloat(surfaceStyle.borderBottomWidth),
       barHeight: element.getBoundingClientRect().height,
     };
   });
