@@ -56,15 +56,15 @@ test("interactive content cards use glass surfaces without layout shifts", async
 
     await page.mouse.move(0, 0);
     await expect
-      .poll(() => card.evaluate((element) => window.getComputedStyle(element).backgroundColor))
-      .toBe("rgba(26, 20, 32, 0.95)");
+      .poll(() => card.evaluate((element) => window.getComputedStyle(element).backgroundImage))
+      .toContain("linear-gradient");
 
     const before = await card.evaluate((element) => {
       const style = window.getComputedStyle(element);
       const rect = element.getBoundingClientRect();
 
       return {
-        background: style.backgroundColor,
+        background: style.backgroundImage,
         shadow: style.boxShadow,
         backdropFilter: style.backdropFilter,
         width: rect.width,
@@ -76,9 +76,9 @@ test("interactive content cards use glass surfaces without layout shifts", async
       };
     });
 
-    expect(before.background).toContain("26, 20, 32");
+    expect(before.background).toContain("rgba(30, 27, 46, 0.66)");
     expect(before.shadow).not.toBe("none");
-    expect(before.backdropFilter).toContain("blur(7px)");
+    expect(before.backdropFilter).toContain("blur(14px)");
 
     const rimBefore = await card.evaluate((element) => {
       const style = window.getComputedStyle(element, "::before");

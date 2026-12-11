@@ -117,6 +117,7 @@ Projects 的遊戲與軟體資料量較大，因此放在 features/projects/data
 - effects/：提供明確呼叫才會啟動的視覺效果。
 - effects/visual-effects-manager.js：依照作用中頁面、文件可見狀態、減少動態偏好、資料節省設定及裝置能力選擇 full／balanced／static 效果預算；管理器本身不建立動畫迴圈。
 - effects/cosmic-particles-enhanced.js：依照管理器提供的效果預算調整粒子密度、Canvas 像素比例與動畫啟用狀態。
+- effects/card-tilt.js：滑鼠或觸控筆移到首頁入口卡片與 Ability 分類按鈕上時，讓卡片微微朝指標傾斜；只在 full 效果預算、精準指標且未開啟減少動態時作用，觸控裝置不啟用。
 
 應用程式基礎設施不應直接匯入 Feature 的私有 renderer 或資料。只有 bootstrap.js 可以匯入各個功能入口。
 

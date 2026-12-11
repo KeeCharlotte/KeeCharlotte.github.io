@@ -196,24 +196,42 @@
   justify-content: space-between;
   gap: 14px;
   padding: 22px;
-  border: 2px solid var(--glass-card-border);
+  border: 1px solid var(--glass-card-border);
   border-radius: var(--radius-card);
-  background: var(--glass-card-surface);
+  background:
+    radial-gradient(
+      120% 140% at 100% 0%,
+      var(--card-tint, rgba(123, 92, 255, 0.2)),
+      transparent 55%
+    ),
+    var(--glass-card-surface);
   box-shadow: var(--glass-card-shadow);
   cursor: pointer;
   text-align: left;
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    translateY(var(--lift, 0px));
   transition:
-    transform 0.28s var(--ease),
-    background 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+    transform 0.6s var(--ease-out-expo),
+    background 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.45s ease;
+}
+
+.portal-card + .portal-card {
+  --card-tint: rgba(47, 198, 214, 0.15);
 }
 
 .portal-card:hover,
 .portal-card:focus-visible {
-  transform: translateY(-3px);
+  --lift: -6px;
   border-color: var(--glass-card-border-hover);
-  background: var(--glass-card-surface-hover);
+  background:
+    radial-gradient(
+      120% 140% at 100% 0%,
+      var(--card-tint, rgba(123, 92, 255, 0.2)),
+      transparent 60%
+    ),
+    var(--glass-card-surface-hover);
   box-shadow: var(--glass-card-shadow-hover);
   outline: none;
 }

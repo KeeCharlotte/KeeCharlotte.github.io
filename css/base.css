@@ -22,13 +22,27 @@
   --radius-outer: 28px;
   --radius-card: 12px;
   --ease: cubic-bezier(0.2, 0.72, 0.2, 1);
-  --glass-card-surface: rgba(26, 20, 32, 0.95);
-  --glass-card-surface-hover: rgba(30, 23, 37, 0.97);
-  --glass-card-border: rgba(141, 123, 178, 0.42);
-  --glass-card-border-hover: rgba(171, 153, 207, 0.72);
-  --glass-card-shadow: 0 12px 30px rgba(2, 5, 14, 0.3);
-  --glass-card-shadow-hover: 0 15px 34px rgba(2, 5, 14, 0.38);
-  --glass-card-blur: 7px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --glass-card-surface: linear-gradient(
+    155deg,
+    rgba(30, 27, 46, 0.66) 0%,
+    rgba(16, 14, 25, 0.58) 55%,
+    rgba(12, 11, 20, 0.62) 100%
+  );
+  --glass-card-surface-hover: linear-gradient(
+    155deg,
+    rgba(38, 33, 60, 0.74) 0%,
+    rgba(20, 17, 32, 0.66) 55%,
+    rgba(14, 12, 24, 0.7) 100%
+  );
+  --glass-card-border: rgba(182, 168, 255, 0.2);
+  --glass-card-border-hover: rgba(196, 184, 255, 0.55);
+  --glass-card-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --glass-card-shadow-hover:
+    0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 30px 60px -24px rgba(56, 34, 140, 0.55),
+    0 0 0 1px rgba(182, 168, 255, 0.08);
+  --glass-card-blur: 14px;
 }
 
 :root {

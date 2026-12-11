@@ -36,12 +36,18 @@
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  background: radial-gradient(
-    260px circle at var(--cursor-light-x, 50%) var(--cursor-light-y, 50%),
-    rgba(177, 151, 235, 0.15),
-    rgba(140, 115, 198, 0.055) 34%,
-    transparent 72%
-  );
+  background:
+    radial-gradient(
+      320px circle at var(--cursor-light-x, 50%) var(--cursor-light-y, 50%),
+      rgba(170, 150, 255, 0.2),
+      rgba(110, 200, 225, 0.06) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      90px circle at var(--cursor-light-x, 50%) var(--cursor-light-y, 50%),
+      rgba(255, 255, 255, 0.07),
+      transparent 70%
+    );
   opacity: 0;
   pointer-events: none;
   transition: opacity 260ms ease;

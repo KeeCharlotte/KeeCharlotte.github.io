@@ -5,9 +5,10 @@ import { Experience } from "./experience.js";
 import { initCosmicParticles } from "./effects/cosmic-particles-enhanced.js";
 import { initCardCursorLight } from "./effects/card-cursor-light.js";
 import { createVisualEffectsManager } from "./effects/visual-effects-manager.js";
+import { initCardTilt } from "./effects/card-tilt.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261211-name-gradient";
+const FEATURE_STYLE_VERSION = "20261211-glass-tilt-v2";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
@@ -99,6 +100,7 @@ async function startApplication() {
     });
     effectsManager.start();
     initCardCursorLight();
+    initCardTilt();
     document.documentElement.dataset.pagesMounted = String(mounted.count);
   } catch (error) {
     console.error("[Portfolio bootstrap]", error);
