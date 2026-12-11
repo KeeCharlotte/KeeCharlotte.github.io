@@ -205,8 +205,20 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/#ability");
   const topbar = page.locator("#abilityPage .topbar");
-  await page.evaluate(() => window.scrollTo({ top: 320, behavior: "instant" }));
+  // The router restores scroll to the top again once web fonts finish loading,
+  // so wait for that pass before scrolling and re-apply the scroll on each poll.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+  });
   await expect
-    .poll(() => topbar.evaluate((element) => Math.round(element.getBoundingClientRect().top)))
+    .poll(() =>
+      topbar.evaluate((element) => {
+        window.scrollTo({ top: 320, behavior: "instant" });
+        return Math.round(element.getBoundingClientRect().top);
+      }),
+    )
     .toBe(0);
 });
