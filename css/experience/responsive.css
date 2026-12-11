@@ -17,13 +17,13 @@
   .topbar {
     min-height: 64px;
     gap: 12px;
+    flex-wrap: wrap;
   }
   .topbar-note {
     display: none;
   }
   .back-link {
-    max-width: 56%;
-    font-size: 14px;
+    max-width: none;
   }
   .breadcrumbs {
     padding-top: 12px;
