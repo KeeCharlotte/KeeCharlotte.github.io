@@ -11,6 +11,24 @@ const cardRoutes = [
   ["#ability/games", "#categoryPage .project-work"],
 ];
 
+const subpageRoutes = [
+  ["#about", "aboutPage"],
+  ["#ability", "abilityPage"],
+  ["#ability/fiction", "fictionPage"],
+  ["#ability/fiction/unreachable-sincerity", "fictionDetailPage"],
+  ["#ability/cognition", "cognitionPage"],
+  ["#ability/cognition/personality-destiny", "cognitionDetailPage"],
+  ["#ability/discipline", "disciplinePage"],
+  ["#ability/discipline/2022-08-2022-11", "disciplinePeriodPage"],
+  ["#ability/survival-skills", "survivalPage"],
+  ["#ability/survival-skills/situation-assessment", "survivalCategoryPage"],
+  ["#ability/survival-skills/situation-assessment/priority", "survivalDetailPage"],
+  ["#ability/games", "categoryPage"],
+  ["#ability/games/civilization-rebuilt", "projectPage"],
+  ["#ability/software", "categoryPage"],
+  ["#ability/software/ledgertrail", "projectPage"],
+];
+
 test("cosmic haze combines nebula texture with static emission layers", async ({ page }) => {
   await page.goto("/#home");
   await expect(page.locator("#app-status")).toHaveCount(0);
@@ -118,23 +136,62 @@ test("Survival Skills branch connectors stay outside content flow", async ({ pag
   expect(state.width).toBe(1);
 });
 
-test("inner-page topbar stays clean after route changes and scroll", async ({ page }) => {
+test("all subpage topbars have a full-width frosted surface", async ({ page }) => {
+  for (const [route, viewId] of subpageRoutes) {
+    await page.goto("/" + route);
+    const topbar = page.locator("#" + viewId + " .topbar");
+    await expect(topbar).toBeVisible();
+
+    const metrics = await topbar.evaluate((element) => {
+      const barStyle = window.getComputedStyle(element);
+      const surfaceStyle = window.getComputedStyle(element, "::before");
+      return {
+        position: barStyle.position,
+        boxShadow: barStyle.boxShadow,
+        transform: window.getComputedStyle(element.closest(".view")).transform,
+        surfacePosition: surfaceStyle.position,
+        surfaceWidth: Number.parseFloat(surfaceStyle.width),
+        expectedWidth: window.innerWidth - 40,
+        surfaceHeight: Number.parseFloat(surfaceStyle.height),
+        barHeight: element.getBoundingClientRect().height,
+        surfaceTop: surfaceStyle.top,
+        surfaceBottom: surfaceStyle.bottom,
+        backdropFilter: surfaceStyle.backdropFilter,
+      };
+    });
+
+    expect(metrics.position).toBe("sticky");
+    expect(metrics.boxShadow).toBe("none");
+    expect(metrics.transform).toBe("none");
+    expect(metrics.surfacePosition).toBe("absolute");
+    expect(metrics.surfaceWidth).toBeCloseTo(metrics.expectedWidth, 1);
+    expect(metrics.surfaceHeight).toBeCloseTo(metrics.barHeight, 1);
+    expect(metrics.surfaceTop).toBe("0px");
+    expect(metrics.surfaceBottom).toBe("0px");
+    expect(metrics.backdropFilter).toContain("blur(14px)");
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#ability");
-  const view = page.locator("#abilityPage");
-  const topbar = view.locator(".topbar");
-  await expect(view.locator("h1")).toBeVisible();
-  await expect(topbar).toBeVisible();
+  const mobileTopbar = page.locator("#abilityPage .topbar");
+  await expect(mobileTopbar).toBeVisible();
 
-  const initial = await topbar.evaluate((element) => ({
-    position: window.getComputedStyle(element).position,
-    boxShadow: window.getComputedStyle(element).boxShadow,
-    transform: window.getComputedStyle(element.closest(".view")).transform,
-  }));
+  const mobileMetrics = await mobileTopbar.evaluate((element) => {
+    const surfaceStyle = window.getComputedStyle(element, "::before");
+    return {
+      surfaceWidth: Number.parseFloat(surfaceStyle.width),
+      expectedWidth: window.innerWidth - 20,
+      surfaceHeight: Number.parseFloat(surfaceStyle.height),
+      barHeight: element.getBoundingClientRect().height,
+    };
+  });
 
-  expect(initial.position).toBe("sticky");
-  expect(initial.boxShadow).toBe("none");
-  expect(initial.transform).toBe("none");
+  expect(mobileMetrics.surfaceWidth).toBeCloseTo(mobileMetrics.expectedWidth, 1);
+  expect(mobileMetrics.surfaceHeight).toBeCloseTo(mobileMetrics.barHeight, 1);
 
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/#ability");
+  const topbar = page.locator("#abilityPage .topbar");
   await page.evaluate(() => window.scrollTo({ top: 320, behavior: "instant" }));
   await expect
     .poll(() => topbar.evaluate((element) => Math.round(element.getBoundingClientRect().top)))

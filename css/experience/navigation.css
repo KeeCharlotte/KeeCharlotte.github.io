@@ -94,6 +94,30 @@ html {
   box-shadow: none;
 }
 
+/*
+ * Subpage content stays aligned to the centered shell, while the frosted
+ * navigation surface spans the full width of the page view.
+ */
+.view.subpage .topbar {
+  isolation: isolate;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.view.subpage .topbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 50%;
+  width: calc(100vw - 40px);
+  transform: translateX(-50%);
+  border-bottom: 1px solid var(--line);
+  background: rgba(20, 16, 26, 0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(132%);
+  backdrop-filter: blur(14px) saturate(132%);
+  pointer-events: none;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -159,4 +183,10 @@ html {
 
 .breadcrumbs [aria-current="page"] {
   color: var(--text);
+}
+
+@media (max-width: 760px) {
+  .view.subpage .topbar::before {
+    width: calc(100vw - 20px);
+  }
 }
