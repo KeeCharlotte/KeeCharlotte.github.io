@@ -145,6 +145,14 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
     const metrics = await topbar.evaluate((element) => {
       const barStyle = window.getComputedStyle(element);
       const surfaceStyle = window.getComputedStyle(element, "::before");
+      // Computed pseudo-element height excludes its 1px border.
+      // Include padding and borders to match the topbar border-box measurement.
+      const surfaceOuterHeight =
+        Number.parseFloat(surfaceStyle.height) +
+        Number.parseFloat(surfaceStyle.paddingTop) +
+        Number.parseFloat(surfaceStyle.paddingBottom) +
+        Number.parseFloat(surfaceStyle.borderTopWidth) +
+        Number.parseFloat(surfaceStyle.borderBottomWidth);
       return {
         position: barStyle.position,
         boxShadow: barStyle.boxShadow,
@@ -152,22 +160,7 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
         surfacePosition: surfaceStyle.position,
         surfaceWidth: Number.parseFloat(surfaceStyle.width),
         expectedWidth: window.innerWidth - 40,
-        // Computed pseudo-element height excludes its 1px border.
-        // Include padding and borders to match the topbar border-box measurement.
-        const surfaceOuterHeight =
-          Number.parseFloat(surfaceStyle.height) +
-          Number.parseFloat(surfaceStyle.paddingTop) +
-          Number.parseFloat(surfaceStyle.paddingBottom) +
-          Number.parseFloat(surfaceStyle.borderTopWidth) +
-          Number.parseFloat(surfaceStyle.borderBottomWidth);
-        return {
-          position: barStyle.position,
-          boxShadow: barStyle.boxShadow,
-          transform: window.getComputedStyle(element.closest(".view")).transform,
-          surfacePosition: surfaceStyle.position,
-          surfaceWidth: Number.parseFloat(surfaceStyle.width),
-          expectedWidth: window.innerWidth - 40,
-          surfaceOuterHeight,
+        surfaceOuterHeight,
         barHeight: element.getBoundingClientRect().height,
         surfaceTop: surfaceStyle.top,
         surfaceBottom: surfaceStyle.bottom,
