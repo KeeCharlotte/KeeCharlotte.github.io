@@ -27,6 +27,7 @@ const expectedStaticStylesheets = [
   "css/experience/responsive.css",
   "css/effects/cosmic-particles.css",
   "css/effects/card-cursor-light.css",
+  "css/effects/scroll-progress.css",
 ];
 const manifestStylePaths = features
   .flatMap((feature) => feature.styles.map((path) => "features/" + path.replace(/^\.\//, "")))
