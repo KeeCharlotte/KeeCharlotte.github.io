@@ -40,6 +40,12 @@
 
 .portal-title {
   margin: 0;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--aurora-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   font-size: clamp(52px, 7.4vw, 94px);
   line-height: 0.95;
   letter-spacing: -0.025em;

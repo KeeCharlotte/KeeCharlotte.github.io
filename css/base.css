@@ -13,6 +13,7 @@
   --muted-readable: #8a7d75;
   --rose: #8d7bb2;
   --rose-soft: #716493;
+  --aurora-gradient: linear-gradient(100deg, #f5eedd 0%, #c4b5fd 38%, #67e8f9 68%, #f0abfc 100%);
   --line: #39324a;
   --line-strong: #716493;
   --serif: "Fraunces", "Noto Serif TC", Georgia, "Times New Roman", serif;
