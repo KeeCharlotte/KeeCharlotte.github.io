@@ -8,7 +8,7 @@ import { createVisualEffectsManager } from "./effects/visual-effects-manager.js"
 import { initCardTilt } from "./effects/card-tilt.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261211-glass-tilt-v2";
+const FEATURE_STYLE_VERSION = "20261211-back-link";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
