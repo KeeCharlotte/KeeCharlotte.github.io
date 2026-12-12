@@ -40,6 +40,14 @@ test("both existing actions remain visible across desktop, tablet and short mobi
     await expect(cards).toHaveCount(2);
     await expect(cards.nth(0)).toBeInViewport();
     await expect(cards.nth(1)).toBeInViewport();
+    // Measure the settled layout, after the page content has finished rising into place.
+    await page
+      .locator("#portalPage .shell")
+      .evaluate((shell) =>
+        Promise.all(
+          [...shell.children].flatMap((child) => child.getAnimations()).map((a) => a.finished),
+        ).then(() => true),
+      );
 
     const bounds = await cards.evaluateAll((elements) =>
       elements.map((element) => {

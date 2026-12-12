@@ -119,6 +119,7 @@ Projects 的遊戲與軟體資料量較大，因此放在 features/projects/data
 - effects/cosmic-particles-enhanced.js：依照管理器提供的效果預算調整粒子密度、Canvas 像素比例與動畫啟用狀態。
 - effects/card-tilt.js：滑鼠或觸控筆移到首頁入口卡片與 Ability 分類按鈕上時，讓卡片微微朝指標傾斜；只在 full 效果預算、精準指標且未開啟減少動態時作用，觸控裝置不啟用。
 - effects/scroll-progress.js：在夠長的子頁面導覽列下緣顯示一條細的閱讀進度線，隨捲動延伸；首頁與短頁面隱藏，只在捲動、視窗縮放或換頁時更新，不建立持續的動畫迴圈。
+- effects/text-rise.js：首頁每次打開時，標題的字母一個一個淡入上浮，落定後還原成一般文字；各頁內容換頁時依序淡入上浮的樣式在 css/effects/text-rise.css。static 效能等級與減少動態時關閉，不建立持續的動畫迴圈。
 
 應用程式基礎設施不應直接匯入 Feature 的私有 renderer 或資料。只有 bootstrap.js 可以匯入各個功能入口。
 

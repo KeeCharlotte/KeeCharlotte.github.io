@@ -1,0 +1,92 @@
+/*
+ * Text rise (driven by js/effects/text-rise.js).
+ *
+ * When a page opens, its content fades in and rises into place in sequence,
+ * and on the home page the title letters rise in one by one. Both are off on
+ * the static effects tier and under prefers-reduced-motion.
+ */
+
+html:not([data-effects-tier="static"]) .view.active .shell > * {
+  animation: text-rise-shell 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html:not([data-effects-tier="static"]) .view.active .shell > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+html:not([data-effects-tier="static"]) .view.active .shell > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+html:not([data-effects-tier="static"]) .view.active .shell > *:nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+html:not([data-effects-tier="static"]) .view.active .shell > *:nth-child(n + 5) {
+  animation-delay: 0.24s;
+}
+
+/* The sticky navigation must never carry a transform: it only fades. */
+html:not([data-effects-tier="static"]) .view.active .shell > .topbar {
+  animation-name: text-rise-fade;
+}
+
+@keyframes text-rise-shell {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes text-rise-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Home title letters. The script removes the letters again once they have landed. */
+.portal-title.is-rising {
+  background: none;
+}
+
+.portal-title.is-rising .text-rise-glyph {
+  display: inline-block;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  background: var(--aurora-gradient);
+  background-size: var(--title-width, 100%) 100%;
+  background-position: calc(var(--glyph-x, 0px) * -1) 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: text-rise-glyph 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.35s + var(--i, 0) * 0.045s);
+}
+
+@keyframes text-rise-glyph {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(0.32em) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view.active .shell > *,
+  .portal-title.is-rising .text-rise-glyph {
+    animation: none !important;
+  }
+}

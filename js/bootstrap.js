@@ -7,9 +7,10 @@ import { initCardCursorLight } from "./effects/card-cursor-light.js";
 import { createVisualEffectsManager } from "./effects/visual-effects-manager.js";
 import { initCardTilt } from "./effects/card-tilt.js";
 import { initScrollProgress } from "./effects/scroll-progress.js";
+import { initTextRise } from "./effects/text-rise.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261212-ability-descender-v1";
+const FEATURE_STYLE_VERSION = "20261212-text-rise-v1";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
@@ -103,6 +104,7 @@ async function startApplication() {
     initCardCursorLight();
     initCardTilt();
     initScrollProgress();
+    initTextRise();
     document.documentElement.dataset.pagesMounted = String(mounted.count);
   } catch (error) {
     console.error("[Portfolio bootstrap]", error);
