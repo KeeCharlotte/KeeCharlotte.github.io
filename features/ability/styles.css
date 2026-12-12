@@ -139,7 +139,12 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: var(--text);
-  line-height: 1.12;
+  line-height: 1.25;
+}
+
+/* Leave clear space below the title so its descender cannot collide with the subtitle. */
+#abilityPage .subpage-intro {
+  margin-top: 32px;
 }
 
 /* Keep the directory layout intact while matching the portal card surface. */
