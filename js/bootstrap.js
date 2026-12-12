@@ -9,7 +9,7 @@ import { initCardTilt } from "./effects/card-tilt.js";
 import { initScrollProgress } from "./effects/scroll-progress.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261211-scroll-progress-v2";
+const FEATURE_STYLE_VERSION = "20261212-ability-descender-v1";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
