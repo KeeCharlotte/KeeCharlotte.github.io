@@ -24,7 +24,9 @@ test("portal and Ability headings share the inner-page aurora gradient", async (
 
   const portalTitles = page.locator("#portalPage .portal-card .card-title");
   const abilityHeading = page.locator("#abilityPage .subpage-title");
-  const gradient = await abilityHeading.evaluate((el) => getComputedStyle(el).backgroundImage);
+  const gradient = await abilityHeading.evaluate((el) =>
+    window.getComputedStyle(el).backgroundImage,
+  );
   await expect(portalTitles).toHaveCount(2);
   await expect(page.locator("#aboutPage .about-panel h1")).toHaveCSS("background-image", gradient);
 
@@ -35,8 +37,8 @@ test("portal and Ability headings share the inner-page aurora gradient", async (
 
   await page.goto("/#ability");
   const heading = page.locator("#abilityPage .subpage-title");
-  const lineHeight = await heading.evaluate((el) => getComputedStyle(el).lineHeight);
-  const fontSize = await heading.evaluate((el) => getComputedStyle(el).fontSize);
+  const lineHeight = await heading.evaluate((el) => window.getComputedStyle(el).lineHeight);
+  const fontSize = await heading.evaluate((el) => window.getComputedStyle(el).fontSize);
   expect(Number.parseFloat(lineHeight)).toBeGreaterThan(Number.parseFloat(fontSize));
 });
 
