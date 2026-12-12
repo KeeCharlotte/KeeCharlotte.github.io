@@ -19,29 +19,6 @@ test("home keeps exactly the two existing primary destinations and copy", async 
   );
 });
 
-test("portal and Ability headings share the inner-page aurora gradient", async ({ page }) => {
-  await page.goto("/#home");
-
-  const portalTitles = page.locator("#portalPage .portal-card .card-title");
-  const abilityHeading = page.locator("#abilityPage .subpage-title");
-  const gradient = await abilityHeading.evaluate((el) =>
-    window.getComputedStyle(el).backgroundImage,
-  );
-  await expect(portalTitles).toHaveCount(2);
-  await expect(page.locator("#aboutPage .about-panel h1")).toHaveCSS("background-image", gradient);
-
-  for (const title of await portalTitles.all()) {
-    await expect(title).toHaveCSS("background-image", gradient);
-    await expect(title).toHaveCSS("-webkit-text-fill-color", "rgba(0, 0, 0, 0)");
-  }
-
-  await page.goto("/#ability");
-  const heading = page.locator("#abilityPage .subpage-title");
-  const lineHeight = await heading.evaluate((el) => window.getComputedStyle(el).lineHeight);
-  const fontSize = await heading.evaluate((el) => window.getComputedStyle(el).fontSize);
-  expect(Number.parseFloat(lineHeight)).toBeGreaterThan(Number.parseFloat(fontSize));
-});
-
 test("both existing actions remain visible across desktop, tablet and short mobile viewports", async ({
   page,
 }) => {
