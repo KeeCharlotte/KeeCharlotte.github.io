@@ -244,6 +244,13 @@
 }
 
 .portal-card .card-title {
+  width: fit-content;
+  max-width: 100%;
+  background: var(--aurora-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--text);
   font-size: clamp(28px, 2.5vw, 36px);
 }
 

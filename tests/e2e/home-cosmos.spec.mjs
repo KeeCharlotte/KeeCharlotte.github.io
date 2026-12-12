@@ -19,6 +19,42 @@ test("home keeps exactly the two existing primary destinations and copy", async 
   );
 });
 
+test("portal destination titles use the same aurora gradient as inner-page headings", async ({
+  page,
+}) => {
+  await page.goto("/#home");
+
+  const portalTitles = page.locator("#portalPage .portal-card .card-title");
+  const abilityHeading = page.locator("#abilityPage .subpage-title");
+  const aboutHeading = page.locator("#aboutPage .about-panel h1");
+  await expect(portalTitles).toHaveCount(2);
+
+  const auroraGradient = await abilityHeading.evaluate((element) =>
+    window.getComputedStyle(element).backgroundImage,
+  );
+  await expect(aboutHeading).toHaveCSS("background-image", auroraGradient);
+
+  for (const title of await portalTitles.all()) {
+    await expect(title).toHaveCSS("background-image", auroraGradient);
+    await expect(title).toHaveCSS("-webkit-text-fill-color", "rgba(0, 0, 0, 0)");
+  }
+});
+
+test("Ability heading leaves enough line-box space for descenders", async ({ page }) => {
+  await page.goto("/#ability");
+
+  const heading = page.locator("#abilityPage .subpage-title");
+  const metrics = await heading.evaluate((element) => {
+    const style = window.getComputedStyle(element);
+    return {
+      fontSize: Number.parseFloat(style.fontSize),
+      lineHeight: Number.parseFloat(style.lineHeight),
+    };
+  });
+
+  expect(metrics.lineHeight).toBeGreaterThan(metrics.fontSize);
+});
+
 test("both existing actions remain visible across desktop, tablet and short mobile viewports", async ({
   page,
 }) => {

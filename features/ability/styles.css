@@ -139,6 +139,7 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: var(--text);
+  line-height: 1.12;
 }
 
 /* Keep the directory layout intact while matching the portal card surface. */
