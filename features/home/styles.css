@@ -30,6 +30,38 @@
   padding-right: clamp(220px, 26vw, 330px);
 }
 
+/* A slow "signal" pulse beside the eyebrow: the archive is alive and still being written. */
+.portal-intro .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.portal-intro .eyebrow::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9de6f0;
+  box-shadow: 0 0 0 0 rgba(157, 230, 240, 0.6);
+}
+
+#portalPage.active[data-effects-tier="full"] .portal-intro .eyebrow::before,
+#portalPage.active[data-effects-tier="balanced"] .portal-intro .eyebrow::before {
+  animation: signalPulse 2.8s ease-out infinite;
+}
+
+@keyframes signalPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(157, 230, 240, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgba(157, 230, 240, 0);
+  }
+}
+
 .portal-intro {
   grid-area: intro;
   position: relative;
@@ -457,7 +489,8 @@
 @media (prefers-reduced-motion: reduce) {
   #portalPage .portal-planet,
   #portalPage .portal-orbit--outer,
-  #portalPage .portal-orbit--inner {
+  #portalPage .portal-orbit--inner,
+  #portalPage .portal-intro .eyebrow::before {
     animation: none !important;
   }
 }

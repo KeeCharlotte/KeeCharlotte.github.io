@@ -10,7 +10,7 @@ import { initScrollProgress } from "./effects/scroll-progress.js";
 import { initTextRise } from "./effects/text-rise.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261212-text-rise-v1";
+const FEATURE_STYLE_VERSION = "20261212-home-brand-v1";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
