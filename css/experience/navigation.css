@@ -138,11 +138,45 @@ html {
   inset: 0 auto 0 50%;
   width: calc(100vw - 40px);
   transform: translateX(-50%);
-  border-bottom: 1px solid var(--line);
-  background: rgba(20, 16, 26, 0.82);
-  -webkit-backdrop-filter: blur(14px) saturate(132%);
-  backdrop-filter: blur(14px) saturate(132%);
+  border-bottom: 1px solid rgba(182, 168, 255, 0.08);
+  /* A thin luminous seam along the lower edge, above the frosted glass. */
+  background:
+    linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(182, 168, 255, 0.3) 30%,
+        rgba(157, 230, 240, 0.27) 55%,
+        transparent 85%
+      )
+      100% 100% / 200% 1px repeat-x,
+    linear-gradient(180deg, rgba(20, 16, 26, 0.86), rgba(20, 16, 26, 0.62));
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
   pointer-events: none;
+}
+
+/* The seam glides slowly on the full effects tier. */
+html[data-effects-tier="full"] .view.subpage.active .topbar::before {
+  animation: seamGlide 9s linear infinite;
+}
+
+@keyframes seamGlide {
+  from {
+    background-position:
+      100% 100%,
+      0 0;
+  }
+  to {
+    background-position:
+      -100% 100%,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-effects-tier="full"] .view.subpage.active .topbar::before {
+    animation: none;
+  }
 }
 
 .brand {

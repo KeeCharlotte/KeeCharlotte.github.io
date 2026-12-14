@@ -1,10 +1,31 @@
 /*
  * Text rise (driven by js/effects/text-rise.js).
  *
- * When a page opens, its content fades in and rises into place in sequence,
- * and on the home page the title letters rise in one by one. Both are off on
- * the static effects tier and under prefers-reduced-motion.
+ * When a page opens, the page itself comes out of soft focus, its content
+ * fades in and rises into place in sequence, and on the home page the title
+ * letters rise in one by one. All of it is off on the static effects tier and
+ * under prefers-reduced-motion, where pages keep the plain fade from base.css.
  */
+
+/*
+ * On the full effects tier the page itself comes out of a soft blur. It never
+ * moves: a transform here would unsettle the sticky navigation, and the
+ * content's own rise below already carries the motion.
+ */
+html[data-effects-tier="full"] .view.active {
+  animation: text-rise-view 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes text-rise-view {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
 
 html:not([data-effects-tier="static"]) .view.active .shell > * {
   animation: text-rise-shell 1s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -85,6 +106,10 @@ html:not([data-effects-tier="static"]) .view.active .shell > .topbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html[data-effects-tier="full"] .view.active {
+    animation: viewIn 0.42s var(--ease) both;
+  }
+
   .view.active .shell > *,
   .portal-title.is-rising .text-rise-glyph {
     animation: none !important;

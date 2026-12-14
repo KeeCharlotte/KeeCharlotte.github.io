@@ -8,9 +8,11 @@ import { createVisualEffectsManager } from "./effects/visual-effects-manager.js"
 import { initCardTilt } from "./effects/card-tilt.js";
 import { initScrollProgress } from "./effects/scroll-progress.js";
 import { initTextRise } from "./effects/text-rise.js";
+import { initPointerAura } from "./effects/pointer-aura.js";
+import { initScrollReveal } from "./effects/scroll-reveal.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261212-home-brand-v1";
+const FEATURE_STYLE_VERSION = "20261214-page-polish-v1";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
@@ -105,6 +107,8 @@ async function startApplication() {
     initCardTilt();
     initScrollProgress();
     initTextRise();
+    initPointerAura();
+    initScrollReveal();
     document.documentElement.dataset.pagesMounted = String(mounted.count);
   } catch (error) {
     console.error("[Portfolio bootstrap]", error);

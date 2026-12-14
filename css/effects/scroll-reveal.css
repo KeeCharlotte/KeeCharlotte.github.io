@@ -1,0 +1,33 @@
+/*
+ * Scroll reveal (driven by js/effects/scroll-reveal.js).
+ *
+ * Cards and sections below the fold wait unseen, then fade and rise into place
+ * as they scroll in. Off on the static effects tier and under
+ * prefers-reduced-motion, where everything simply shows.
+ */
+html:not([data-effects-tier="static"]) .reveal-wait {
+  opacity: 0;
+}
+
+html:not([data-effects-tier="static"]) .reveal-in {
+  animation: scroll-reveal-in 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes scroll-reveal-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(32px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-effects-tier="static"]) .reveal-wait {
+    opacity: 1;
+  }
+
+  html:not([data-effects-tier="static"]) .reveal-in {
+    animation: none;
+  }
+}

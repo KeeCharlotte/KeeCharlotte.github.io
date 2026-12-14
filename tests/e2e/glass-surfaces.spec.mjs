@@ -176,7 +176,7 @@ test("all subpage topbars have a full-width frosted surface", async ({ page }) =
     expect(metrics.surfaceOuterHeight).toBeCloseTo(metrics.barHeight, 1);
     expect(metrics.surfaceTop).toBe("0px");
     expect(metrics.surfaceBottom).toBe("0px");
-    expect(metrics.backdropFilter).toContain("blur(14px)");
+    expect(metrics.backdropFilter).toContain("blur(18px)");
   }
 
   await page.setViewportSize({ width: 390, height: 844 });

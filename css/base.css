@@ -100,7 +100,12 @@ a {
   min-height: calc(100vh - 40px);
   overflow: hidden;
   border-radius: var(--radius-outer);
-  background: var(--bg);
+  /* A soft glow along the top edge and a faint inner hairline frame each page. */
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(123, 92, 255, 0.08) 0%, transparent 60%), var(--bg);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .view.active {
@@ -152,6 +157,9 @@ img {
   padding-top: 34px;
 }
 .archive-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0 0 18px;
   color: var(--rose);
   font-family: var(--mono);
@@ -159,6 +167,15 @@ img {
   font-weight: 550;
   letter-spacing: 0.07em;
   text-transform: none;
+}
+.archive-section-title::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 0 12px 2px rgba(182, 168, 255, 0.6);
 }
 .archive-summary {
   display: flex;
@@ -194,6 +211,19 @@ img {
 
 .subpage-hero {
   padding: 46px 0 34px;
+}
+
+.subpage-hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.subpage-hero .eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--rose), transparent);
 }
 
 .subpage-title {
