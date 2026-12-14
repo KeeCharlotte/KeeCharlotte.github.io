@@ -78,6 +78,9 @@ test("semantic navigation, parent navigation and browser history work", async ({
 test("every feature-owned index link opens its detail page and returns to its parent", async ({
   page,
 }) => {
+  // This journey opens more than twenty pages, each with its own entrance and scroll
+  // reveal animation that clicks wait out, so it gets more than the default time.
+  test.setTimeout(60_000);
   const journeys = [
     [
       "#ability/fiction",
