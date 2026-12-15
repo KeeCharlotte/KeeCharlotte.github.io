@@ -13,7 +13,7 @@
  * visual effects manager allows ambient motion on the home page, at most
  * 30 frames a second.
  */
-const MAP_URL = new URL("../../assets/methuselah-map.webp?v=20261215-horizon", import.meta.url);
+const MAP_URL = new URL("../../assets/methuselah-map.webp?v=20261215-loading-sky", import.meta.url);
 // One turn every 160 seconds: a time-lapse. The real rotation period is not known.
 const ROTATION_SECONDS = 160;
 // The surface map is 4096 pixels wide; the canvas never draws more than this many

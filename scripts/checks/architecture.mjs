@@ -32,6 +32,7 @@ const expectedStaticStylesheets = [
   "css/effects/pointer-aura.css",
   "css/effects/scroll-reveal.css",
   "css/effects/site-intro.css",
+  "css/effects/site-loader.css",
 ];
 const manifestStylePaths = features
   .flatMap((feature) => feature.styles.map((path) => "features/" + path.replace(/^\.\//, "")))

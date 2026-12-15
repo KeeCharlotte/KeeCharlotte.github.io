@@ -11,14 +11,21 @@ import { initTextRise } from "./effects/text-rise.js";
 import { initPointerAura } from "./effects/pointer-aura.js";
 import { initScrollReveal } from "./effects/scroll-reveal.js";
 import { initSiteIntro } from "./effects/site-intro.js";
+import {
+  finishSiteLoader,
+  failSiteLoader,
+  setSiteLoaderProgress,
+  startSiteLoader,
+} from "./effects/site-loader.js";
 import { initPlanetDive } from "./effects/planet-dive.js";
 import { initPlanetGlobe } from "./effects/planet-globe.js";
 import { initPlanetCamera } from "./effects/planet-camera.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261215-horizon";
+const FEATURE_STYLE_VERSION = "20261215-loading-sky";
 
-async function loadFeatures() {
+// onProgress gets a fraction between 0 and 1 of the feature files that have arrived.
+async function loadFeatures(onProgress = () => {}) {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
   if (!response.ok) {
     throw new Error("Unable to load feature manifest (HTTP " + response.status + ")");
@@ -87,15 +94,30 @@ async function loadFeatures() {
     }
   }
 
-  await Promise.all([...moduleLoads, ...stylesheetLoads]);
+  const loads = [...moduleLoads, ...stylesheetLoads];
+  let settled = 0;
+  onProgress(0);
+  loads.forEach((load) =>
+    load.then(
+      () => onProgress(++settled / loads.length),
+      () => {},
+    ),
+  );
+  await Promise.all(loads);
 }
 
 async function startApplication() {
   const status = document.getElementById("app-status");
+  startSiteLoader();
   try {
-    await loadFeatures();
+    // The constellation shows real steps: the page shell, the feature files, then the page templates.
+    setSiteLoaderProgress(0.08);
+    await loadFeatures((share) => setSiteLoaderProgress(0.15 + share * 0.45));
 
-    const mounted = await PageTemplateLoader.mount(PageRegistry.listTemplates());
+    const mounted = await PageTemplateLoader.mount(PageRegistry.listTemplates(), {
+      onLoaded: (share) => setSiteLoaderProgress(0.6 + share * 0.35),
+    });
+    setSiteLoaderProgress(0.95);
     Experience.start();
     status?.remove();
 
@@ -113,6 +135,7 @@ async function startApplication() {
     effectsManager.start();
     // The intro must start in the same task as the first page so the page never flashes first.
     initSiteIntro();
+    finishSiteLoader();
     initPlanetDive();
     initCardCursorLight();
     initCardTilt();
@@ -123,6 +146,7 @@ async function startApplication() {
     document.documentElement.dataset.pagesMounted = String(mounted.count);
   } catch (error) {
     console.error("[Portfolio bootstrap]", error);
+    failSiteLoader();
     if (status) {
       status.setAttribute("role", "alert");
       status.textContent =

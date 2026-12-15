@@ -118,7 +118,8 @@ html[data-site-intro="playing"] .view.active .portal-intro .eyebrow::before {
   margin: calc(var(--planet-size, 300px) / -2) 0 0 calc(var(--planet-size, 300px) / -2);
   border-radius: 50%;
   /* The same surface as the home page's planet, so the hand-off is seamless. */
-  background: #0d0a13 url("../../assets/methuselah.webp?v=20261215-horizon") center / 100% no-repeat;
+  background: #0d0a13 url("../../assets/methuselah.webp?v=20261215-loading-sky") center / 100%
+    no-repeat;
   /* Backlit: a thin bright rim and a wide violet and teal corona. */
   box-shadow:
     0 0 0 1px rgba(214, 236, 255, 0.7),

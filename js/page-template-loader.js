@@ -2,7 +2,8 @@
 export const PageTemplateLoader = (() => {
   "use strict";
 
-  async function mount(templatePaths) {
+  // onLoaded, if given, gets the share (0 to 1) of templates that have arrived.
+  async function mount(templatePaths, { onLoaded } = {}) {
     const host = document.getElementById("page-root");
     if (!host) throw new Error("Missing #page-root application host");
     if (!Array.isArray(templatePaths) || templatePaths.length === 0) {
@@ -10,6 +11,7 @@ export const PageTemplateLoader = (() => {
     }
 
     const paths = [...new Set(templatePaths)];
+    let arrived = 0;
     const sources = await Promise.all(
       paths.map(async (path) => {
         if (typeof path !== "string" || !path.startsWith("features/") || path.includes("..")) {
@@ -19,7 +21,10 @@ export const PageTemplateLoader = (() => {
         if (!response.ok) {
           throw new Error("Unable to load " + path + " (HTTP " + response.status + ")");
         }
-        return { path, markup: await response.text() };
+        const markup = await response.text();
+        arrived += 1;
+        onLoaded?.(arrived / paths.length);
+        return { path, markup };
       }),
     );
 

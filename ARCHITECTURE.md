@@ -123,6 +123,7 @@ Projects 的遊戲與軟體資料量較大，因此放在 features/projects/data
 - effects/pointer-aura.js：一團柔光跟著滑鼠移動，靠近後停住就停止更新；只在 full 效能等級、滑鼠或觸控筆且未開啟減少動態時出現，樣式在 css/effects/pointer-aura.css。
 - effects/scroll-reveal.js：長頁面中一開始在畫面下方的卡片與分區，捲動進入畫面時依序淡入上浮；打開頁面時已在畫面內的內容不受影響，static 效能等級與減少動態時關閉，以 IntersectionObserver 觀察，不建立持續的動畫迴圈。
 - effects/site-intro.js：同一個瀏覽工作階段第一次從首頁進站時，播放約兩秒的開場：大字名稱從黑暗中聚攏、背光的行星升起並遮住後面的字、行星邊緣閃出四角星，接著行星降落到首頁的行星位置、四角星飛到左上角名稱旁，首頁內容隨後浮現；點擊、按鍵、捲動或滑動可立即略過。播放期間首頁的進場動畫停在第一格，交接後才開始。static 效能等級、減少動態、背景分頁與同一工作階段第二次進站時不播放，結束後移除整層，不建立持續的動畫迴圈，樣式在 css/effects/site-intro.css。
+- effects/site-loader.js：載入畫面是一部電影的第一個鏡頭：index.html 一開始就畫出和開場相同的圓角夜空、上下黑邊（片名和計數放在黑邊裡）、慢慢漂移的遠景星點，以及中央延遲 0.3 秒才浮現並呼吸的四角星（載入很快時不會閃一下）。四周是 24 顆星組成的四角星星座，每顆星代表一段真實的載入進度：頁面外殼 8%、功能清單抵達後依功能檔案（模組與樣式）實際載入的比例推進到 60%、頁面範本逐一抵達推進到 95%（PageTemplateLoader.mount 的 onLoaded）、交接時全部點亮；只會前進不會倒退，同時抵達的星會每 90 毫秒依序點亮。每顆星亮起時有漣漪、沿連線飛行的光點，四個尖角加上橫向鏡頭光；進度越多鏡頭越推近、星雲越亮，星座隨滑鼠輕微視差。頁面準備好後，在 initSiteIntro() 的同一個任務裡呼叫 finishSiteLoader()：有開場時星座爆亮、衝擊波和光暈掃過畫面、黑邊退開，星座與四角星一起收束到行星邊緣開場星出現的位置；沒有開場時夜空淡出到頁面；載入失敗時保留夜空並把錯誤訊息顯示在中央。減少動態時不播放漣漪、光點、鏡頭光、推近與衝擊波。樣式在 css/effects/site-loader.css。Google Fonts 以 preload 加 onload 非阻塞載入，不擋住第一個畫面，慢網路時會先短暫顯示備用字型。
 - effects/planet-dive.js：點擊首頁行星或在行星按鈕上按 Enter／空白鍵時，首頁文字淡出、行星放大朝訪客靠近，約 0.7 秒後交給 Router 開啟 Ability；只改變 transform 與 opacity，樣式在 features/home/styles.css。static 效能等級與減少動態時直接開啟 Ability，選擇行星之前不執行任何工作。
 - effects/planet-globe.js：在 full 效能等級用一個小型 WebGL 著色器，把 assets/methuselah-map.webp 這張經緯度表面圖包在球上，光源固定，所以雲帶會轉過星球表面，晝夜線與邊緣保持不動；赤道與首頁衛星軌道在同一個平面。只在管理器允許首頁靜置動態時轉動，每秒最多 30 格；其他效能等級、不支援 WebGL 或 GPU 內容遺失時，保留同一顆星球在轉動角度 0 的靜態圖 assets/methuselah.webp。
 - effects/planet-camera.js：首頁的鏡頭。滑鼠移動時只在首頁寫入 --sky-x、--sky-y 兩個數值（-1 到 1，緩動跟上、離開時回到 0），features/home/styles.css 依深度把遠方星點移得最少、星塵次之、行星最多；只在管理器允許首頁靜置動態時作用，選擇行星時保持不動。回到首頁時（網站開場播放中除外）短暫設定 data-planet-arrive，讓行星從遠處推近；只在管理器允許動態時執行。
@@ -314,7 +315,7 @@ scripts/check.mjs 是統一入口，實際檢查已依照責任拆分：
 - axe-core WCAG A/AA 自動語意檢查（代表性路由）。
 - 390px 行動版視窗下，主要頁面是否出現水平溢位。
 - 瀏覽器執行期錯誤與同源資源載入失敗。
-- 開場動畫：第一次從首頁進站會播放並自行移除、點擊或按鍵可立即略過、同一工作階段不再播放、減少動態與深層網址不播放（tests/e2e/site-intro.spec.mjs）。其他測試透過 tests/e2e/fixtures.mjs 以「已看過開場」的狀態開始，開場不會遮住受測頁面。
+- 開場動畫：第一次從首頁進站會播放並自行移除、點擊或按鍵可立即略過、同一工作階段不再播放、減少動態與深層網址不播放，載入星座顯示真實進度、會收束並把四角星交給開場、沒有開場時淡出並移除（tests/e2e/site-intro.spec.mjs）。其他測試透過 tests/e2e/fixtures.mjs 以「已看過開場」的狀態開始，開場不會遮住受測頁面。
 - 首頁行星：是有無障礙名稱、可聚焦的按鈕，點擊或按 Enter 會進入 Ability，full 效能等級先飛入、減少動態時直接開啟；瀏覽器支援 WebGL 時 full 效能等級改畫會自轉的球，減少動態時保留靜態圖；周圍裝飾與數據標註都對輔助科技隱藏；full 效能等級滑鼠移動會讓鏡頭跟著傾斜、離開首頁後回正，減少動態時鏡頭不動（tests/e2e/home-cosmos.spec.mjs）。
 
 GitHub Actions 的 Quality Checks 工作流程分兩個 job：先執行靜態、資料完整性、ESLint 與 Prettier 檢查，通過後再安裝 Chromium、Firefox 與 WebKit 並執行瀏覽器整合測試。測試失敗時會上傳 Playwright trace、影片與截圖供追查。
