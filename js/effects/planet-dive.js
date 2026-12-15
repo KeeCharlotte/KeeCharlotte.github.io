@@ -68,7 +68,9 @@ export function initPlanetDive() {
 
   function onChoose(event) {
     event.preventDefault();
-    if (diveTimer || view.dataset.planetDive) return;
+    if (diveTimer) return;
+    // A visitor can come back before the last dive was put away: put it away now.
+    if (view.dataset.planetDive) reset();
 
     if (!canAnimate()) {
       Router.navigate(TARGET_ROUTE, false, planet);
@@ -80,11 +82,22 @@ export function initPlanetDive() {
     diveTimer = window.setTimeout(arrive, DIVE_MS);
   }
 
+  // Coming back home soon after a dive shows the planet in place at once.
+  function onRouteChange() {
+    if (!diveTimer && view.dataset.planetDive && !window.location.hash.startsWith(TARGET_ROUTE)) {
+      reset();
+    }
+  }
+
   planet.addEventListener("click", onChoose);
+  window.addEventListener("hashchange", onRouteChange);
+  window.addEventListener("popstate", onRouteChange);
 
   return {
     destroy() {
       planet.removeEventListener("click", onChoose);
+      window.removeEventListener("hashchange", onRouteChange);
+      window.removeEventListener("popstate", onRouteChange);
       window.clearTimeout(diveTimer);
       diveTimer = 0;
       reset();

@@ -12,7 +12,7 @@
  * distance.
  *
  * The lean runs only while the visual effects manager allows ambient motion on
- * the home page; the arrival only while it allows motion. Choosing the planet
+ * the home page, and rests at 0 otherwise; the arrival only while it allows motion. Choosing the planet
  * holds the camera still.
  */
 const EASE = 0.075;
@@ -70,6 +70,15 @@ export function initPlanetCamera() {
     aimAt(0, 0);
   }
 
+  // When the lean stops (another page, a hidden tab, a lower effects tier) the sky
+  // is out of sight or should be still, so it goes back to rest at once.
+  function rest() {
+    window.cancelAnimationFrame(frame);
+    frame = 0;
+    goalX = goalY = x = y = 0;
+    write();
+  }
+
   function onPointerOut(event) {
     if (!event.relatedTarget) centre();
   }
@@ -99,7 +108,7 @@ export function initPlanetCamera() {
       wasActive = active;
 
       leanAllowed = Boolean(state.ambientMotionAllowed);
-      if (!leanAllowed) centre();
+      if (!leanAllowed) rest();
     },
   };
 }
