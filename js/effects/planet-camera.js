@@ -15,7 +15,10 @@
  * the home page, and rests at 0 otherwise; the arrival only while it allows motion. Choosing the planet
  * holds the camera still.
  */
-const EASE = 0.075;
+// The lean closes most of the gap to the pointer in about half a second. Easing
+// by elapsed time, not by frame, keeps that pace on a slow or throttled screen.
+const EASE_MS = 210;
+const MAX_STEP_MS = 250;
 const SETTLE = 0.001;
 const ARRIVE_MS = 1800;
 
@@ -26,6 +29,7 @@ export function initPlanetCamera() {
   let leanAllowed = false;
   let wasActive = false;
   let frame = 0;
+  let lastTime = 0;
   let arriveTimer = 0;
   let goalX = 0;
   let goalY = 0;
@@ -37,11 +41,14 @@ export function initPlanetCamera() {
     view.style.setProperty("--sky-y", y.toFixed(4));
   }
 
-  function step() {
+  function step(time) {
     frame = 0;
     if (view.dataset.planetDive) return;
-    x += (goalX - x) * EASE;
-    y += (goalY - y) * EASE;
+    const elapsed = Math.min(MAX_STEP_MS, Math.max(0, time - lastTime));
+    lastTime = time;
+    const ease = 1 - Math.exp(-elapsed / EASE_MS);
+    x += (goalX - x) * ease;
+    y += (goalY - y) * ease;
     if (Math.abs(goalX - x) < SETTLE && Math.abs(goalY - y) < SETTLE) {
       x = goalX;
       y = goalY;
@@ -54,7 +61,10 @@ export function initPlanetCamera() {
   function aimAt(nextX, nextY) {
     goalX = nextX;
     goalY = nextY;
-    if (!frame) frame = window.requestAnimationFrame(step);
+    if (!frame) {
+      lastTime = window.performance.now();
+      frame = window.requestAnimationFrame(step);
+    }
   }
 
   function onPointerMove(event) {
