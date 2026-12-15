@@ -457,7 +457,7 @@ export function initCosmicParticles() {
       });
 
       // A single short streak appears only occasionally; no timer or extra RAF loop is used.
-      nextShootingStarAt = timestamp + random(19000, 28000);
+      nextShootingStarAt = timestamp + random(9000, 20000);
     }
 
     for (let index = shootingStars.length - 1; index >= 0; index -= 1) {

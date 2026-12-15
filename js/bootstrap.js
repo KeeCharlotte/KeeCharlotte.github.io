@@ -10,9 +10,13 @@ import { initScrollProgress } from "./effects/scroll-progress.js";
 import { initTextRise } from "./effects/text-rise.js";
 import { initPointerAura } from "./effects/pointer-aura.js";
 import { initScrollReveal } from "./effects/scroll-reveal.js";
+import { initSiteIntro } from "./effects/site-intro.js";
+import { initPlanetDive } from "./effects/planet-dive.js";
+import { initPlanetGlobe } from "./effects/planet-globe.js";
+import { initPlanetCamera } from "./effects/planet-camera.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261214-page-polish-v1";
+const FEATURE_STYLE_VERSION = "20261215-horizon";
 
 async function loadFeatures() {
   const response = await fetch(FEATURE_MANIFEST_URL, { cache: "no-cache" });
@@ -98,11 +102,18 @@ async function startApplication() {
     // Effects attach only after their target page elements exist.
     const particles = initCosmicParticles();
     const effectsManager = createVisualEffectsManager();
+    const planetGlobe = initPlanetGlobe();
+    const planetCamera = initPlanetCamera();
     effectsManager.register((state) => {
       particles?.setPerformanceTier(state.tier);
       particles?.setMotionAllowed(state.motionAllowed);
+      planetGlobe?.update(state);
+      planetCamera?.update(state);
     });
     effectsManager.start();
+    // The intro must start in the same task as the first page so the page never flashes first.
+    initSiteIntro();
+    initPlanetDive();
     initCardCursorLight();
     initCardTilt();
     initScrollProgress();

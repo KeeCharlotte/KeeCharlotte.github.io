@@ -12,15 +12,6 @@
           <h1 class="portal-title">KeeCharlotte</h1>
           <p class="portal-lede">A record of what I’ve built and who I’m becoming</p>
         </div>
-        <div class="portal-celestial" aria-hidden="true">
-          <div class="portal-celestial-art">
-            <span class="portal-orbit portal-orbit--outer"></span>
-            <span class="portal-orbit portal-orbit--inner"></span>
-            <span class="portal-planet-glow"></span>
-            <span class="portal-planet"></span>
-            <span class="portal-orbit portal-orbit--front"></span>
-          </div>
-        </div>
         <nav class="portal-grid" aria-label="Portfolio sections">
           <button class="portal-card" type="button" data-route="#ability">
             <span class="card-copy">
@@ -40,5 +31,44 @@
       </div>
     </main>
     <footer>© 2026 KeeCharlotte</footer>
+  </div>
+  <div class="portal-celestial">
+    <div class="portal-stardust" aria-hidden="true">
+      <span class="portal-stardust-flow"></span>
+    </div>
+    <span class="portal-star portal-star--one" aria-hidden="true"></span>
+    <span class="portal-star portal-star--two" aria-hidden="true"></span>
+    <span class="portal-star portal-star--three" aria-hidden="true"></span>
+    <div class="portal-celestial-art">
+      <span class="portal-halo" aria-hidden="true"></span>
+      <span class="portal-orbit portal-orbit--back" aria-hidden="true"></span>
+      <span class="portal-moon-path" aria-hidden="true">
+        <span class="portal-moon-arm"><span class="portal-moon"></span></span>
+      </span>
+      <button
+        class="portal-planet"
+        type="button"
+        aria-label="Explore Ability: Methuselah, PSR B1620-26 b, the oldest known exoplanet"
+        aria-describedby="portalPlanetFacts"
+      >
+        <span class="portal-planet-sheen" aria-hidden="true"></span>
+      </button>
+      <span class="portal-orbit portal-orbit--front" aria-hidden="true"></span>
+      <span class="portal-reticle" aria-hidden="true"></span>
+      <dl class="portal-hud" id="portalPlanetFacts" aria-hidden="true">
+        <div class="portal-hud-item portal-hud-item--age">
+          <dt>Age</dt>
+          <dd>≈ 12.7 billion years</dd>
+        </div>
+        <div class="portal-hud-item portal-hud-item--mass">
+          <dt>Mass</dt>
+          <dd>≈ 2.5 Jupiters</dd>
+        </div>
+        <div class="portal-hud-item portal-hud-item--name">
+          <dt>PSR B1620-26 b</dt>
+          <dd>Methuselah · M4, Scorpius</dd>
+        </div>
+      </dl>
+    </div>
   </div>
 </div>
