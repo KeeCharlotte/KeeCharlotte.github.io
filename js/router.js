@@ -52,7 +52,12 @@ export const Router = (() => {
     const current = resolve(window.location.hash || "#home");
     if (busy) return false;
 
-    if (info.route === current.route && info.section) {
+    /* The rendered entry is authoritative for "where we are": hosted
+       preview shells can reset or rewrite location.hash, and trusting the
+       hash alone turned same-page chapter clicks into full re-renders with
+       an instant jump instead of the smooth section travel. */
+    const currentRoute = currentEntry?.route || current.route;
+    if (info.route === currentRoute && info.section) {
       lifecycle.remember?.(source || document.activeElement);
       if (lifecycle.onSection?.(info.section)) {
         writeState(info.hash);
@@ -61,7 +66,7 @@ export const Router = (() => {
       return true;
     }
 
-    if (info.route === current.route) {
+    if (info.route === currentRoute) {
       writeState(info.route);
       renderedHash = info.route;
       lifecycle.onSameRoute?.();
@@ -92,8 +97,22 @@ export const Router = (() => {
       return;
     }
 
-    lifecycle.rememberPrevious?.();
     const info = resolve(window.location.hash || "#home");
+
+    /* Section-only hash change on the page already rendered (anchor
+       default navigation, or a hosted shell syncing the hash back into
+       the iframe): travel smoothly to the chapter instead of re-rendering
+       the page and jumping instantly. */
+    if (currentEntry && renderedHash && info.route === currentEntry.route && info.section) {
+      busy = false;
+      if (lifecycle.onSection?.(info.section)) {
+        writeState(info.hash);
+        renderedHash = info.hash;
+        return;
+      }
+    }
+
+    lifecycle.rememberPrevious?.();
     const state = window.history.state?.portfolio;
     const saved = state?.route === info.route ? lifecycle.getSavedById?.(state.id) || state : null;
     currentEntry = saved ? { ...saved } : makeEntry(info.route);

@@ -22,7 +22,7 @@ import { initPlanetGlobe } from "./effects/planet-globe.js";
 import { initPlanetCamera } from "./effects/planet-camera.js";
 
 const FEATURE_MANIFEST_URL = new URL("../features/manifest.json", import.meta.url);
-const FEATURE_STYLE_VERSION = "20261215-loading-sky";
+const FEATURE_STYLE_VERSION = "20261217-toc-panel-v7";
 
 // onProgress gets a fraction between 0 and 1 of the feature files that have arrived.
 async function loadFeatures(onProgress = () => {}) {

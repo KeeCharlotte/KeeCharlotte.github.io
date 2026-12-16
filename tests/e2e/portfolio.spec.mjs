@@ -167,6 +167,135 @@ test("deep reading pages expose chapter navigation without breaking anchors", as
   }
 });
 
+test("toc panel shows counter, numbered rows and tracks current chapter", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expectRoute(page, "#ability/software/ledgertrail", "projectPage");
+  const rail = page.locator("#projectPage .toc-rail");
+  await expect(rail).toBeVisible();
+  await expect(rail.locator(".toc-heading")).toHaveText("ON THIS PAGE");
+  await expect(rail.locator(".toc-progress")).toHaveText(/01 \/ \d{2}/);
+  const rows = rail.locator(".toc-list a");
+  expect(await rows.count()).toBeGreaterThan(1);
+  await expect(rows.first().locator(".toc-num")).toHaveText("01");
+  await rows.nth(1).click();
+  await expect(page).toHaveURL(/\?section=/);
+  await expect(rail.locator(".toc-list a.is-current")).toHaveCount(1);
+  await expect(rail.locator(".toc-progress")).not.toHaveText(/01 \//);
+});
+
+test("toc click travels smoothly and the trail arrives with the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expectRoute(page, "#ability/software/ledgertrail", "projectPage");
+  const rail = page.locator("#projectPage .toc-rail");
+  const rows = rail.locator(".toc-list a");
+  const target = rows.nth(3);
+  const targetId = await target.getAttribute("data-chapter-link");
+
+  /* Movement must be visible almost immediately after the click: the
+     old cubic ease-in took ~200ms+ to show any motion, which felt like
+     a delay. Sample scroll position from the click moment. */
+  const firstMovementMs = await page.evaluate(async () => {
+    const link = document.querySelectorAll("#projectPage .toc-rail .toc-list a")[3];
+    const startY = window.scrollY;
+    const t0 = performance.now();
+    link.click();
+    return await new Promise((resolve) => {
+      const tick = () => {
+        if (Math.abs(window.scrollY - startY) > 10) resolve(performance.now() - t0);
+        else if (performance.now() - t0 > 3000) resolve(-1);
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  });
+  expect(firstMovementMs).toBeGreaterThanOrEqual(0);
+  expect(firstMovementMs).toBeLessThan(200);
+  /* The travel is animated, not an instant jump. */
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(1);
+  /* Arrival: counter, current row and heading position all land together. */
+  await expect(rail.locator(".toc-progress")).toHaveText(/04 \//, { timeout: 5000 });
+  await expect(target).toHaveClass(/is-current/);
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (id) => Math.abs(document.getElementById(id).getBoundingClientRect().top),
+        targetId,
+      ),
+    )
+    .toBeLessThan(160);
+});
+
+test("toc travel still animates in the static effects tier (Save-Data)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expectRoute(page, "#ability/software/ledgertrail", "projectPage");
+  /* The static tier also triggers on Save-Data, which is not a motion
+     preference; it must not turn the chapter travel into an instant jump. */
+  await page.evaluate(() => {
+    document.documentElement.dataset.effectsTier = "static";
+  });
+  const rail = page.locator("#projectPage .toc-rail");
+  await rail.locator(".toc-list a").nth(4).click();
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(1);
+  await expect(rail.locator(".toc-progress")).toHaveText(/05 \//, { timeout: 5000 });
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(0);
+});
+
+test("toc travel animates when the inner window cannot scroll (full-height iframe)", async ({
+  page,
+}) => {
+  /* Hosted preview shells may size the iframe to the full content height:
+     innerHeight === scrollHeight, the inner window has no scroll range and
+     the outer page scrolls. A viewport taller than the article reproduces
+     that here; the trail must still animate instead of jumping. */
+  await page.setViewportSize({ width: 1280, height: 4000 });
+  await expectRoute(page, "#ability/software/ledgertrail", "projectPage");
+  const range = await page.evaluate(
+    () => document.documentElement.scrollHeight - window.innerHeight,
+  );
+  expect(range).toBeLessThanOrEqual(4);
+  const rail = page.locator("#projectPage .toc-rail");
+  await expect(rail).toBeVisible();
+  await expect(rail.locator(".toc-progress")).toHaveText(/01 \//);
+  await rail.locator(".toc-list a").nth(4).click();
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(1);
+  await expect(rail.locator(".toc-progress")).toHaveText(/05 \//, { timeout: 5000 });
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(0);
+  await expect(rail.locator(".toc-list a.is-current")).toHaveCount(1);
+});
+
+test("toc travel animates when the shell rewrites the hash (section hashchange)", async ({
+  page,
+}) => {
+  /* Kee's hosted preview: inner window scrolls, reduced-motion off, tier
+     full, yet chapter clicks jumped instantly with path
+     instant(not-smooth). The click reached the page as a section-only
+     hash change (anchor default / shell hash sync), so it re-rendered
+     and moveToSection ran without smooth. Simulate both shell shapes:
+     setting the section hash directly, and a reset hash before clicking. */
+  await page.setViewportSize({ width: 1464, height: 635 });
+  await expectRoute(page, "#ability/software/ledgertrail", "projectPage");
+  const rail = page.locator("#projectPage .toc-rail");
+  await expect(rail.locator(".toc-progress")).toHaveText(/01 \//);
+
+  await page.evaluate(() => {
+    location.hash = "#ability/software/ledgertrail?section=project-role";
+  });
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(1);
+  await expect(rail.locator(".toc-progress")).toHaveText(/06 \//, { timeout: 5000 });
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(0);
+
+  await page.evaluate(() => {
+    window.scrollTo(0, 100);
+    history.replaceState(null, "", "#home");
+  });
+  await page.waitForTimeout(300);
+  await rail.locator(".toc-list a").nth(5).click();
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(1);
+  await expect(rail.locator(".toc-progress")).toHaveText(/06 \//, { timeout: 5000 });
+  await expect(rail.locator(".toc-list.is-traveling")).toHaveCount(0);
+});
+
 test("keyboard navigation retains visible focus and semantic links", async ({ page }) => {
   await expectRoute(page, "#ability", "abilityPage");
 

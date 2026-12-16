@@ -24,6 +24,7 @@ export const Experience = (() => {
 
   let generation = 0;
   let inputVersion = 0;
+  let lastRenderedRoute = "";
 
   function remember(write = true, focus = document.activeElement) {
     const entry = Router.getCurrentEntry();
@@ -44,6 +45,11 @@ export const Experience = (() => {
   function render(info, saved = null, initial = false) {
     const token = ++generation;
     const input = inputVersion;
+    /* Re-render of the route already on screen (hosted shell hash sync):
+       a section target is a chapter click, not a fresh page load, so it
+       travels smoothly instead of jumping. */
+    const sameRouteSection = !initial && !saved && info.route === lastRenderedRoute;
+    lastRenderedRoute = info.route;
     renderRoutePage(info);
 
     const view = document.querySelector(".view.active");
@@ -62,7 +68,7 @@ export const Experience = (() => {
           title.focus({ preventScroll: true });
         }
         window.scrollTo({ left: saved.x || 0, top: saved.y || 0, behavior: "instant" });
-      } else if (!info.section || !reading.moveToSection(info.section)) {
+      } else if (!info.section || !reading.moveToSection(info.section, sameRouteSection)) {
         if (!initial) title.focus({ preventScroll: true });
         window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       }
